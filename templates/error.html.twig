@@ -1,0 +1,26 @@
+{% extends "base.html.twig" %}
+
+{% block title %}{{ title }} - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="text-center">
+                <i class="fas fa-exclamation-triangle fa-5x text-warning mb-4"></i>
+                <h1 class="display-4">{{ title|default('Erreur') }}</h1>
+                <p class="lead">{{ message|default('Une erreur est survenue') }}</p>
+                
+                <div class="mt-4">
+                    <a href="/mailbox" class="btn btn-primary me-2">
+                        <i class="fas fa-home me-1"></i>Retour à l'accueil
+                    </a>
+                    <a href="javascript:history.back()" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Page précédente
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

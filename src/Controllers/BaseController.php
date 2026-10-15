@@ -1,0 +1,106 @@
+<?php
+
+namespace Freddy\Webmail\Controllers;
+
+use Freddy\Webmail\Session;
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
+
+/**
+ * Contrôleur de base avec fonctionnalités communes
+ */
+abstract class BaseController
+{
+    protected $twig;
+
+    public function __construct()
+    {
+        // Initialiser Twig
+        $loader = new FilesystemLoader(__DIR__ . '/../../templates');
+        $this->twig = new Environment($loader, [
+            'cache' => $_ENV['APP_ENV'] === 'production' ? __DIR__ . '/../../cache/twig' : false,
+            'debug' => $_ENV['APP_DEBUG'] === 'true',
+        ]);
+
+        // Ajouter des variables globales
+        $this->twig->addGlobal('app_name', $_ENV['APP_NAME']);
+        $this->twig->addGlobal('app_url', $_ENV['APP_URL']);
+    }
+
+    /**
+     * Rendre une vue
+     */
+    protected function render(string $template, array $data = []): void
+    {
+        $data['flash_messages'] = $data['flash_messages'] ?? Session::getFlash();
+        echo $this->twig->render($template . '.html.twig', $data);
+    }
+
+    /**
+     * Redirection
+     */
+    protected function redirect(string $url): void
+    {
+        header('Location: ' . $url);
+        exit;
+    }
+
+    /**
+     * Retourner du JSON
+     */
+    protected function json(array $data, int $status = 200): void
+    {
+        http_response_code($status);
+        header('Content-Type: application/json');
+        echo json_encode($data);
+        exit;
+    }
+
+    /**
+     * Valider les données POST
+     */
+    protected function validateRequired(array $fields): array
+    {
+        $errors = [];
+        foreach ($fields as $field) {
+            if (!isset($_POST[$field]) || empty(trim($_POST[$field]))) {
+                $errors[] = "Le champ {$field} est requis";
+            }
+        }
+        return $errors;
+    }
+
+    /**
+     * Nettoyer les données d'entrée
+     */
+    protected function sanitize(string $input): string
+    {
+        return htmlspecialchars(strip_tags(trim($input)), ENT_QUOTES, 'UTF-8');
+    }
+
+    /**
+     * Gérer les erreurs 404
+     */
+    protected function notFound(string $message = 'Page non trouvée'): void
+    {
+        http_response_code(404);
+        $this->render('error', [
+            'title' => 'Erreur 404',
+            'message' => $message
+        ]);
+        exit;
+    }
+
+    /**
+     * Gérer les erreurs serveur
+     */
+    protected function serverError(string $message = 'Erreur interne du serveur'): void
+    {
+        http_response_code(500);
+        $this->render('error', [
+            'title' => 'Erreur 500',
+            'message' => $message
+        ]);
+        exit;
+    }
+}
