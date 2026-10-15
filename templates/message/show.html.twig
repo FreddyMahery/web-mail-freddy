@@ -1,0 +1,119 @@
+{% extends "base.html.twig" %}
+
+{% block title %}{{ message.subject }} - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <div>
+        <a href="/mailbox" class="btn btn-sm btn-outline-secondary me-2">
+            <i class="fas fa-arrow-left me-1"></i>Retour
+        </a>
+        <h1 class="h4 d-inline">{{ message.subject }}</h1>
+    </div>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a class="btn btn-sm btn-outline-secondary" href="/compose?reply={{ message.uid }}&amp;folder={{ folder|url_encode }}">
+                <i class="fas fa-reply me-1"></i>Répondre
+            </a>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="forwardMessage()">
+                <i class="fas fa-share me-1"></i>Transférer
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteMessage()">
+                <i class="fas fa-trash me-1"></i>Supprimer
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="mb-2">
+                    <strong>De:</strong> 
+                    {{ message.from_name ? message.from_name ~ ' <' ~ message.from ~ '>' : message.from }}
+                </div>
+                <div class="mb-2">
+                    <strong>À:</strong> {{ message.to|join(', ') }}
+                </div>
+                {% if message.cc|length > 0 %}
+                <div class="mb-2">
+                    <strong>Cc:</strong> {{ message.cc|join(', ') }}
+                </div>
+                {% endif %}
+                <div class="mb-2">
+                    <strong>Sujet:</strong> {{ message.subject }}
+                </div>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="text-muted">
+                    <i class="fas fa-calendar me-1"></i>{{ message.date|date('d/m/Y à H:i') }}
+                </div>
+                {% if message.attachments|length > 0 %}
+                <div class="mt-2">
+                    <i class="fas fa-paperclip me-1"></i>
+                    <span class="badge bg-secondary">{{ message.attachments|length }} pièce(s) jointe(s)</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="card-body">
+        {% if message.attachments|length > 0 %}
+        <div class="alert alert-info">
+            <h6><i class="fas fa-paperclip me-2"></i>Pièces jointes:</h6>
+            <ul class="list-unstyled mb-0">
+                {% for attachment in message.attachments %}
+                <li>
+                    <i class="fas fa-file me-1"></i>
+                    <a href="/message/{{ message.uid }}/attachment/{{ attachment.part }}?folder={{ folder|url_encode }}">{{ attachment.filename }}</a>
+                    <small class="text-muted">({{ attachment.size|number_format }} bytes)</small>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        
+        <div class="email-preview">
+            {% if message.html_body %}
+                <div class="html-content">
+                    {{ safe_html|raw }}
+                </div>
+            {% else %}
+                <pre class="text-body" style="white-space: pre-wrap; font-family: inherit;">{{ message.body }}</pre>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function forwardMessage() {
+    window.location.href = '/compose?forward={{ message.uid }}&folder={{ folder|url_encode }}';
+}
+
+function deleteMessage() {
+    if (confirm('Êtes-vous sûr de vouloir supprimer ce message ?')) {
+        fetch('/message/{{ message.uid }}?folder={{ folder|url_encode }}', {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': '{{ csrf_token }}'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.location.href = '/mailbox';
+            } else {
+                alert('Erreur lors de la suppression: ' + data.error);
+            }
+        })
+        .catch(console.error);
+    }
+}
+
+{% endblock %}

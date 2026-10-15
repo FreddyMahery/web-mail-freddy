@@ -1,0 +1,141 @@
+{% extends "base.html.twig" %}
+
+{% block title %}{{ current_folder }} - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="fas fa-inbox me-2"></i>{{ current_folder }}
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="/compose" class="btn btn-sm btn-primary">
+                <i class="fas fa-edit me-1"></i>Nouveau message
+            </a>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="refreshMessages()">
+                <i class="fas fa-sync-alt me-1"></i>Actualiser
+            </button>
+        </div>
+    </div>
+</div>
+
+{% if messages|length > 0 %}
+<div class="email-list">
+    <div class="list-group">
+        {% for message in messages %}
+        <div class="list-group-item list-group-item-action {% if not message.seen %}unread{% endif %}" 
+             onclick="openMessage({{ message.uid }})">
+            <div class="d-flex w-100 justify-content-between">
+                <div class="d-flex align-items-center">
+                    <div class="me-3">
+                        {% if message.flagged %}
+                            <i class="fas fa-star text-warning"></i>
+                        {% else %}
+                            <i class="far fa-star text-muted"></i>
+                        {% endif %}
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">
+                            {{ message.from_name ? message.from_name : message.from }}
+                        </h6>
+                        <p class="mb-1">{{ message.subject }}</p>
+                        <small class="text-muted">
+                            <i class="fas fa-paperclip me-1" {% if message.attachments|length == 0 %}style="visibility: hidden"{% endif %}></i>
+                            {{ message.size|number_format }} bytes
+                        </small>
+                    </div>
+                </div>
+                <small class="text-muted">{{ message.date|date('d/m/Y H:i') }}</small>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if page > 1 or messages|length == 25 %}
+<nav aria-label="Navigation des messages" class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if page > 1 %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page - 1 }}">Précédent</a>
+        </li>
+        {% endif %}
+        
+        <li class="page-item active">
+            <span class="page-link">Page {{ page }}</span>
+        </li>
+        
+        {% if messages|length == 25 %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page + 1 }}">Suivant</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="text-center py-5">
+    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+    <h3 class="text-muted">Aucun message</h3>
+    <p class="text-muted">Ce dossier est vide.</p>
+    <a href="/compose" class="btn btn-primary">
+        <i class="fas fa-edit me-2"></i>Écrire un message
+    </a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function openMessage(uid) {
+    window.location.href = '/message/' + uid;
+}
+
+function refreshMessages() {
+    window.location.reload();
+}
+
+function markAsRead(uid, element) {
+    fetch('/message/' + uid + '/read', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': '{{ csrf_token }}'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            element.classList.remove('unread');
+        }
+    })
+    .catch(console.error);
+    
+    // Empêcher la propagation pour ne pas ouvrir le message
+    event.stopPropagation();
+}
+
+function deleteMessage(uid) {
+    if (confirm('Êtes-vous sûr de vouloir supprimer ce message ?')) {
+        fetch('/message/' + uid, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': '{{ csrf_token }}'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.location.reload();
+            } else {
+                alert('Erreur lors de la suppression: ' + data.error);
+            }
+        })
+        .catch(console.error);
+    }
+}
+</script>
+{% endblock %}
