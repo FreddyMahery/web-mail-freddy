@@ -1,0 +1,28 @@
+name: Vérification webmail
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.2', '8.3']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: imap, mbstring, dom, openssl, fileinfo
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: composer validate --strict --no-check-publish
+      - run: composer check
+      - run: composer test
+      - run: composer audit --locked --no-interaction
+      - run: python3 tests/integration/run.py
+        if: matrix.php == '8.2'
