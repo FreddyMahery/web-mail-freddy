@@ -9,6 +9,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <!-- RainLoop Style -->
     <link href="/css/theme.css" rel="stylesheet">
+    <style>{{ theme_css|raw }}</style>
     <link href="/css/webmail.css" rel="stylesheet">
 </head>
 <body data-folder="{{ current_folder }}" data-drafts-folder="{{ special_folders.Drafts|default('Drafts') }}">
@@ -28,13 +29,14 @@
         
         <div class="user-menu">
             <div class="user-info">
-                <span class="user-avatar">{{ username|slice(0, 2)|upper }}</span>
-                <span class="user-name">{{ username }}</span>
+                {% set shown_name = user_prefs.display_name ?: username %}
+                <span class="user-avatar">{{ shown_name|slice(0, 2)|upper }}</span>
+                <span class="user-name" title="{{ username }}">{{ shown_name }}</span>
             </div>
             <button class="btn-icon" title="Actualiser" onclick="location.reload()">
                 <i class="fas fa-sync-alt"></i>
             </button>
-            <button class="btn-icon" title="Paramètres">
+            <button class="btn-icon" title="Paramètres" aria-label="Paramètres" onclick="window.location.href='/settings'">
                 <i class="fas fa-cog"></i>
             </button>
             <button class="btn-icon" title="Déconnexion" onclick="logout()">
@@ -161,7 +163,9 @@
                                 {% if message.is_reply %}<i class="fas fa-reply thread-icon" title="Réponse dans un fil" aria-label="Réponse"></i>{% endif %}
                                 {{ message.subject }}
                             </div>
+                            {% if user_prefs.show_preview %}
                             <div class="preview">{{ message.preview ?: '(Message sans texte)' }}</div>
+                            {% endif %}
                         </div>
                         
                         {% if message.has_attachments %}

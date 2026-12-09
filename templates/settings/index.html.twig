@@ -1,0 +1,116 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Paramètres - {{ app_name }}{% endblock %}
+
+{% block styles %}
+<style>
+    .settings-page { max-width: 760px; }
+    .settings-tabs .nav-link { color: var(--color-text-secondary); font-weight: 600; }
+    .settings-tabs .nav-link.active { color: var(--color-primary); border-bottom-color: var(--color-surface); }
+    .settings-card { background: var(--color-surface); border: 1px solid var(--color-border); border-top: 0;
+        border-radius: 0 0 .75rem .75rem; padding: 1.75rem; }
+    .theme-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .75rem; }
+    .theme-choice { position: relative; }
+    .theme-choice input { position: absolute; opacity: 0; }
+    .theme-choice label { display: flex; align-items: center; gap: .6rem; padding: .65rem .8rem; cursor: pointer;
+        border: 2px solid var(--color-border); border-radius: .6rem; background: var(--color-surface); }
+    .theme-choice input:checked + label { border-color: var(--color-text); box-shadow: 0 0 0 3px var(--color-border); }
+    .theme-choice input:focus-visible + label { outline: 2px solid var(--color-text); outline-offset: 2px; }
+    .theme-swatch { width: 1.6rem; height: 1.6rem; border-radius: 50%; flex: none; }
+    .settings-hint { color: var(--color-text-muted); font-size: .875rem; }
+    .account-facts dt { font-weight: 600; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="settings-page py-4">
+    <h1 class="h3 mb-4"><i class="fas fa-cog me-2"></i>Paramètres</h1>
+
+    <ul class="nav nav-tabs settings-tabs" role="tablist">
+        <li class="nav-item"><a class="nav-link {{ section == 'profil' ? 'active' }}" href="/settings?section=profil" {% if section == 'profil' %}aria-current="page"{% endif %}><i class="fas fa-user me-1"></i>Profil</a></li>
+        <li class="nav-item"><a class="nav-link {{ section == 'preferences' ? 'active' }}" href="/settings?section=preferences" {% if section == 'preferences' %}aria-current="page"{% endif %}><i class="fas fa-sliders-h me-1"></i>Préférences</a></li>
+        <li class="nav-item"><a class="nav-link {{ section == 'securite' ? 'active' }}" href="/settings?section=securite" {% if section == 'securite' %}aria-current="page"{% endif %}><i class="fas fa-lock me-1"></i>Sécurité</a></li>
+    </ul>
+
+    <div class="settings-card">
+    {% if section == 'profil' %}
+        <form method="post" action="/settings">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="section" value="profil">
+            <div class="mb-3">
+                <label for="display_name" class="form-label">Nom affiché</label>
+                <input type="text" class="form-control" id="display_name" name="display_name" maxlength="80"
+                       value="{{ prefs.display_name }}" placeholder="Prénom Nom" autocomplete="name">
+                <div class="settings-hint mt-1">Apparaît comme expéditeur : « {{ prefs.display_name ?: 'Prénom Nom' }} &lt;{{ email }}&gt; ».</div>
+            </div>
+            <div class="mb-4">
+                <label for="signature" class="form-label">Signature</label>
+                <textarea class="form-control" id="signature" name="signature" rows="4" maxlength="1000"
+                          placeholder="Texte ajouté sous vos nouveaux messages">{{ prefs.signature }}</textarea>
+                <div class="settings-hint mt-1">Texte simple, ajouté aux nouveaux messages, réponses et transferts (1 000 caractères au plus).</div>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Enregistrer le profil</button>
+        </form>
+    {% elseif section == 'preferences' %}
+        <form method="post" action="/settings">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="section" value="preferences">
+            <fieldset class="mb-4">
+                <legend class="form-label fs-6">Couleur principale</legend>
+                <div class="theme-choices">
+                    {% for key, theme in themes %}
+                    <div class="theme-choice">
+                        <input type="radio" name="theme" id="theme-{{ key }}" value="{{ key }}" {{ prefs.theme == key ? 'checked' }}>
+                        <label for="theme-{{ key }}"><span class="theme-swatch" style="background: {{ theme.primary }}"></span>{{ theme.label }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="settings-hint mt-2">Couleurs unies au contraste vérifié (WCAG AA) pour le texte blanc.</div>
+            </fieldset>
+            <div class="mb-3">
+                <label for="per_page" class="form-label">Messages par page</label>
+                <select class="form-select w-auto" id="per_page" name="per_page">
+                    {% for count in per_page_choices %}
+                    <option value="{{ count }}" {{ prefs.per_page == count ? 'selected' }}>{{ count }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-check form-switch mb-4">
+                <input class="form-check-input" type="checkbox" role="switch" id="show_preview" name="show_preview" value="1" {{ prefs.show_preview ? 'checked' }}>
+                <label class="form-check-label" for="show_preview">Afficher un aperçu du texte dans la liste des messages</label>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Enregistrer les préférences</button>
+        </form>
+    {% else %}
+        <dl class="row account-facts mb-4">
+            <dt class="col-sm-4">Adresse</dt><dd class="col-sm-8">{{ email }}</dd>
+            {% if mail_server %}<dt class="col-sm-4">Serveur mail</dt><dd class="col-sm-8">{{ mail_server }}</dd>{% endif %}
+        </dl>
+        <h2 class="h5 mb-3">Changer le mot de passe</h2>
+        {% if not password_available %}
+            <div class="alert alert-info" role="status"><i class="fas fa-info-circle me-1"></i>{{ password_reason }}</div>
+        {% endif %}
+        <form method="post" action="/settings" autocomplete="off">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="section" value="securite">
+            <fieldset {{ password_available ? '' : 'disabled' }}>
+                <div class="mb-3">
+                    <label for="current_password" class="form-label">Mot de passe actuel</label>
+                    <input type="password" class="form-control" id="current_password" name="current_password" required autocomplete="current-password">
+                </div>
+                <div class="mb-3">
+                    <label for="new_password" class="form-label">Nouveau mot de passe</label>
+                    <input type="password" class="form-control" id="new_password" name="new_password" required minlength="{{ password_min_length }}" maxlength="128" autocomplete="new-password" aria-describedby="passwordRules">
+                    <div id="passwordRules" class="settings-hint mt-1">Au moins {{ password_min_length }} caractères et trois types parmi minuscules, majuscules, chiffres et symboles ; sans votre identifiant ni « : ».</div>
+                </div>
+                <div class="mb-4">
+                    <label for="confirm_password" class="form-label">Confirmer le nouveau mot de passe</label>
+                    <input type="password" class="form-control" id="confirm_password" name="confirm_password" required autocomplete="new-password">
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-key me-1"></i>Changer le mot de passe</button>
+            </fieldset>
+        </form>
+    {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -60,7 +60,8 @@ class ApiController extends BaseController
             }
 
             $page = (int)($_GET['page'] ?? 1);
-            $limit = (int)($_GET['limit'] ?? 25);
+            $limit = (int)($_GET['limit'] ?? $this->userPreferences()['per_page']);
+            $limit = max(1, min(100, $limit));
             $offset = ($page - 1) * $limit;
 
             $messages = $this->imapClient->getMessages($limit, $offset);

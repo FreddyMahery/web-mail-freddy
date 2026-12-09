@@ -15,6 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Custom Modern Style -->
     <link href="/css/theme.css" rel="stylesheet">
+    <style>{{ theme_css|raw }}</style>
     <link href="/css/common.css" rel="stylesheet">
     
     {% block styles %}{% endblock %}
@@ -79,6 +80,11 @@
                                 {% if folder_counts['Drafts'] is defined and folder_counts['Drafts'] > 0 %}
                                     <span class="badge bg-info ms-auto">{{ folder_counts['Drafts'] }}</span>
                                 {% endif %}
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ current_folder == 'settings' ? 'active' : '' }}" href="/settings">
+                                <i class="fas fa-cog me-2"></i>Paramètres
                             </a>
                         </li>
                     </ul>

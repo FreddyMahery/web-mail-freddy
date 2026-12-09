@@ -63,6 +63,10 @@ $router->get('/api/search', 'ApiController@search');
 $router->post('/api/batch', 'ApiController@batchAction');
 $router->post('/api/draft', 'ApiController@saveDraft');
 
+// Paramètres
+$router->get('/settings', 'SettingsController@show');
+$router->post('/settings', 'SettingsController@update');
+
 try {
     $router->dispatch($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI']);
 } catch (Exception $e) {

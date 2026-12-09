@@ -44,7 +44,7 @@ class MailboxController extends BaseController
     {
         try {
             $page = (int)($_GET['page'] ?? 1);
-            $limit = 25;
+            $limit = $this->userPreferences()['per_page'];
             $offset = ($page - 1) * $limit;
 
             $messages = $this->imapClient->getMessages($limit, $offset);
@@ -90,7 +90,7 @@ class MailboxController extends BaseController
             $this->imapClient->selectFolder($folderName);
 
             $page = (int)($_GET['page'] ?? 1);
-            $limit = 25;
+            $limit = $this->userPreferences()['per_page'];
             $offset = ($page - 1) * $limit;
 
             $messages = $this->imapClient->getMessages($limit, $offset);

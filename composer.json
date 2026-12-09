@@ -9,6 +9,7 @@
         "ext-imap": "*",
         "ext-mbstring": "*",
         "ext-openssl": "*",
+        "ext-pdo_sqlite": "*",
         "egulias/email-validator": "^4.0",
         "nikic/fast-route": "^1.3",
         "phpmailer/phpmailer": "^7.4",

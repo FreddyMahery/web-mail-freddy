@@ -2,7 +2,7 @@
 /** Vérification locale sans connexion IMAP/SMTP ni lecture de .env. */
 $root = dirname(__DIR__);
 $errors = 0;
-foreach (['imap', 'mbstring', 'openssl', 'fileinfo'] as $extension) {
+foreach (['imap', 'mbstring', 'openssl', 'fileinfo', 'pdo_sqlite'] as $extension) {
     if (!extension_loaded($extension)) {
         fwrite(STDERR, "Extension manquante : $extension\n");
         $errors++;

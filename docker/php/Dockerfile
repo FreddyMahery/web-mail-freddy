@@ -17,10 +17,10 @@ RUN set -eux; \
     docker-php-ext-install -j"$(nproc)" imap mbstring zip; \
     rm -rf /var/lib/apt/lists/*
 
-# fileinfo, openssl et dom sont déjà compilés dans l'image officielle :
+# fileinfo, openssl, dom et pdo_sqlite (préférences) sont déjà compilés dans l'image officielle :
 # on vérifie leur présence pour échouer tôt si cela change.
 RUN set -eux; \
-    for ext in imap mbstring fileinfo openssl dom zip; do \
+    for ext in imap mbstring fileinfo openssl dom zip pdo_sqlite; do \
         php -m | grep -qix "$ext" || { echo "Extension manquante : $ext" >&2; exit 1; }; \
     done
 

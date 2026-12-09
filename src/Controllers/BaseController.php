@@ -2,6 +2,7 @@
 
 namespace Freddy\Webmail\Controllers;
 
+use Freddy\Webmail\Preferences;
 use Freddy\Webmail\Session;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
@@ -25,6 +26,38 @@ abstract class BaseController
         // Ajouter des variables globales
         $this->twig->addGlobal('app_name', $_ENV['APP_NAME']);
         $this->twig->addGlobal('app_url', $_ENV['APP_URL']);
+        $this->twig->addGlobal('app_demo', self::isDemo());
+        $this->twig->addGlobal('user_prefs', $this->userPreferences());
+        $this->twig->addGlobal('theme_css', Preferences::themeCss($this->userPreferences()['theme']));
+    }
+
+    private ?array $userPreferences = null;
+    private ?Preferences $preferenceStore = null;
+
+    protected function preferences(): Preferences
+    {
+        return $this->preferenceStore ??= new Preferences();
+    }
+
+    /** Préférences de l'utilisateur connecté (valeurs par défaut sinon ou en cas d'erreur). */
+    protected function userPreferences(): array
+    {
+        if ($this->userPreferences !== null) {
+            return $this->userPreferences;
+        }
+        $email = Session::isAuthenticated() ? (Session::getEmailAddress() ?? Session::getUsername()) : null;
+        try {
+            $this->userPreferences = $email ? $this->preferences()->get($email) : Preferences::DEFAULTS;
+        } catch (\Throwable $e) {
+            error_log('Préférences indisponibles : ' . get_class($e));
+            $this->userPreferences = Preferences::DEFAULTS;
+        }
+        return $this->userPreferences;
+    }
+
+    protected static function isDemo(): bool
+    {
+        return filter_var($_ENV['APP_DEMO'] ?? 'false', FILTER_VALIDATE_BOOLEAN);
     }
 
     /**

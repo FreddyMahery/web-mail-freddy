@@ -119,6 +119,12 @@ class ComposeController extends BaseController
             $folderCounts = [];
         }
 
+        // Signature : ajoutée aux nouveaux messages, réponses et transferts (pas aux brouillons repris).
+        $signature = $this->userPreferences()['signature'];
+        if ($signature !== '' && !isset($messageData['draft_uid'])) {
+            $messageData['body'] = "\n\n-- \n" . $signature . ($messageData['body'] ?? '');
+        }
+
         $this->render('compose/form', [
             'user_authenticated' => true,
             'username' => Session::getUsername(),
@@ -167,7 +173,7 @@ class ComposeController extends BaseController
             $attachments = $this->handleAttachments();
             $attachments = array_merge($attachments, $this->forwardedAttachments($credentials, $attachments));
             $mailData = [
-                'from' => ['email' => Session::getEmailAddress() ?? $credentials['username'], 'name' => Session::getUsername()],
+                'from' => ['email' => Session::getEmailAddress() ?? $credentials['username'], 'name' => $this->userPreferences()['display_name']],
                 'to' => $to, 'cc' => $cc, 'bcc' => $bcc,
                 'subject' => $subject, 'body' => (string)($_POST['body'] ?? ''),
                 'html' => true, 'attachments' => $attachments,
