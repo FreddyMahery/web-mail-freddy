@@ -42,11 +42,11 @@ Ces versions décrivent l’environnement et le verrou Composer retrouvés. Elle
 | Dovecot | 2.3.19.1 dans l’audit | IMAP et authentification |
 | Postfix | 3.7.11 dans l’audit | SMTP et livraison |
 | BIND9 | 9.18.49 dans l’audit | DNS local |
-| Twig | 3.30.0 verrouillé | Vues HTML |
+| Twig | 3.31.1 verrouillé | Vues HTML |
 | FastRoute | 1.3.1 verrouillé | Routage |
-| PHPMailer | 6.12.0 verrouillé | SMTP et MIME à l’envoi |
+| PHPMailer | 7.5.0 verrouillé | SMTP et MIME à l’envoi |
 | phpdotenv | 5.7.0 verrouillé | Chargement de `.env` |
-| Symfony Mime | 6.4.46 verrouillé | Construction MIME des brouillons |
+| Symfony Mime | 6.4.51 verrouillé | Construction MIME des brouillons |
 | Egulias Email Validator | 4.0.4 verrouillé | Validation des adresses dans Symfony Mime |
 | PHPUnit / PHP_CodeSniffer | 10.5.66 / 3.13.6 | Outils de développement |
 | Bootstrap / Font Awesome / Quill | 5.3.0 / 6.4.0 / 1.3.6 | Ressources chargées par CDN ; l’éditeur dispose d’un mode de saisie de secours |
