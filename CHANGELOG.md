@@ -3,6 +3,12 @@
 Toutes les évolutions notables de WebMail Freddy sont notées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [SemVer](https://semver.org/lang/fr/).
 
+## [1.0.1] - 2026-12-09
+
+### Corrigé
+
+- Recette et démo : la CA jetable et le certificat serveur déclarent leurs extensions X.509 (`basicConstraints`, `keyUsage`, `extendedKeyUsage`, SAN) ; ils sont acceptés par les clients TLS stricts comme Python 3.13 (`VERIFY_X509_STRICT`), ce qui rétablit la CI.
+
 ## [1.0.0] - 2026-12-09
 
 Première version publiée, issue de la reprise complète du projet.
@@ -17,7 +23,7 @@ Première version publiée, issue de la reprise complète du projet.
 - Transfert avec pièces jointes d’origine, réponse à tous, fils de réponse (`In-Reply-To`/`References`), aperçu sans marquage lu.
 - Découverte et création des dossiers spéciaux (SPECIAL-USE), brouillons IMAP sans doublon.
 - Environnement Docker de développement, CI GitHub Actions (PHP 8.2 et 8.3).
-- Tests : 38 tests unitaires, recette Postfix/Dovecot de 42 contrôles, contrôle visuel automatique (débordement et contraste, 80 contrôles).
+- Tests : 38 tests unitaires, recette Postfix/Dovecot de 42 contrôles, contrôle visuel automatique (débordement et contraste, 93 contrôles).
 - Documentation : installation, architecture, serveur mail (comptes PAM et virtuels), maintenance, README français et anglais.
 
 ### Modifié
@@ -36,4 +42,5 @@ Première version publiée, issue de la reprise complète du projet.
 
 - Jetons CSRF sur toutes les mutations, session chiffrée, cookie `HttpOnly`/`SameSite`, limitation des connexions (5 échecs par IP sur 15 minutes), HTML reçu assaini.
 
+[1.0.1]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.0.0...main
 [1.0.0]: https://github.com/FreddyMahery/web-mail-freddy/releases/tag/v1.0.0
