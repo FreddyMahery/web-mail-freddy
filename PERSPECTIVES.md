@@ -1,13 +1,13 @@
 # Feuille de route
 
-[README](README.md) · [Architecture](docs/architecture.md) · [Recette](docs/maintenance.md) · [Serveur mail](docs/serveur-mail.md)
+[README](README.md) · [Installation](docs/installation.md) · [Architecture](docs/architecture.md) · [Recette](docs/maintenance.md) · [Serveur mail](docs/serveur-mail.md)
 
-État au **17 octobre 2026**. La recette isolée Postfix/Dovecot réussit **28/28 contrôles**. Ce résultat ne valide pas un autre serveur mail ni une exploitation publique.
+La recette isolée Postfix/Dovecot réussit ses **33 contrôles**, les tests unitaires et le contrôle de style PSR-12 passent, et `composer audit` ne signale aucune faille. Ces résultats ne valident pas un autre serveur mail ni une exploitation publique.
 
 ## 1. Reprise depuis le dépôt
 
 - [x] Vérifier `.env.example` : noms fictifs uniquement ; `.env`, clés, sessions, cache, uploads, journaux et `vendor/` exclus par Git.
-- [x] Mettre à jour `composer.lock`, ajouter la licence MIT et une CI sans secret personnel ; `composer audit --locked` ne signale aucun avis le 17 octobre.
+- [x] Mettre à jour `composer.lock`, ajouter la licence MIT et une CI sans secret personnel ; `composer audit --locked` est relancé par la CI.
 - [x] Documenter l'installation, les versions, l'architecture, les tests et les limites dans les guides Markdown/Mermaid.
 - [x] Tester la reprise depuis un clone neuf (`composer install --no-dev`, contrôles PHP/Twig et routes HTTP).
 
@@ -20,14 +20,14 @@
 | P0 sécurité | CSRF centralisé pour les mutations authentifiées | Brouillon et suppression sans jeton rejetés par HTTP 403 dans la recette |
 | P0 sécurité | HTML reçu assaini et métadonnées échappées | Mail hostile testé sur API et page ; le contrôle navigateur connecté reste à faire |
 | P0 sécurité | Certificats IMAP/SMTP et nom de serveur vérifiés | CA temporaire acceptée, CA non approuvée rejetée ; vérifier aussi expiration/mauvais nom sur la cible |
-| P0 sécurité | Dépendances actualisées | Audit du verrou : zéro avis au 17 octobre ; surveillance à répéter |
+| P0 sécurité | Dépendances actualisées | `composer audit --locked` sans avis sur le verrou actuel ; relancé par la CI à chaque push |
 | P0 sécurité | Session régénérée/expirée, secret chiffré, clé locale `0600`, limitation de cinq échecs par IP sur quinze minutes | Contrôle de session sans mot de passe en clair, déconnexion et limitation dans le laboratoire |
 | P0 sécurité | Pièces jointes temporaires contrôlées, stockées hors `public/` et effacées | Taille, extension/type MIME, nom aléatoire et nettoyage en `finally` ; limites serveur PHP à aligner |
 | P0 sécurité | En-têtes MIME via PHPMailer/Symfony Mime, destinataires et sujet validés | Envoi et brouillon testés ; fuzzing des entrées à compléter |
 | P1 fonctionnel | HTML avec alternative texte et UTF-8 | Bob reçoit les deux parties dans le laboratoire |
 | P1 fonctionnel | Copie Sent du MIME réellement envoyé | Pièce jointe reçue et présente dans Sent ; échec IMAP après SMTP injecté : message livré une fois, copie absente et avertissement affiché |
 | P1 fonctionnel | Lecture MIME imbriquée et métadonnées des pièces jointes | Mail multipart et téléchargement reçus dans la recette |
-| P1 fonctionnel | Réponse à tous, listes de destinataires et dossier source | Réponse à tous depuis Sent vérifiée sans s’adresser à soi-même ; transfert et parcours navigateur connecté à compléter |
+| P1 fonctionnel | Réponse à tous, listes de destinataires et dossier source | Réponse à tous depuis Sent vérifiée sans s’adresser à soi-même ; transfert et parcours navigateur connecté vérifiés avec deux comptes réels |
 | P1 exploitation | Logs ordinaires sans corps ni identifiants et erreurs publiques sobres | Revue statique ; activer `APP_DEBUG` seulement avec des comptes fictifs |
 
 ## 3. Améliorations demandées après le minimum
@@ -37,13 +37,34 @@
 - [x] Découverte des dossiers `\\Sent`, `\\Drafts`, `\\Trash` via IMAP SPECIAL-USE, avec noms explicites dans `.env` si nécessaire ; recette avec `Outgoing`, `Unfinished`, `Bin`.
 - [x] Interface mobile et mode de saisie de secours si Quill manque ; affichage d'erreurs et d'état d'envoi. Vérification visuelle ponctuelle sous Chrome.
 - [x] Tests automatisés avec Postfix/Dovecot jetables et CI PHP 8.2/8.3 ; **résultat PHP 8.3 de GitHub encore inconnu**.
-- [x] Documentation de reprise, versions et limites.
+- [x] Documentation de reprise, versions et limites ; README de présentation français/anglais.
+- [x] Environnement Docker reproductible (PHP 8.2, Composer, port 8000) et `compose.override.yaml` pour brancher un serveur mail local.
+- [x] Création à la connexion des dossiers Envoyés, Brouillons et Corbeille absents ; erreurs IMAP journalisées au lieu d’être affichées.
+- [x] Domaine par défaut (`MAIL_DEFAULT_DOMAIN`) pour se connecter avec un identifiant court.
+- [x] Recherche dans le sujet, l’expéditeur, le destinataire et le corps.
+- [x] Réponses avec `In-Reply-To`/`References`, conservés dans les brouillons ; icône de réponse dans la liste.
+- [x] Transfert avec les pièces jointes d’origine, relues sur le serveur et décochables.
+- [x] Aperçu du texte dans la liste sans marquer le message comme lu.
+- [x] Palette de couleurs centralisée, sans dégradés ; champ mot de passe et barre latérale harmonisés.
+- [x] Style PSR-12 sur `src/` vérifié par PHP_CodeSniffer en CI.
 
-## 4. Validation qui dépend encore du serveur cible
+## 4. Limites connues et pistes
+
+| Limite | Piste |
+|---|---|
+| Pas de vue en conversations : seulement une icône sur les réponses | Regrouper les messages par `References`/`In-Reply-To` |
+| Aperçus recalculés à chaque affichage, parties de plus de 256 Ko ignorées | Cache court par UID si les boîtes deviennent volumineuses |
+| Pièces jointes transférées non filtrées par `UPLOAD_ALLOWED_TYPES` (elles viennent de la boîte de l’utilisateur) | Appliquer le même filtre si la politique l’exige |
+| 25 avertissements PHP_CodeSniffer de lignes trop longues | Découper ces lignes progressivement |
+| Bootstrap, Font Awesome et Quill chargés par CDN | Les servir localement pour un usage hors ligne |
+| Pas de carnet d’adresses ni de gestion des dossiers personnels | Fonctionnalités à concevoir |
+| Badge et CI GitHub à confirmer après le transfert du dépôt | Mettre à jour l’URL du badge et relancer la CI |
+
+## 5. Validation qui dépend encore du serveur cible
 
 ```mermaid
 flowchart TD
-    A["Code corrigé et recette 28/28 sur comptes fictifs"] --> B["Clone neuf et contrôles locaux"]
+    A["Code corrigé et recette 33/33 sur comptes fictifs"] --> B["Clone neuf et contrôles locaux"]
     B --> C["Serveur cible : DNS, TLS, Dovecot, Postfix, UIDPLUS"]
     C --> D["Apache HTTPS et droits de stockage"]
     D --> E["Parcours navigateur Alice/Bob et pannes contrôlées"]

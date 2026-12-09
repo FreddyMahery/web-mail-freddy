@@ -1,0 +1,103 @@
+# WebMail Freddy
+
+[Français](README.md) · **English**
+
+<!-- CI badge: replace "FreddyMahery" with the new owner once the repository has been transferred. -->
+[![CI](https://github.com/FreddyMahery/web-mail-freddy/actions/workflows/ci.yml/badge.svg)](https://github.com/FreddyMahery/web-mail-freddy/actions/workflows/ci.yml)
+[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![PHP 8.2 | 8.3](https://img.shields.io/badge/PHP-8.2%20%7C%208.3-777BB4.svg?logo=php&logoColor=white)](composer.json)
+
+> A complete PHP webmail for a Postfix/Dovecot server: read, send, drafts and attachments, with strict TLS and an automated integration test suite.
+
+The interface and the detailed documentation are in French.
+
+![Reading a message in WebMail Freddy](docs/screenshots/03-lecture-message.png)
+
+| Sign-in | Inbox | Forward with attachments |
+|---|---|---|
+| [![Sign-in](docs/screenshots/01-connexion.png)](docs/screenshots/01-connexion.png) | [![Inbox](docs/screenshots/02-boite-de-reception.png)](docs/screenshots/02-boite-de-reception.png) | [![Forward](docs/screenshots/06-transfert-pieces-jointes.png)](docs/screenshots/06-transfert-pieces-jointes.png) |
+
+## Features
+
+- **IMAP sign-in** (IMAPS 993 or STARTTLS) with the server's own accounts; a short login is completed with a default domain.
+- **Three-column inbox**: folders and counters, message list with a text preview, reading pane.
+- **Special folders** Sent, Drafts and Trash discovered through IMAP SPECIAL-USE, and created at sign-in when missing.
+- **Reading** nested MIME messages, sanitised HTML, attachment download.
+- **Compose** with a rich-text editor, Cc/Bcc and attachments; a copy is saved to Sent.
+- **Drafts** stored on the IMAP server, resumed and updated without duplicates.
+- **Reply, Reply all, Forward**: `In-Reply-To`/`References` headers; when forwarding, the original attachments are re-read from the server.
+- **Search** in subject, sender, recipient and body.
+- **Read / unread, trash, permanent delete** targeted by UID, plus bulk actions.
+
+## Tech stack
+
+| Area | Tools |
+|---|---|
+| Back end | PHP 8.2 / 8.3, IMAP extension, FastRoute, Twig 3, PHPMailer 7, Symfony Mime 6.4, phpdotenv |
+| Front end | Twig, Bootstrap 5, Font Awesome, Quill editor, central CSS palette (`public/css/theme.css`) |
+| Mail server | Postfix (SMTP 587 + STARTTLS), Dovecot (IMAPS 993), Linux accounts and Maildir |
+| Quality | PHPUnit 10, PHP_CodeSniffer (PSR-12), Python + Docker integration suite, GitHub Actions |
+| Development | Docker Compose (PHP 8.2 CLI + Composer) |
+
+## Security
+
+- **CSRF**: a token is checked on every authenticated action that changes data.
+- **Encrypted session**: the IMAP password is encrypted (AES-256-GCM) with a local `0600` key; the session is regenerated at sign-in and expires when idle.
+- **Strict TLS**: certificate chain and server name are verified for IMAP and SMTP; a private CA can be declared explicitly.
+- **HTML sanitising** of incoming mail with an allowlist: scripts, styles, iframes, forms and images removed, links limited to `http(s)` and `mailto`.
+- **Sign-in throttling**: five failures per IP address within fifteen minutes.
+- **Checked attachments**: size, extension and detected MIME type, stored outside `public/`, deleted after sending.
+- **Safe headers**: addresses, subject and message IDs validated, no header injection.
+- **Dependencies**: `composer audit` reports no advisory on the current lock file; CI runs it on every push.
+
+## Quick start (Docker)
+
+```bash
+git clone https://github.com/FreddyMahery/web-mail-freddy.git
+cd web-mail-freddy
+cp .env.example .env          # set MAIL_IMAP_HOST, MAIL_SMTP_HOST…
+docker compose up -d --build
+docker compose run --rm app composer install
+```
+
+Open <http://127.0.0.1:8000> (change the port with `APP_PORT=8081 docker compose up -d`).
+
+Is the mail server running on the host with a private CA? Copy [`compose.override.example.yaml`](compose.override.example.yaml) to `compose.override.yaml` (ignored by Git), set the server name and certificate path, then put `MAIL_TLS_CA_FILE=/certs/mail-ca.crt` in `.env`. Check with `docker compose exec app composer check-mail`.
+
+Installation without Docker, Apache HTTPS deployment and `.env` options: see the [installation guide](docs/installation.md) (French).
+
+## Tests
+
+```bash
+docker compose run --rm app composer test    # PHPUnit unit tests
+docker compose run --rm app composer cs      # PSR-12 style (src/)
+docker compose run --rm app composer audit --locked
+python3 tests/integration/run.py             # disposable Postfix/Dovecot suite
+```
+
+The integration suite starts a throwaway Postfix/Dovecot in Docker, with fictitious accounts and a temporary CA, and runs **33 checks**: TLS and rejected CA, sign-in and throttling, HTML mail and attachments, copy to Sent, drafts, reply threading headers, forward with attachments, preview without marking as read, UIDs and folders, trash and targeted delete, CSRF, hostile HTML. Everything is cleaned up afterwards. It does not validate another mail server, Apache HTTPS in production or Internet deliverability.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser["Browser"] -->|"HTTPS"| App["WebMail Freddy<br/>PHP · Twig"]
+    App -->|"IMAPS 993"| Dovecot["Dovecot"]
+    App -->|"SMTP 587 + STARTTLS"| Postfix["Postfix"]
+    Postfix -->|"Delivery"| Maildir["Maildir"]
+    Dovecot --> Maildir
+```
+
+Messages stay on the IMAP server: no database, no local copy of the mailboxes.
+
+## Documentation (French)
+
+- [Detailed installation and configuration](docs/installation.md): requirements, `.env`, Apache HTTPS, checks.
+- [Building the lab mail server](docs/serveur-mail.md): DNS, certificates, Postfix, Dovecot.
+- [Code architecture](docs/architecture.md)
+- [Test plan and troubleshooting](docs/maintenance.md)
+- [Roadmap and limitations](PERSPECTIVES.md)
+
+## Author and license
+
+Designed and built by **Freddy Mahery Nomena**. Released under the [MIT License](LICENSE).
