@@ -661,3 +661,10 @@ body {
 .fade-in {
     animation: fadeIn 0.3s ease;
 }
+
+/* Indicateur de réponse dans un fil */
+.email-item .thread-icon {
+    color: var(--color-primary);
+    font-size: 0.8em;
+    margin-right: 4px;
+}

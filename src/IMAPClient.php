@@ -161,9 +161,14 @@ class IMAPClient
         for ($i = $end; $i >= $start; $i--) {
             $header = imap_headerinfo($this->connection, $i);
             $overview = imap_fetch_overview($this->connection, $i);
-            
+            $uid = imap_uid($this->connection, $i);
+            $structure = @imap_fetchstructure($this->connection, $i);
+
             $messages[] = [
-                'uid' => imap_uid($this->connection, $i),
+                'uid' => $uid,
+                'preview' => $structure ? $this->getPreview($uid, $structure) : '',
+                'has_attachments' => $structure ? $this->getAttachments($uid, $structure) !== [] : false,
+                'is_reply' => trim((string)($header->in_reply_to ?? '')) !== '',
                 'message_id' => $header->message_id ?? '',
                 'date' => $header->date,
                 'from' => $this->decodeHeader($header->from[0]->mailbox . '@' . $header->from[0]->host),
@@ -713,6 +718,48 @@ class IMAPClient
     /**
      * Convertir HTML simple en texte
      */
+    /**
+     * Extrait d'environ 120 caractères pour la liste des messages.
+     * Lit seulement la première partie texte (FT_PEEK : le message reste non
+     * lu) et ignore les parties de plus de 256 Kio pour garder la liste rapide.
+     */
+    public function getPreview(int $uid, $structure, int $length = 120): string
+    {
+        $candidate = null;
+        foreach ($this->leafParts($structure) as [$section, $part]) {
+            if ($this->isAttachment($part)) {
+                continue;
+            }
+            $type = $this->getMimeType($part);
+            if ($type === 'text/plain') {
+                $candidate = [$section, $part, false];
+                break;
+            }
+            if ($type === 'text/html' && $candidate === null) {
+                $candidate = [$section, $part, true];
+            }
+        }
+        if ($candidate === null || (int)($candidate[1]->bytes ?? 0) > 262144) {
+            return '';
+        }
+        [$section, $part, $isHtml] = $candidate;
+        $raw = $section === ''
+            ? @imap_body($this->connection, $uid, FT_UID | FT_PEEK)
+            : @imap_fetchbody($this->connection, $uid, $section, FT_UID | FT_PEEK);
+        if ($raw === false || $raw === '') {
+            return '';
+        }
+        $text = $this->decodeBody($raw, $part);
+        if ($isHtml) {
+            $text = $this->htmlToText(preg_replace('#<(style|script|head)\b[^>]*>.*?</\1>#is', '', $text) ?? '');
+        }
+        $text = trim(preg_replace('/\s+/u', ' ', $text) ?? '');
+        if (mb_strlen($text) > $length) {
+            $text = rtrim(mb_substr($text, 0, $length - 1)) . '…';
+        }
+        return $text;
+    }
+
     private function htmlToText(string $html): string
     {
         // Remplacer les <br> par des retours à la ligne

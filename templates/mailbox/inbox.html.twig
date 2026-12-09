@@ -157,13 +157,14 @@
                                 <span class="sender">{{ message.from_name ?: message.from }}</span>
                                 <span class="date">{{ message.date|date('d/m/y') }}</span>
                             </div>
-                            <div class="subject">{{ message.subject }}</div>
-                            <div class="preview">
-                                {{ message.subject|length > 50 ? 'Cliquez pour lire ce message' : 'Aucun aperçu disponible' }}
+                            <div class="subject">
+                                {% if message.is_reply %}<i class="fas fa-reply thread-icon" title="Réponse dans un fil" aria-label="Réponse"></i>{% endif %}
+                                {{ message.subject }}
                             </div>
+                            <div class="preview">{{ message.preview ?: '(Message sans texte)' }}</div>
                         </div>
                         
-                        {% if message.size > 0 %}
+                        {% if message.has_attachments %}
                         <i class="fas fa-paperclip attachment-icon"></i>
                         {% endif %}
                         
