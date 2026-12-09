@@ -1,23 +1,24 @@
 /* Interface Webmail 3 colonnes - Style RainLoop */
 
 :root {
-    --primary-color: #667eea;
-    --primary-dark: #5a67d8;
-    --secondary-color: #48bb78;
-    --danger-color: #f56565;
-    --warning-color: #ed8936;
-    --info-color: #4299e1;
-    
-    --bg-main: #ffffff;
-    --bg-sidebar: #f8f9fc;
-    --bg-list: #fafbfc;
-    --bg-preview: #ffffff;
-    
-    --border-color: #e2e8f0;
-    --text-primary: #2d3748;
-    --text-secondary: #718096;
-    --text-muted: #a0aec0;
-    
+    /* Alias historiques : les couleurs sont définies dans theme.css */
+    --primary-color: var(--color-primary);
+    --primary-dark: var(--color-primary-dark);
+    --secondary-color: var(--color-success);
+    --danger-color: var(--color-danger);
+    --warning-color: var(--color-warning);
+    --info-color: var(--color-info);
+
+    --bg-main: var(--color-surface);
+    --bg-sidebar: var(--color-surface-alt);
+    --bg-list: var(--color-surface-alt);
+    --bg-preview: var(--color-surface);
+
+    --border-color: var(--color-border);
+    --text-primary: var(--color-text);
+    --text-secondary: var(--color-text-secondary);
+    --text-muted: var(--color-text-muted);
+
     --sidebar-width: 240px;
     --list-width: 400px;
     --header-height: 60px;
@@ -39,7 +40,7 @@ body {
 /* Header principal */
 .app-header {
     height: var(--header-height);
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--color-primary);
     color: white;
     display: flex;
     align-items: center;
@@ -108,7 +109,7 @@ body {
     height: 32px;
     border-radius: 50%;
     background: white;
-    color: #667eea;
+    color: var(--color-primary);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -181,7 +182,7 @@ body {
 .compose-button:hover {
     background: var(--primary-dark);
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    box-shadow: 0 4px 12px rgba(var(--color-primary-rgb), 0.4);
 }
 
 .folders-list {
@@ -203,11 +204,11 @@ body {
 }
 
 .folder-item:hover {
-    background: rgba(102, 126, 234, 0.08);
+    background: rgba(var(--color-primary-rgb), 0.08);
 }
 
 .folder-item.active {
-    background: rgba(102, 126, 234, 0.15);
+    background: rgba(var(--color-primary-rgb), 0.15);
     color: var(--primary-color);
     font-weight: 600;
 }
@@ -283,8 +284,8 @@ body {
 .batch-toolbar {
     display: none;
     padding: 12px 20px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border-bottom: 2px solid #5568d3;
+    background: var(--color-primary);
+    border-bottom: 2px solid var(--color-primary-dark);
     animation: slideDown 0.3s ease;
 }
 
@@ -337,12 +338,12 @@ body {
 }
 
 .btn-batch.btn-danger {
-    background: #dc3545;
+    background: var(--color-danger);
     color: white;
 }
 
 .btn-batch.btn-danger:hover {
-    background: #c82333;
+    background: var(--color-danger-dark);
 }
 
 .btn-batch.btn-cancel {
@@ -403,7 +404,7 @@ body {
 }
 
 .email-item.active {
-    background: rgba(102, 126, 234, 0.08);
+    background: rgba(var(--color-primary-rgb), 0.08);
     border-left: 3px solid var(--primary-color);
 }
 
@@ -422,7 +423,7 @@ body {
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--color-primary);
     color: white;
     display: flex;
     align-items: center;

@@ -1,18 +1,19 @@
 /* Design Moderne pour Freddy Webmail */
 
 :root {
-    --primary-color: #667eea;
-    --primary-dark: #5a67d8;
-    --secondary-color: #48bb78;
-    --danger-color: #f56565;
-    --warning-color: #ed8936;
-    --info-color: #4299e1;
-    --background: #f7fafc;
-    --surface: #ffffff;
-    --border: #e2e8f0;
-    --text-primary: #2d3748;
-    --text-secondary: #718096;
-    --sidebar-bg: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+    /* Alias historiques : les valeurs sont définies dans theme.css */
+    --primary-color: var(--color-primary);
+    --primary-dark: var(--color-primary-dark);
+    --secondary-color: var(--color-success);
+    --danger-color: var(--color-danger);
+    --warning-color: var(--color-warning);
+    --info-color: var(--color-info);
+    --background: var(--color-bg);
+    --surface: var(--color-surface);
+    --border: var(--color-border);
+    --text-primary: var(--color-text);
+    --text-secondary: var(--color-text-secondary);
+    --sidebar-bg: var(--color-sidebar);
 }
 
 /* Force le texte blanc sur backgrounds foncés Bootstrap */
@@ -40,7 +41,7 @@ body {
     color: var(--text-primary);
 }
 
-/* Sidebar moderne avec gradient */
+/* Barre latérale (couleur unie) */
 .sidebar {
     position: fixed;
     top: 0;
@@ -49,7 +50,7 @@ body {
     z-index: 100;
     padding: 70px 0 0;
     background: var(--sidebar-bg);
-    box-shadow: 4px 0 20px rgba(102, 126, 234, 0.1);
+    box-shadow: 4px 0 20px rgba(var(--color-primary-rgb), 0.1);
     /* width: 260px; */
 }
 
@@ -152,8 +153,8 @@ body {
 
 /* Navbar moderne */
 .navbar {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
-    box-shadow: 0 2px 20px rgba(102, 126, 234, 0.2);
+    background: var(--color-primary) !important;
+    box-shadow: 0 2px 20px rgba(var(--color-primary-rgb), 0.2);
     height: 70px;
 }
 
@@ -229,11 +230,7 @@ body {
 }
 
 .card-header {
-    background: linear-gradient(
-        135deg,
-        rgba(102, 126, 234, 0.05) 0%,
-        rgba(118, 75, 162, 0.05) 100%
-    );
+    background: var(--color-primary-soft);
     border-bottom: 2px solid var(--border);
     font-weight: 600;
     padding: 1.25rem 1.5rem;
@@ -297,22 +294,14 @@ body {
 }
 
 .email-list .list-group-item:hover {
-    background: linear-gradient(
-        90deg,
-        rgba(102, 126, 234, 0.05) 0%,
-        transparent 100%
-    );
+    background: var(--color-primary-soft);
     border-left: 3px solid var(--primary-color);
     padding-left: calc(1.5rem - 3px);
 }
 
 .email-list .unread {
     font-weight: 600;
-    background: linear-gradient(
-        90deg,
-        rgba(102, 126, 234, 0.08) 0%,
-        transparent 100%
-    );
+    background: var(--color-primary-soft);
 }
 
 .email-list .unread::before {
@@ -373,7 +362,7 @@ body {
 .form-control:focus,
 .form-select:focus {
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    box-shadow: 0 0 0 4px rgba(var(--color-primary-rgb), 0.1);
 }
 
 .form-label {
@@ -392,26 +381,18 @@ body {
 }
 
 .btn-primary {
-    background: linear-gradient(
-        135deg,
-        var(--primary-color) 0%,
-        var(--primary-dark) 100%
-    );
+    background: var(--color-primary-dark);
     color: white;
 }
 
 .btn-primary:hover {
-    background: linear-gradient(135deg, var(--primary-dark) 0%, #4c51bf 100%);
+    background: var(--color-primary-dark);
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+    box-shadow: 0 8px 20px rgba(var(--color-primary-rgb), 0.3);
 }
 
 .btn-success {
-    background: linear-gradient(
-        135deg,
-        var(--secondary-color) 0%,
-        #38a169 100%
-    );
+    background: var(--color-success);
     color: white;
 }
 
@@ -421,7 +402,7 @@ body {
 }
 
 .btn-danger {
-    background: linear-gradient(135deg, var(--danger-color) 0%, #e53e3e 100%);
+    background: var(--color-danger);
     color: white;
 }
 
@@ -507,7 +488,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--color-primary);
     position: relative;
     overflow: hidden;
 }
@@ -560,7 +541,7 @@ body {
 .login-logo {
     width: 80px;
     height: 80px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--color-primary);
     border-radius: 1rem;
     display: flex;
     align-items: center;
@@ -632,11 +613,7 @@ body {
 }
 
 .table thead {
-    background: linear-gradient(
-        135deg,
-        rgba(102, 126, 234, 0.1) 0%,
-        rgba(118, 75, 162, 0.1) 100%
-    );
+    background: var(--color-primary-soft);
 }
 
 .table th {
@@ -657,7 +634,7 @@ body {
 }
 
 .table tbody tr:hover {
-    background: rgba(102, 126, 234, 0.05);
+    background: rgba(var(--color-primary-rgb), 0.05);
 }
 
 /* Animations */
@@ -680,22 +657,22 @@ body {
 }
 
 .alert-success {
-    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
-    color: #155724 !important;
+    background: var(--color-success-soft);
+    color: var(--color-success-text) !important;
 }
 
 .alert-danger {
-    background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
-    color: #721c24 !important;
+    background: var(--color-danger-soft);
+    color: var(--color-danger-text) !important;
 }
 
 .alert-warning {
-    background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+    background: var(--color-warning-soft);
     color: #856404 !important;
 }
 
 .alert-info {
-    background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+    background: var(--color-info-soft);
     color: #0c5460 !important;
 }
 
@@ -783,7 +760,7 @@ body {
     }
 
     .table thead {
-        background: rgba(102, 126, 234, 0.2);
+        background: rgba(var(--color-primary-rgb), 0.2);
     }
 
     .table th {
