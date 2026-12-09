@@ -1,9 +1,24 @@
 /*
  * Palette unique du webmail : couleurs unies, sans dégradé.
- * Changer une valeur ici suffit à recolorer toute l'interface
- * (connexion, en-têtes, barre latérale, boutons, badges, alertes).
- * Contrastes vérifiés WCAG AA (≥ 4,5:1) pour le texte indiqué en commentaire.
+ *
+ * 1. Valeurs claires (thème par défaut, et repli des navigateurs sans light-dark()).
+ * 2. Apparence : <html data-theme="light|dark|auto">, posé par le serveur
+ *    selon la préférence de l'utilisateur, choisit le color-scheme.
+ * 3. Paires light-dark(clair, sombre) : le navigateur prend la valeur qui
+ *    correspond au color-scheme actif, sans JavaScript ni flash au chargement.
+ *
+ * Les couleurs d'accent (6 thèmes) sont injectées après ce fichier par
+ * Preferences::themeCss(). Contrastes WCAG AA (≥ 4,5:1) vérifiés par
+ * tests/ThemeContrastTest.php dans les deux apparences.
+ *
+ * Références :
+ * - https://developer.mozilla.org/fr/docs/Web/CSS/color-scheme
+ * - https://developer.mozilla.org/fr/docs/Web/CSS/color_value/light-dark
+ * - https://getbootstrap.com/docs/5.3/customize/css-variables/
+ * - https://www.w3.org/TR/WCAG22/#contrast-minimum
  */
+
+/* 1. Valeurs claires ------------------------------------------------------ */
 :root {
     color-scheme: light;
 
@@ -12,6 +27,8 @@
     --color-primary-dark: #4338ca;      /* survol (texte blanc 7,9:1) */
     --color-primary-soft: #eef2ff;      /* fonds légers : survol, sélection */
     --color-primary-rgb: 79, 70, 229;   /* pour les ombres rgba() */
+    --color-link: #4f46e5;              /* texte d'accent sur une surface */
+    --color-accent-text: #4338ca;       /* texte d'accent sur --color-primary-soft */
 
     /* Barre latérale et fond de la page de connexion (texte blanc 10,8:1) */
     --color-sidebar: #312e81;
@@ -21,6 +38,7 @@
     --color-success-dark: #166534;
     --color-danger: #dc2626;
     --color-danger-dark: #b91c1c;
+    --color-danger-strong: #b91c1c;     /* texte rouge sur une surface */
     --color-warning: #b45309;
     --color-info: #0369a1;
 
@@ -29,16 +47,20 @@
     --color-danger-soft: #fee2e2;   --color-danger-text: #7f1d1d;
     --color-warning-soft: #fef3c7;  --color-warning-text: #78350f;
     --color-info-soft: #e0f2fe;     --color-info-text: #0c4a6e;
+    --color-info-border: #7dd3fc;
 
     /* Surfaces et texte */
     --color-bg: #f5f6fa;
     --color-surface: #ffffff;
     --color-surface-alt: #f8f9fc;
     --color-border: #e2e8f0;
+    --color-border-strong: #cbd5e1;  /* bords des champs et survol */
     --color-text: #1f2937;          /* 14,7:1 sur blanc */
     --color-text-secondary: #52606d; /* 6,1:1 sur blanc */
-    --color-text-muted: #6b7280;    /* 4,8:1 sur blanc */
+    --color-text-muted: #68707c;    /* 5:1 sur blanc, 4,6:1 sur le fond de page */
     --color-on-primary: #ffffff;
+    --color-neutral: #52606d;        /* boutons secondaires, texte blanc 6,1:1 (fixe) */
+    --color-neutral-dark: #334155;   /* leur survol, texte blanc 10,4:1 */
 
     /* Aligner les classes Bootstrap (badges bg-primary, liens, focus) sur la palette */
     --bs-primary: #4f46e5;
@@ -53,11 +75,64 @@
     --bs-link-hover-color-rgb: 67, 56, 202;
 }
 
-/* Liens (pièces jointes, Cc/Bcc…) dans la couleur principale, y compris hors Bootstrap */
+/* 2. Apparence choisie dans les Paramètres -------------------------------- */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="auto"] { color-scheme: light dark; } /* suit prefers-color-scheme */
+
+/* 3. Paires clair / sombre (ignorées sans prise en charge : thème clair) -- */
+@supports (color: light-dark(#000, #fff)) {
+    :root {
+        /* Surfaces et texte (sombre : 11,9:1, 9,9:1 et 5,7:1 sur #1e293b) */
+        --color-bg: light-dark(#f5f6fa, #0f172a);
+        --color-surface: light-dark(#ffffff, #1e293b);
+        --color-surface-alt: light-dark(#f8f9fc, #172033);
+        --color-border: light-dark(#e2e8f0, #334155);
+        --color-border-strong: light-dark(#cbd5e1, #64748b);
+        --color-text: light-dark(#1f2937, #e2e8f0);
+        --color-text-secondary: light-dark(#52606d, #cbd5e1);
+        --color-text-muted: light-dark(#68707c, #94a3b8);
+        --color-danger-strong: light-dark(#b91c1c, #fca5a5);
+
+        /* Alertes (sombre : texte clair sur fond foncé, ≥ 10:1) */
+        --color-success-soft: light-dark(#dcfce7, #052e16);
+        --color-success-text: light-dark(#14532d, #bbf7d0);
+        --color-danger-soft: light-dark(#fee2e2, #450a0a);
+        --color-danger-text: light-dark(#7f1d1d, #fecaca);
+        --color-warning-soft: light-dark(#fef3c7, #451a03);
+        --color-warning-text: light-dark(#78350f, #fde68a);
+        --color-info-soft: light-dark(#e0f2fe, #082f49);
+        --color-info-text: light-dark(#0c4a6e, #bae6fd);
+        --color-info-border: light-dark(#7dd3fc, #0369a1);
+
+        /* Composants Bootstrap : champs, menus, modales, tableaux */
+        --bs-body-bg: var(--color-surface);
+        --bs-body-color: var(--color-text);
+        --bs-emphasis-color: var(--color-text);
+        --bs-heading-color: var(--color-text);
+        --bs-secondary-color: var(--color-text-secondary);
+        --bs-secondary-bg: var(--color-surface-alt);
+        --bs-tertiary-bg: var(--color-surface-alt);
+        --bs-border-color: var(--color-border);
+    }
+}
+
+/* Liens (pièces jointes, Cc/Bcc…) dans la couleur d'accent, y compris hors Bootstrap */
 a {
-    color: var(--color-primary);
+    color: var(--color-link);
 }
 
 a:hover {
-    color: var(--color-primary-dark);
+    color: var(--color-accent-text);
+}
+
+/* La croix de fermeture Bootstrap est une image noire : on l'inverse en sombre. */
+:root[data-theme="dark"] .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] .btn-close {
+        filter: invert(1) grayscale(100%) brightness(200%);
+    }
 }

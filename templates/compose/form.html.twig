@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="{{ user_prefs.appearance|default('light') }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -30,12 +30,12 @@
             align-items: center;
             margin-bottom: 20px;
             padding-bottom: 15px;
-            border-bottom: 1px solid #e0e0e0;
+            border-bottom: 1px solid var(--color-border);
         }
         
         .compose-header h1 {
             font-size: 24px;
-            color: #333;
+            color: var(--color-text);
             margin: 0;
         }
         
@@ -45,7 +45,7 @@
         }
         
         .compose-form {
-            background: white;
+            background: var(--color-surface);
             border-radius: 8px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
             padding: 20px;
@@ -58,7 +58,7 @@
             display: flex;
             align-items: center;
             padding: 12px 0;
-            border-bottom: 1px solid #f0f0f0;
+            border-bottom: 1px solid var(--color-border);
         }
         
         .form-row:last-child {
@@ -68,7 +68,7 @@
         .form-label {
             width: 80px;
             font-weight: 600;
-            color: #555;
+            color: var(--color-text-secondary);
             flex-shrink: 0;
         }
         
@@ -85,15 +85,17 @@
             outline: none;
             font-size: 14px;
             padding: 6px;
+            background: transparent;
+            color: var(--color-text);
         }
         
         .form-input input:focus {
-            background: #f8f9fa;
+            background: var(--color-surface-alt);
             border-radius: 4px;
         }
         
         .toggle-cc-bcc {
-            color: var(--color-primary);
+            color: var(--color-link);
             font-size: 13px;
             cursor: pointer;
             text-decoration: none;
@@ -113,8 +115,9 @@
         
         #editor {
             flex: 1;
-            background: white;
-            border: 1px solid #e0e0e0;
+            background: var(--color-surface);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
             border-radius: 4px;
         }
         
@@ -122,6 +125,15 @@
             border-top-left-radius: 4px;
             border-top-right-radius: 4px;
         }
+
+        /* Quill (thème « snow ») fixe ses couleurs : on les relie à la palette
+           pour l'apparence sombre. https://quilljs.com/docs/customization/themes */
+        .ql-toolbar.ql-snow, .ql-container.ql-snow { border-color: var(--color-border); }
+        .ql-snow .ql-stroke { stroke: var(--color-text-secondary); }
+        .ql-snow .ql-fill { fill: var(--color-text-secondary); }
+        .ql-snow .ql-picker { color: var(--color-text-secondary); }
+        .ql-snow .ql-picker-options { background: var(--color-surface); }
+        .ql-editor.ql-blank::before { color: var(--color-text-muted); }
         
         .ql-container {
             border-bottom-left-radius: 4px;
@@ -132,9 +144,9 @@
         .attachments-area {
             margin-top: 15px;
             padding: 15px;
-            background: #f8f9fa;
+            background: var(--color-surface-alt);
             border-radius: 4px;
-            border: 2px dashed #ddd;
+            border: 2px dashed var(--color-border);
             text-align: center;
             cursor: pointer;
             transition: all 0.3s;
@@ -162,9 +174,9 @@
             align-items: center;
             gap: 8px;
             padding: 8px 12px;
-            background: white;
+            background: var(--color-surface);
             border-radius: 4px;
-            border: 1px solid #ddd;
+            border: 1px solid var(--color-border);
             font-size: 13px;
         }
         
@@ -227,7 +239,7 @@
         }
         
         .btn-secondary {
-            background: var(--color-text-muted);
+            background: var(--color-neutral);
             color: white;
             border: none;
             padding: 10px 24px;
@@ -237,7 +249,7 @@
         }
         
         .btn-secondary:hover {
-            background: var(--color-text-secondary);
+            background: var(--color-neutral-dark);
         }
         @media (max-width: 768px) {
             body { overflow: auto; }
@@ -347,8 +359,8 @@
             {% endif %}
 
             <div class="attachments-area" id="dropZone" onclick="document.getElementById('fileInput').click()">
-                <i class="fas fa-paperclip" style="font-size: 24px; color: var(--color-primary);"></i>
-                <p style="margin: 10px 0 0 0; color: #666;">
+                <i class="fas fa-paperclip" style="font-size: 24px; color: var(--color-link);"></i>
+                <p style="margin: 10px 0 0 0; color: var(--color-text-muted);">
                     Glissez-déposez des fichiers ici ou cliquez pour sélectionner
                 </p>
                 <input type="file" id="fileInput" name="attachments[]" multiple style="display: none;" onchange="handleFiles(this.files)">

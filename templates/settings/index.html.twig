@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="{{ user_prefs.appearance|default('light') }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -75,10 +75,23 @@
                 {% elseif section == 'preferences' %}
                 <section class="settings-card" aria-labelledby="titrePreferences">
                     <h2 id="titrePreferences" class="settings-card-title">Préférences d’affichage</h2>
-                    <p class="settings-card-text">La couleur choisie ne change que les accents : boutons, liens et élément actif. Les fonds restent clairs.</p>
+                    <p class="settings-card-text">L’apparence règle les fonds et le texte ; la couleur principale ne change que les accents : boutons, liens et élément actif.</p>
                     <form method="post" action="/settings" class="settings-form">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                         <input type="hidden" name="section" value="preferences">
+                        <fieldset class="settings-field settings-fieldset">
+                            <legend>Apparence</legend>
+                            <div class="theme-choices appearance-choices">
+                                {% for key, label in appearances %}
+                                <label class="theme-choice">
+                                    <input type="radio" name="appearance" value="{{ key }}" {{ prefs.appearance == key ? 'checked' }}>
+                                    <span class="appearance-icon" aria-hidden="true"><i class="fas {{ appearance_icons[key] }}"></i></span>
+                                    <span class="theme-name">{{ label }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                            <p class="settings-help">« Automatique » suit le réglage clair ou sombre de votre appareil.</p>
+                        </fieldset>
                         <fieldset class="settings-field settings-fieldset">
                             <legend>Couleur principale</legend>
                             <div class="theme-choices">
@@ -90,7 +103,7 @@
                                 </label>
                                 {% endfor %}
                             </div>
-                            <p class="settings-help">Couleurs unies, texte blanc au contraste vérifié (WCAG AA).</p>
+                            <p class="settings-help">Couleurs unies au contraste vérifié (WCAG AA) en apparence claire et sombre.</p>
                         </fieldset>
                         <div class="settings-grid">
                             <div class="settings-field">

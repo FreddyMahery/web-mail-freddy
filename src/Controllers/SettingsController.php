@@ -15,8 +15,15 @@ use Freddy\Webmail\Session;
  */
 class SettingsController extends BaseController
 {
+    /** @var list<string> Onglets de la page, dans l'ordre d'affichage. */
     private const SECTIONS = ['profil', 'preferences', 'securite'];
 
+    /** @var array<string, string> Icône Font Awesome de chaque apparence. */
+    private const APPEARANCE_ICONS = ['light' => 'fa-sun', 'dark' => 'fa-moon', 'auto' => 'fa-circle-half-stroke'];
+
+    /**
+     * GET /settings : affiche l'onglet demandé (?section=), « profil » par défaut.
+     */
     public function show(): void
     {
         $email = Session::getEmailAddress() ?? (string)Session::getUsername();
@@ -24,6 +31,14 @@ class SettingsController extends BaseController
         $this->renderPage($email, $section, $this->preferences()->get($email));
     }
 
+    /**
+     * POST /settings : enregistre l'onglet envoyé puis redirige (motif PRG).
+     *
+     * Le jeton CSRF est déjà vérifié par le routeur. Les erreurs de validation
+     * sont affichées telles quelles ; les autres sont journalisées sans détail.
+     *
+     * @see https://en.wikipedia.org/wiki/Post/Redirect/Get Post/Redirect/Get
+     */
     public function update(): void
     {
         $email = Session::getEmailAddress() ?? (string)Session::getUsername();
@@ -38,11 +53,16 @@ class SettingsController extends BaseController
                 ]);
                 Session::setFlash('success', 'Profil enregistré.');
             } elseif ($section === 'preferences') {
-                $preferences->save($email, [
+                $changes = [
                     'theme' => $_POST['theme'] ?? '',
                     'per_page' => $_POST['per_page'] ?? '',
                     'show_preview' => isset($_POST['show_preview']) ? '1' : '0',
-                ]);
+                ];
+                // Champ ajouté en 1.1 : absent d'un ancien formulaire, l'apparence enregistrée est gardée.
+                if (isset($_POST['appearance'])) {
+                    $changes['appearance'] = $_POST['appearance'];
+                }
+                $preferences->save($email, $changes);
                 Session::setFlash('success', 'Préférences enregistrées.');
             } else {
                 $this->changePassword($email, PasswordChangerFactory::fromEnvironment());
@@ -56,6 +76,13 @@ class SettingsController extends BaseController
         $this->redirect('/settings?section=' . $section);
     }
 
+    /**
+     * Change le mot de passe avec le pilote configuré, puis met à jour la session.
+     *
+     * @param string          $email   Adresse du compte connecté.
+     * @param PasswordChanger $changer Pilote choisi par PASSWORD_DRIVER.
+     * @throws PasswordChangeException si le pilote, la politique ou l'ancien mot de passe refuse
+     */
     private function changePassword(string $email, PasswordChanger $changer): void
     {
         if (!$changer->isAvailable()) {
@@ -83,6 +110,13 @@ class SettingsController extends BaseController
         Session::setFlash('success', 'Mot de passe modifié.');
     }
 
+    /**
+     * Rend la page Paramètres avec les choix proposés et l'état du pilote de mot de passe.
+     *
+     * @param string               $email   Adresse du compte connecté.
+     * @param string               $section Onglet actif.
+     * @param array<string, mixed> $values  Préférences actuelles.
+     */
     private function renderPage(string $email, string $section, array $values): void
     {
         $changer = PasswordChangerFactory::fromEnvironment();
@@ -90,6 +124,8 @@ class SettingsController extends BaseController
             'section' => $section,
             'prefs' => $values,
             'themes' => Preferences::THEMES,
+            'appearances' => Preferences::APPEARANCES,
+            'appearance_icons' => self::APPEARANCE_ICONS,
             'per_page_choices' => Preferences::PER_PAGE,
             'email' => $email,
             'mail_server' => (string)($_ENV['MAIL_IMAP_HOST'] ?? ''),
