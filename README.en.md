@@ -17,10 +17,13 @@ The interface and the detailed documentation are in French.
 |---|---|---|---|
 | [![Sign-in](docs/screenshots/01-connexion.png)](docs/screenshots/01-connexion.png) | [![Inbox](docs/screenshots/02-boite-de-reception.png)](docs/screenshots/02-boite-de-reception.png) | [![Forward](docs/screenshots/06-transfert-pieces-jointes.png)](docs/screenshots/06-transfert-pieces-jointes.png) | [![Settings](docs/screenshots/07-parametres.png)](docs/screenshots/07-parametres.png) |
 
+[![On mobile: list, folder menu, reading and Settings](docs/screenshots/08-mobile.png)](docs/screenshots/08-mobile.png)
+
 ## Features
 
 - **IMAP sign-in** (IMAPS 993 or STARTTLS) with the server's own accounts; a short login is completed with a default domain.
 - **Three-column inbox**: folders and counters, message list with a text preview, reading pane.
+- **Responsive** from 360 px to wide screens: folders in a drawer below 992 px, separate list and reading views on mobile, 44 px touch targets; light theme everywhere.
 - **Special folders** Sent, Drafts and Trash discovered through IMAP SPECIAL-USE, and created at sign-in when missing.
 - **Reading** nested MIME messages, sanitised HTML, attachment download.
 - **Compose** with a rich-text editor, Cc/Bcc and attachments; a copy is saved to Sent.
@@ -83,6 +86,7 @@ docker compose run --rm app composer test    # PHPUnit unit tests
 docker compose run --rm app composer cs      # PSR-12 style (src/)
 docker compose run --rm app composer audit --locked
 python3 tests/integration/run.py             # disposable Postfix/Dovecot suite (Docker only)
+python3 tests/ui/check_ui.py                  # with the demo running: overflow and AA contrast at 360/768/1280 px
 ```
 
 The integration suite starts a throwaway Postfix/Dovecot and the webmail in the project's PHP image, with fictitious accounts and a temporary CA, and runs **42 checks**: TLS and rejected CA, sign-in and throttling, HTML mail and attachments, copy to Sent, drafts, reply threading headers, forward with attachments, preview without marking as read, UIDs and folders, trash and targeted delete, CSRF, hostile HTML, no PHP notice, settings and password change. Everything is cleaned up afterwards. It does not validate another mail server, Apache HTTPS in production or Internet deliverability.

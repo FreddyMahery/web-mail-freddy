@@ -15,10 +15,13 @@
 |---|---|---|---|
 | [![Connexion](docs/screenshots/01-connexion.png)](docs/screenshots/01-connexion.png) | [![Boîte de réception](docs/screenshots/02-boite-de-reception.png)](docs/screenshots/02-boite-de-reception.png) | [![Transfert](docs/screenshots/06-transfert-pieces-jointes.png)](docs/screenshots/06-transfert-pieces-jointes.png) | [![Paramètres](docs/screenshots/07-parametres.png)](docs/screenshots/07-parametres.png) |
 
+[![Sur mobile : liste, menu des dossiers, lecture et Paramètres](docs/screenshots/08-mobile.png)](docs/screenshots/08-mobile.png)
+
 ## Fonctionnalités
 
 - **Connexion IMAP** (IMAPS 993 ou STARTTLS) avec les comptes du serveur ; identifiant court complété par un domaine par défaut.
 - **Boîte de réception** en trois colonnes : dossiers et compteurs, liste avec aperçu du texte, lecture à droite.
+- **Responsive** de 360 px au grand écran : dossiers dans un tiroir sous 992 px, liste et lecture en vues séparées sur mobile, zones tactiles de 44 px ; thème clair partout.
 - **Dossiers spéciaux** Envoyés, Brouillons et Corbeille découverts par IMAP SPECIAL-USE, et créés à la connexion s’ils manquent.
 - **Lecture** des messages MIME imbriqués, HTML assaini, téléchargement des pièces jointes.
 - **Composition** avec éditeur riche, Cc/Cci et pièces jointes ; copie automatique dans Envoyés.
@@ -81,6 +84,7 @@ docker compose run --rm app composer test    # tests unitaires PHPUnit
 docker compose run --rm app composer cs      # style PSR-12 (src/)
 docker compose run --rm app composer audit --locked
 python3 tests/integration/run.py             # recette Postfix/Dovecot jetable (Docker seul)
+python3 tests/ui/check_ui.py                  # démo lancée : débordement et contraste AA, 360/768/1280 px
 ```
 
 La recette d’intégration démarre un Postfix/Dovecot éphémère et le webmail dans l’image PHP du projet, avec des comptes fictifs et une CA temporaire, puis exécute **42 contrôles** : TLS et CA refusée, connexion et limitation, envoi HTML et pièces jointes, copie dans Envoyés, brouillons, réponse avec en-têtes de fil, transfert avec pièces jointes, aperçu sans marquage lu, UID et dossiers, corbeille et suppression ciblée, CSRF, HTML hostile, aucune notice PHP, paramètres et changement de mot de passe. Tout est nettoyé à la fin. Elle ne valide ni un autre serveur mail, ni Apache HTTPS en production, ni la délivrabilité sur Internet.
