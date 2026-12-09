@@ -16,11 +16,14 @@
 
 [![Sur mobile : liste, menu des dossiers, lecture et Paramètres](docs/screenshots/08-mobile.png)](docs/screenshots/08-mobile.png)
 
+[![Apparence claire et sombre](docs/screenshots/09-clair-sombre.png)](docs/screenshots/09-clair-sombre.png)
+
 ## Fonctionnalités
 
 - **Connexion IMAP** (IMAPS 993 ou STARTTLS) avec les comptes du serveur ; identifiant court complété par un domaine par défaut.
 - **Boîte de réception** en trois colonnes : dossiers et compteurs, liste avec aperçu du texte, lecture à droite.
-- **Responsive** de 360 px au grand écran : dossiers dans un tiroir sous 992 px, liste et lecture en vues séparées sur mobile, zones tactiles de 44 px ; thème clair partout.
+- **Responsive** de 360 px au grand écran : dossiers dans un tiroir sous 992 px, liste et lecture en vues séparées sur mobile, zones tactiles de 44 px.
+- **Apparence claire, sombre ou automatique** (selon le réglage de l’appareil), appliquée par le serveur sans flash au chargement ; contraste AA vérifié dans les deux apparences pour les 6 couleurs.
 - **Dossiers spéciaux** Envoyés, Brouillons et Corbeille découverts par IMAP SPECIAL-USE, et créés à la connexion s’ils manquent.
 - **Lecture** des messages MIME imbriqués, HTML assaini, téléchargement des pièces jointes.
 - **Composition** avec éditeur riche, Cc/Cci et pièces jointes ; copie automatique dans Envoyés.
@@ -28,7 +31,7 @@
 - **Répondre, Répondre à tous, Transférer** : en-têtes `In-Reply-To`/`References`, pièces jointes d’origine relues sur le serveur lors d’un transfert.
 - **Recherche** dans le sujet, l’expéditeur, le destinataire et le corps.
 - **Lu / non lu, corbeille, suppression définitive** ciblée par UID, et actions groupées.
-- **Paramètres** : nom affiché et signature, couleur principale (6 couleurs unies au contraste AA), 25/50/100 messages par page, aperçu affiché ou masqué, changement de mot de passe quand le serveur le permet.
+- **Paramètres** : nom affiché et signature, apparence, couleur principale (6 couleurs unies au contraste AA), 25/50/100 messages par page, aperçu affiché ou masqué, changement de mot de passe quand le serveur le permet.
 
 ## Stack technique
 
@@ -83,10 +86,10 @@ docker compose run --rm app composer test    # tests unitaires PHPUnit
 docker compose run --rm app composer cs      # style PSR-12 (src/)
 docker compose run --rm app composer audit --locked
 python3 tests/integration/run.py             # recette Postfix/Dovecot jetable (Docker seul)
-python3 tests/ui/check_ui.py                  # démo lancée : débordement et contraste AA, 360/768/1280 px
+python3 tests/ui/check_ui.py                  # démo lancée : débordement et contraste AA, clair et sombre, 360/768/1280 px
 ```
 
-La recette d’intégration démarre un Postfix/Dovecot éphémère et le webmail dans l’image PHP du projet, avec des comptes fictifs et une CA temporaire, puis exécute **42 contrôles** : TLS et CA refusée, connexion et limitation, envoi HTML et pièces jointes, copie dans Envoyés, brouillons, réponse avec en-têtes de fil, transfert avec pièces jointes, aperçu sans marquage lu, UID et dossiers, corbeille et suppression ciblée, CSRF, HTML hostile, aucune notice PHP, paramètres et changement de mot de passe. Tout est nettoyé à la fin. Elle ne valide ni un autre serveur mail, ni Apache HTTPS en production, ni la délivrabilité sur Internet.
+La recette d’intégration démarre un Postfix/Dovecot éphémère et le webmail dans l’image PHP du projet, avec des comptes fictifs et une CA temporaire, puis exécute **43 contrôles** : TLS et CA refusée, connexion et limitation, envoi HTML et pièces jointes, copie dans Envoyés, brouillons, réponse avec en-têtes de fil, transfert avec pièces jointes, aperçu sans marquage lu, UID et dossiers, corbeille et suppression ciblée, CSRF, HTML hostile, aucune notice PHP, paramètres, apparence sombre et changement de mot de passe. Tout est nettoyé à la fin. Elle ne valide ni un autre serveur mail, ni Apache HTTPS en production, ni la délivrabilité sur Internet.
 
 ## Architecture
 
@@ -109,6 +112,7 @@ Les messages restent sur le serveur IMAP : pas de copie locale des boîtes. Une 
 - [Architecture du code](docs/architecture.md)
 - [Recette et dépannage](docs/maintenance.md)
 - [Perspectives et limites](PERSPECTIVES.md)
+- [Références officielles](docs/references.md) : PHP, IMAP, SMTP, Dovecot, Postfix, Twig, SQLite, WCAG, OWASP, RFC.
 - [Journal des modifications](CHANGELOG.md) · [Sécurité](SECURITY.md) · [Contribuer](CONTRIBUTING.md)
 
 ## Perspectives
@@ -117,7 +121,7 @@ Le projet continue d’évoluer. Voici les prochaines étapes envisagées : ce s
 
 | Piste | Statut |
 |---|---|
-| **Mode sombre au choix** (clair, sombre, automatique) dans les Paramètres, avec le même contrôle de contraste AA que le thème clair | Prévu |
+| **Mode sombre au choix** (clair, sombre, automatique) dans les Paramètres, avec le même contrôle de contraste AA que le thème clair | Fait (1.1) |
 | **Carnet d’adresses** par utilisateur : contacts, import depuis les messages envoyés, saisie automatique à la rédaction, stocké dans la base SQLite existante | Prévu |
 | **Inscription sur invitation** : codes à usage unique avec expiration, réservée aux serveurs à comptes virtuels (comme la démo), désactivée avec des comptes Linux/PAM | Prévu |
 | Vue en **conversations** groupées (`References`/`In-Reply-To`) | À l’étude |

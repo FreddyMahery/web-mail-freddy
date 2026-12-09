@@ -5,9 +5,20 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
+## [1.1.0] - 2026-12-09
+
 ### Ajouté
 
-- Documentation : feuille de route (section Perspectives du README et PERSPECTIVES.md).
+- **Apparence claire, sombre ou automatique** dans Paramètres › Préférences, enregistrée par utilisateur et posée par le serveur sur `<html data-theme>` (aucun flash au chargement). L’apparence automatique suit `prefers-color-scheme`.
+- Palette sombre complète en paires `light-dark()` dans `theme.css` (surfaces, texte, bordures, alertes, champs Bootstrap, éditeur Quill), en aplats ; variantes sombres des 6 couleurs d’accent.
+- Tests : contraste AA des 6 couleurs et de la palette de base dans les deux apparences, migration d’une base de préférences 1.0 ; contrôle visuel étendu au sombre et à l’automatique (246 contrôles) ; recette à 43 contrôles.
+- Documentation : feuille de route (section Perspectives du README et PERSPECTIVES.md), références officielles (`docs/references.md`), capture claire et sombre.
+
+### Modifié
+
+- Couleurs écrites en dur remplacées par les variables de la palette (liste, lecture, composition, Paramètres, connexion).
+- Gris secondaire (`--color-text-muted`) assombri à `#68707c` : 4,6:1 sur le fond de page au lieu de 4,48:1.
+- Les boutons secondaires de la composition utilisent une couleur neutre fixe (texte blanc 6,1:1).
 
 ## [1.0.1] - 2026-12-09
 
@@ -48,6 +59,7 @@ Première version publiée, issue de la reprise complète du projet.
 
 - Jetons CSRF sur toutes les mutations, session chiffrée, cookie `HttpOnly`/`SameSite`, limitation des connexions (5 échecs par IP sur 15 minutes), HTML reçu assaini.
 
-[Non publié]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.0.0...main
+[Non publié]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.1.0...main
+[1.1.0]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.0.0...v1.1.0
 [1.0.1]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.0.0...main
 [1.0.0]: https://github.com/FreddyMahery/web-mail-freddy/releases/tag/v1.0.0

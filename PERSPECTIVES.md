@@ -2,7 +2,7 @@
 
 [README](README.md) · [Installation](docs/installation.md) · [Architecture](docs/architecture.md) · [Recette](docs/maintenance.md) · [Serveur mail](docs/serveur-mail.md)
 
-La recette isolée Postfix/Dovecot réussit ses **42 contrôles**, les 38 tests unitaires, le contrôle visuel (93 contrôles : débordement et contraste à 360, 768 et 1280 px) et le style PSR-12 passent, et `composer audit` ne signale aucune faille. Ces résultats ne valident pas un autre serveur mail ni une exploitation publique.
+La recette isolée Postfix/Dovecot réussit ses **43 contrôles**, les 48 tests unitaires, le contrôle visuel (246 contrôles : débordement et contraste à 360, 768 et 1280 px, en apparence claire et sombre) et le style PSR-12 passent, et `composer audit` ne signale aucune faille. Ces résultats ne valident pas un autre serveur mail ni une exploitation publique.
 
 ## 1. Reprise depuis le dépôt
 
@@ -51,7 +51,7 @@ La recette isolée Postfix/Dovecot réussit ses **42 contrôles**, les 38 tests 
 - [x] Changement de mot de passe par pilotes : `none` par défaut, `dovecot-passwdfile` pour les utilisateurs virtuels.
 - [x] Démo Docker en une commande (`compose.demo.yaml`) avec comptes de démonstration ; captures prises sur la démo.
 - [x] Recette exécutée dans l’image PHP du projet ; aucune notice c-client en fin de requête.
-- [x] Thème clair unique et interface responsive (tiroir des dossiers, vues séparées sur mobile), contrôle visuel automatique du débordement et du contraste AA.
+- [x] Apparence claire, sombre ou automatique (1.1) et interface responsive (tiroir des dossiers, vues séparées sur mobile), contrôle visuel automatique du débordement et du contraste AA.
 
 ## 4. Limites connues et pistes
 
@@ -63,7 +63,6 @@ La recette isolée Postfix/Dovecot réussit ses **42 contrôles**, les 38 tests 
 | 26 avertissements PHP_CodeSniffer de lignes trop longues | Découper ces lignes progressivement |
 | Bootstrap, Font Awesome et Quill chargés par CDN | Les servir localement pour un usage hors ligne |
 | Pas de carnet d’adresses ni de gestion des dossiers personnels | Fonctionnalités à concevoir |
-| Pas de mode sombre (thème clair unique) | Ajouter un choix « sombre » dans les Préférences, avec ses propres contrastes vérifiés |
 | Le contrôle visuel `tests/ui/check_ui.py` demande Chrome et ne tourne pas en CI | L’ajouter à la CI avec la démo Docker |
 | Mot de passe non modifiable depuis le webmail avec des comptes système PAM (pilote `none`) | Passer le serveur en utilisateurs virtuels, ou ajouter un pilote dédié (par exemple via un service d’administration) |
 | Pas d’inscription publique (risque de spam sur un serveur mail) | Inscription sur invitation, seulement avec des utilisateurs virtuels |
@@ -76,7 +75,7 @@ Idées et priorités susceptibles d’évoluer ; rien de ce qui suit n’est enc
 
 | Piste | Statut | Notes |
 |---|---|---|
-| Mode sombre au choix (clair, sombre, automatique) | Prévu | Choix dans les Paramètres ; contraste AA vérifié par `ThemeContrastTest` et `check_ui.py` comme pour le thème clair |
+| Mode sombre au choix (clair, sombre, automatique) | Fait (1.1) | Choix dans les Paramètres ; contraste AA vérifié par `ThemeContrastTest` et `check_ui.py` comme pour le thème clair |
 | Carnet d’adresses par utilisateur | Prévu | Contacts, import depuis Envoyés, saisie automatique dans la rédaction ; tables dans la base SQLite existante |
 | Inscription sur invitation | Prévu | Codes à usage unique avec expiration ; seulement avec le pilote `dovecot-passwdfile` (comptes virtuels), désactivée avec PAM |
 | Vue en conversations groupées | À l’étude | Regroupement par `References`/`In-Reply-To` |
@@ -94,7 +93,7 @@ Pour proposer une idée : [ouvrir une issue](https://github.com/FreddyMahery/web
 
 ```mermaid
 flowchart TD
-    A["Code corrigé et recette 42/42 sur comptes fictifs"] --> B["Clone neuf et contrôles locaux"]
+    A["Code corrigé et recette 43/43 sur comptes fictifs"] --> B["Clone neuf et contrôles locaux"]
     B --> C["Serveur cible : DNS, TLS, Dovecot, Postfix, UIDPLUS"]
     C --> D["Apache HTTPS et droits de stockage"]
     D --> E["Parcours navigateur Alice/Bob et pannes contrôlées"]

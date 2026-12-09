@@ -1,8 +1,8 @@
 # Architecture du webmail
 
-[Retour au README](../README.md) · [Validation](maintenance.md) · [Serveur mail](serveur-mail.md)
+[Retour au README](../README.md) · [Validation](maintenance.md) · [Serveur mail](serveur-mail.md) · [Références](references.md)
 
-L'application PHP lit le courrier sur Dovecot par IMAP chiffré et l'envoie à Postfix par SMTP authentifié. Les boîtes Maildir restent sur le serveur mail : aucun courriel n'est stocké localement. Seules les préférences d'affichage (nom affiché, signature, couleur, pagination) sont gardées dans une petite base SQLite locale, sans aucun mot de passe.
+L'application PHP lit le courrier sur Dovecot par IMAP chiffré et l'envoie à Postfix par SMTP authentifié. Les boîtes Maildir restent sur le serveur mail : aucun courriel n'est stocké localement. Seules les préférences d'affichage (nom affiché, signature, apparence, couleur, pagination) sont gardées dans une petite base SQLite locale, sans aucun mot de passe.
 
 ```mermaid
 flowchart LR
@@ -29,7 +29,7 @@ flowchart LR
 | `src/IMAPClient.php` | UID réels avec contexte de dossier, lecture MIME, dossiers SPECIAL-USE, brouillons, copies Sent et suppression UIDPLUS ciblée |
 | `src/SMTPClient.php` | TLS strict, envoi multipart/alternative, pièces jointes et conservation du MIME envoyé |
 | `src/HtmlSanitizer.php`, `templates/` | Nettoyage du HTML reçu et rendu des vues Twig ; en-tête et tiroir des dossiers partagés dans `templates/partials/` |
-| `public/css/` | Palette unique en couleurs unies (`theme.css`), interface responsive (`webmail.css`, `settings.css`) |
+| `public/css/` | Palette unique en couleurs unies (`theme.css`, apparences claire et sombre), interface responsive (`webmail.css`, `settings.css`) |
 | `docker/`, `compose*.yaml` | Image PHP (cibles `dev` et `demo`) et démo autonome avec Postfix/Dovecot jetable |
 | `tests/`, `.github/workflows/ci.yml` | Tests unitaires, laboratoire Postfix/Dovecot éphémère, contrôle visuel Chrome (`tests/ui/`) et CI PHP 8.2/8.3 |
 
@@ -57,3 +57,26 @@ sequenceDiagram
 Les identifiants SMTP/IMAP saisis au login sont chiffrés dans la session à l'aide de `storage/session.key` (permissions `0600`). Une installation neuve crée cette clé localement ; elle n'est pas dans Git. `uploads/temp/` contient les pièces jointes pendant l'envoi, puis elles sont supprimées. Les appels à la suppression IMAP requièrent UIDPLUS pour `UID EXPUNGE` ; si le serveur ne l'annonce pas, l'application refuse la suppression ciblée. La configuration du DNS, des utilisateurs et du serveur mail est indépendante de l'interface : suivre [le guide serveur](serveur-mail.md).
 
 Le HTML reçu passe par une liste d'éléments et attributs autorisés. Les images distantes et les liens `javascript:` sont retirés ; la CSP actuelle autorise encore `unsafe-inline` et `unsafe-eval` pour les vues et Quill ; sa réduction demande une refonte des scripts intégrés. Les ressources Quill, Bootstrap et Font Awesome sont actuellement chargées par CDN : prévoir leur hébergement local pour un fonctionnement hors réseau.
+
+## Apparence claire, sombre ou automatique
+
+La préférence `appearance` (`light`, `dark`, `auto`) est posée par le serveur sur `<html data-theme="…">` : la page arrive déjà dans la bonne apparence, sans JavaScript ni clignotement.
+
+```mermaid
+flowchart LR
+    P["Preferences::get()"] --> H["&lt;html data-theme&gt;"]
+    H --> S["color-scheme : light, dark ou light dark"]
+    S --> V["light-dark(clair, sombre) dans theme.css"]
+    T["Preferences::themeCss()"] --> V
+```
+
+- `theme.css` déclare chaque couleur de surface, de texte et d'alerte en paire [`light-dark()`](https://developer.mozilla.org/fr/docs/Web/CSS/color_value/light-dark) ; [`color-scheme`](https://developer.mozilla.org/fr/docs/Web/CSS/color-scheme) choisit la valeur (`light dark` suit `prefers-color-scheme` pour « Automatique »).
+- Les variables Bootstrap (`--bs-body-bg`, `--bs-body-color`, `--bs-border-color`…) sont reliées à la palette, ce qui couvre champs, menus et modales.
+- Chaque couleur d'accent a une variante pour le sombre (`accent_dark`, `soft_dark`), injectée par `Preferences::themeCss()`.
+- Un navigateur sans `light-dark()` ignore le bloc `@supports` et garde un thème clair complet.
+- Le HTML des messages reçus est assaini sans attribut `style` : il hérite des couleurs de l'apparence et reste lisible.
+- `ThemeContrastTest` lit les paires de `theme.css` et vérifie le contraste AA dans les deux apparences ; `tests/ui/check_ui.py` le vérifie sur les pages rendues.
+- La page de connexion reste claire : l'apparence est une préférence du compte, connue seulement après la connexion.
+
+Références : [docs/references.md](references.md).
+

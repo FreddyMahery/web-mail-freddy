@@ -84,7 +84,7 @@ flowchart TD
 | `templates/settings/index.html.twig` | Page Paramètres : profil, préférences, sécurité |
 | `templates/partials/` | En-tête et tiroir des dossiers partagés (boîte, composition, Paramètres) |
 | `templates/base.html.twig`, `login.html.twig`, `error.html.twig`, `message/show.html.twig` | Autres vues réellement utilisées |
-| `public/css/theme.css`, `common.css`, `webmail.css`, `settings.css` | Palette centrale (thème clair, couleurs unies), styles communs, interface mail responsive et page Paramètres |
+| `public/css/theme.css`, `common.css`, `webmail.css`, `settings.css` | Palette centrale (apparences claire et sombre par `light-dark()`, couleurs unies), styles communs, interface mail responsive et page Paramètres |
 | `docker/php/`, `compose.yaml` | Image PHP 8.2 de développement (cible `dev`) et de démo (cible `demo`) |
 | `docker/mail-demo/`, `compose.demo.yaml` | Serveur mail jetable de la démo et assemblage en une commande |
 | `bin/check.php` | Vérifie extensions, syntaxe PHP et chargement Twig |

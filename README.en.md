@@ -18,11 +18,14 @@ The interface and the detailed documentation are in French.
 
 [![On mobile: list, folder menu, reading and Settings](docs/screenshots/08-mobile.png)](docs/screenshots/08-mobile.png)
 
+[![Light and dark appearance](docs/screenshots/09-clair-sombre.png)](docs/screenshots/09-clair-sombre.png)
+
 ## Features
 
 - **IMAP sign-in** (IMAPS 993 or STARTTLS) with the server's own accounts; a short login is completed with a default domain.
 - **Three-column inbox**: folders and counters, message list with a text preview, reading pane.
-- **Responsive** from 360 px to wide screens: folders in a drawer below 992 px, separate list and reading views on mobile, 44 px touch targets; light theme everywhere.
+- **Responsive** from 360 px to wide screens: folders in a drawer below 992 px, separate list and reading views on mobile, 44 px touch targets.
+- **Light, dark or automatic appearance** (following the device setting), applied server-side with no flash on load; AA contrast checked in both appearances for all 6 colours.
 - **Special folders** Sent, Drafts and Trash discovered through IMAP SPECIAL-USE, and created at sign-in when missing.
 - **Reading** nested MIME messages, sanitised HTML, attachment download.
 - **Compose** with a rich-text editor, Cc/Bcc and attachments; a copy is saved to Sent.
@@ -30,7 +33,7 @@ The interface and the detailed documentation are in French.
 - **Reply, Reply all, Forward**: `In-Reply-To`/`References` headers; when forwarding, the original attachments are re-read from the server.
 - **Search** in subject, sender, recipient and body.
 - **Read / unread, trash, permanent delete** targeted by UID, plus bulk actions.
-- **Settings**: display name and signature, accent colour (6 solid colours with AA contrast), 25/50/100 messages per page, preview on or off, password change when the server allows it.
+- **Settings**: display name and signature, appearance, accent colour (6 solid colours with AA contrast), 25/50/100 messages per page, preview on or off, password change when the server allows it.
 
 ## Tech stack
 
@@ -85,10 +88,10 @@ docker compose run --rm app composer test    # PHPUnit unit tests
 docker compose run --rm app composer cs      # PSR-12 style (src/)
 docker compose run --rm app composer audit --locked
 python3 tests/integration/run.py             # disposable Postfix/Dovecot suite (Docker only)
-python3 tests/ui/check_ui.py                  # with the demo running: overflow and AA contrast at 360/768/1280 px
+python3 tests/ui/check_ui.py                  # with the demo running: overflow and AA contrast, light and dark, 360/768/1280 px
 ```
 
-The integration suite starts a throwaway Postfix/Dovecot and the webmail in the project's PHP image, with fictitious accounts and a temporary CA, and runs **42 checks**: TLS and rejected CA, sign-in and throttling, HTML mail and attachments, copy to Sent, drafts, reply threading headers, forward with attachments, preview without marking as read, UIDs and folders, trash and targeted delete, CSRF, hostile HTML, no PHP notice, settings and password change. Everything is cleaned up afterwards. It does not validate another mail server, Apache HTTPS in production or Internet deliverability.
+The integration suite starts a throwaway Postfix/Dovecot and the webmail in the project's PHP image, with fictitious accounts and a temporary CA, and runs **43 checks**: TLS and rejected CA, sign-in and throttling, HTML mail and attachments, copy to Sent, drafts, reply threading headers, forward with attachments, preview without marking as read, UIDs and folders, trash and targeted delete, CSRF, hostile HTML, no PHP notice, settings, dark appearance and password change. Everything is cleaned up afterwards. It does not validate another mail server, Apache HTTPS in production or Internet deliverability.
 
 ## Architecture
 
@@ -111,6 +114,7 @@ Messages stay on the IMAP server: no local copy of the mailboxes. A small SQLite
 - [Code architecture](docs/architecture.md)
 - [Test plan and troubleshooting](docs/maintenance.md)
 - [Roadmap and limitations](PERSPECTIVES.md)
+- [Official references](docs/references.md): PHP, IMAP, SMTP, Dovecot, Postfix, Twig, SQLite, WCAG, OWASP, RFCs.
 - [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
 ## Roadmap
@@ -119,7 +123,7 @@ The project keeps evolving. These are the next steps under consideration: ideas 
 
 | Item | Status |
 |---|---|
-| **Selectable dark mode** (light, dark, automatic) in Settings, with the same AA contrast check as the light theme | Planned |
+| **Selectable dark mode** (light, dark, automatic) in Settings, with the same AA contrast check as the light theme | Done (1.1) |
 | **Address book** per user: contacts, import from sent messages, autocomplete while composing, stored in the existing SQLite database | Planned |
 | **Invitation-only sign-up**: single-use expiring codes, only for servers with virtual accounts (like the demo), disabled with Linux/PAM accounts | Planned |
 | Grouped **conversation** view (`References`/`In-Reply-To`) | Under consideration |
