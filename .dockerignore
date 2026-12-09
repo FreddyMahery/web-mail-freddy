@@ -1,0 +1,18 @@
+# Contexte des images Docker : jamais de secrets ni d'état local.
+.git
+.github
+.env
+.env.*
+!.env.example
+compose.override.yaml
+vendor
+storage
+cache
+uploads
+logs
+sessions
+coverage
+.phpunit.cache
+.phpunit.result.cache
+**/__pycache__
+docs/screenshots

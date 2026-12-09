@@ -42,6 +42,14 @@
             {% endif %}
             
             <!-- Formulaire -->
+            {% if app_demo %}
+            <div class="demo-accounts" role="note" aria-label="Comptes de démo">
+                <p class="demo-accounts-title"><i class="fas fa-flask me-1"></i>Comptes de démo</p>
+                <p class="mb-1"><code>alice@demo.test</code> ou <code>bob@demo.test</code></p>
+                <p class="mb-0">Mot de passe : <code>demo</code> <span class="demo-accounts-note">(démonstration uniquement)</span></p>
+            </div>
+            {% endif %}
+
             <form method="POST" action="/login">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 

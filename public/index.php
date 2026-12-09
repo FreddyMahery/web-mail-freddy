@@ -10,8 +10,10 @@ use Freddy\Webmail\Router;
 use Freddy\Webmail\Session;
 
 // Charger les variables d'environnement
+// .env est facultatif si la configuration vient de l'environnement (image de démo).
 $dotenv = Dotenv::createImmutable(__DIR__ . '/..');
-$dotenv->load();
+$dotenv->safeLoad();
+$dotenv->required(['MAIL_IMAP_HOST', 'MAIL_IMAP_PORT', 'MAIL_IMAP_SECURITY', 'APP_ENV']);
 
 // Dernier filet : c-client affiche en fin de requête toute erreur restée dans
 // sa pile (« PHP Request Shutdown: Mailbox doesn't exist… »). Les fonctions

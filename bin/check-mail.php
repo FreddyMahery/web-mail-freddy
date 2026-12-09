@@ -1,13 +1,13 @@
 <?php
 /** Diagnostic réseau sans identifiants, sans lecture de boîte et sans envoi. */
 $root = dirname(__DIR__);
-if (!is_file($root . '/vendor/autoload.php') || !is_file($root . '/.env')) {
+if (!is_file($root . '/vendor/autoload.php') || (!is_file($root . '/.env') && getenv('MAIL_IMAP_HOST') === false)) {
     fwrite(STDERR, "Exécuter composer install et créer .env avant ce contrôle.\n");
     exit(1);
 }
 require $root . '/vendor/autoload.php';
 try {
-    Dotenv\Dotenv::createImmutable($root)->load();
+    Dotenv\Dotenv::createImmutable($root)->safeLoad();
 } catch (Throwable $e) {
     fwrite(STDERR, "Impossible de charger .env ; vérifier sa syntaxe et ses permissions.\n");
     exit(1);

@@ -1,0 +1,73 @@
+# Démo complète, sans serveur mail existant :
+#   docker compose -f compose.demo.yaml up --build
+# puis http://127.0.0.1:8001 avec alice@demo.test ou bob@demo.test,
+# mot de passe « demo » (mot de passe de DÉMONSTRATION uniquement).
+#
+# Projet distinct (webmail-demo) : il ne touche ni au conteneur de
+# développement (compose.yaml, port 8000) ni à .env / compose.override.yaml.
+# Comptes, certificats et messages sont jetables :
+#   docker compose -f compose.demo.yaml down -v   # tout effacer
+name: webmail-demo
+
+services:
+  mail:
+    build: docker/mail-demo
+    image: webmail-freddy-demo-mail
+    hostname: mail.demo.test
+    environment:
+      APP_UID: "1000"
+    networks:
+      demo:
+        aliases: [mail.demo.test]
+    volumes:
+      - demo-certs:/demo-certs
+      - demo-auth:/demo-auth
+      - demo-mail:/var/mail/vhosts
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: demo
+    image: webmail-freddy-demo-app
+    depends_on:
+      mail:
+        condition: service_healthy
+    environment:
+      MAIL_IMAP_HOST: mail.demo.test
+      MAIL_IMAP_PORT: "993"
+      MAIL_IMAP_SECURITY: ssl
+      MAIL_SMTP_HOST: mail.demo.test
+      MAIL_SMTP_PORT: "587"
+      MAIL_SMTP_SECURITY: starttls
+      MAIL_SMTP_AUTH: "true"
+      MAIL_DEFAULT_DOMAIN: demo.test
+      MAIL_TLS_CA_FILE: /demo-certs/ca.crt
+      MAIL_FOLDER_SENT: ""
+      MAIL_FOLDER_DRAFTS: ""
+      MAIL_FOLDER_TRASH: ""
+      APP_NAME: WebMail Freddy
+      APP_ENV: development
+      APP_DEBUG: "false"
+      APP_URL: http://127.0.0.1:${DEMO_PORT:-8001}
+      APP_DEMO: "true"
+      SESSION_LIFETIME: "3600"
+      SESSION_SECURE: "false"
+      UPLOAD_MAX_SIZE: "10485760"
+      UPLOAD_ALLOWED_TYPES: jpg,jpeg,png,gif,pdf,doc,docx,txt,zip
+      PASSWORD_DRIVER: dovecot-passwdfile
+      PASSWORD_PASSWDFILE_PATH: /demo-auth/users
+    networks: [demo]
+    ports:
+      - "127.0.0.1:${DEMO_PORT:-8001}:8080"
+    volumes:
+      - demo-certs:/demo-certs:ro
+      - demo-auth:/demo-auth
+
+networks:
+  demo:
+
+volumes:
+  demo-certs:
+  demo-auth:
+  demo-mail:
