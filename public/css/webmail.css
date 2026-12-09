@@ -835,3 +835,105 @@ a.compose-button, a.compose-button:hover { color: var(--color-on-primary); text-
 .add-contact:disabled { color: var(--color-text-secondary); cursor: default; }
 .add-contact:focus-visible { outline: 3px solid var(--color-link); outline-offset: 2px; }
 
+
+/* Conversations (ThreadGrouper, conversations.js) ------------------------- */
+.conversations-toggle { display: contents; }
+
+.emails-header .btn-action.active {
+    background: var(--color-primary-soft);
+    border-color: var(--color-primary);
+    color: var(--color-accent-text);
+}
+
+/* Nombre de messages du fil, collé au nom de l'expéditeur */
+.email-item .thread-count {
+    flex: none;
+    min-width: 22px;
+    margin: 0 auto 0 6px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: var(--color-primary-soft);
+    color: var(--color-accent-text);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+}
+
+.conversation {
+    margin: 0 0 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background: var(--color-surface-alt);
+}
+
+.conversation-summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    color: var(--color-link);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.conversation-summary:focus-visible,
+.conversation-entry:focus-visible {
+    outline: 3px solid var(--color-link);
+    outline-offset: -3px;
+}
+
+.conversation-list {
+    margin: 0;
+    padding: 0 6px 6px;
+    list-style: none;
+}
+
+.conversation-entry {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+    background: transparent;
+    color: var(--color-text);
+    border: 0;
+    border-top: 1px solid var(--color-border);
+    text-align: left;
+    cursor: pointer;
+}
+
+.conversation-entry:hover { background: var(--color-primary-soft); }
+.conversation-entry[aria-current="true"] { background: var(--color-primary-soft); cursor: default; }
+.conversation-entry.unread .conversation-from { font-weight: 700; }
+
+.conversation-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.conversation-from { font-weight: 600; }
+.conversation-date { color: var(--color-text-secondary); font-size: 13px; white-space: nowrap; }
+
+.conversation-preview {
+    overflow: hidden;
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* Texte réservé aux lecteurs d'écran (la boîte de réception ne charge pas Bootstrap) */
+.visually-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}

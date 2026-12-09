@@ -179,6 +179,10 @@ class IMAPClient
                 'has_attachments' => $structure ? $this->getAttachments($uid, $structure) !== [] : false,
                 'is_reply' => trim((string)($header->in_reply_to ?? '')) !== '',
                 'message_id' => $header->message_id ?? '',
+                // En-têtes de fil déjà présents dans imap_headerinfo() : le regroupement en
+                // conversations (ThreadGrouper) ne coûte aucune requête IMAP de plus.
+                'in_reply_to' => SMTPClient::messageIdList((string)($header->in_reply_to ?? ''), 1),
+                'references' => SMTPClient::messageIdList((string)($header->references ?? '')),
                 'date' => (string)($header->date ?? ($header->MailDate ?? '')),
                 'from' => isset($header->from[0]->mailbox, $header->from[0]->host)
                 ? $this->decodeHeader($header->from[0]->mailbox . '@' . $header->from[0]->host) : '',

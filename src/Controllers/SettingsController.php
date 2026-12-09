@@ -57,6 +57,7 @@ class SettingsController extends BaseController
                     'theme' => $_POST['theme'] ?? '',
                     'per_page' => $_POST['per_page'] ?? '',
                     'show_preview' => isset($_POST['show_preview']) ? '1' : '0',
+                    'conversations' => isset($_POST['conversations']) ? '1' : '0',
                 ];
                 // Champ ajouté en 1.1 : absent d'un ancien formulaire, l'apparence enregistrée est gardée.
                 if (isset($_POST['appearance'])) {
@@ -74,6 +75,31 @@ class SettingsController extends BaseController
             Session::setFlash('error', 'Enregistrement impossible pour le moment.');
         }
         $this->redirect('/settings?section=' . $section);
+    }
+
+    /**
+     * POST /settings/conversations : bascule l'affichage en conversations depuis la liste.
+     *
+     * Le retour n'accepte qu'un chemin local de la boîte (/mailbox…) : un champ
+     * « return » forgé ne peut pas rediriger vers un autre site.
+     *
+     * @see https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html
+     */
+    public function toggleConversations(): void
+    {
+        $email = Session::getEmailAddress() ?? (string)Session::getUsername();
+        $return = (string)($_POST['return'] ?? '');
+        if (preg_match('#^/mailbox(?:/folder/[^/\s\x5c][^\s\x5c]*)?$#D', $return) !== 1) {
+            $return = '/mailbox';
+        }
+        try {
+            $enabled = !$this->preferences()->get($email)['conversations'];
+            $this->preferences()->save($email, ['conversations' => $enabled]);
+        } catch (\Throwable $e) {
+            error_log('Préférence conversations : ' . get_class($e));
+            Session::setFlash('error', 'Enregistrement impossible pour le moment.');
+        }
+        $this->redirect($return);
     }
 
     /**

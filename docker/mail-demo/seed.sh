@@ -84,7 +84,21 @@ Alice" "In-Reply-To: <deploiement@demo.test>
 References: <deploiement@demo.test>
 " > "$tmp/5.eml"
 
-for n in 1 2 3 5; do deliver bob@demo.test INBOX "$tmp/$n.eml"; deliver alice@demo.test Sent "$tmp/$n.eml"; done
+# Fil « Budget » : réponse reliée par In-Reply-To/References (mode conversations).
+msg "$ALICE" "$BOB" "Re: Budget du trimestre" "budget-correction" \
+"Petite correction : le poste Licences passe à 480. Le reste ne change pas.
+
+Alice" "In-Reply-To: <budget@demo.test>
+References: <budget@demo.test>
+" > "$tmp/6.eml"
+
+# Sans en-têtes de fil : regroupé avec la réunion par le sujet (« Re: » + même sujet).
+msg "$ALICE" "$BOB" "Re: Réunion de lundi : ordre du jour" "reunion-salle" \
+"Changement de salle : la réunion aura lieu en salle Orion.
+
+Alice" > "$tmp/7.eml"
+
+for n in 1 2 3 5 6 7; do deliver bob@demo.test INBOX "$tmp/$n.eml"; deliver alice@demo.test Sent "$tmp/$n.eml"; done
 deliver alice@demo.test INBOX "$tmp/4.eml"
 deliver bob@demo.test Sent "$tmp/4.eml"
 doveadm flags add -u alice@demo.test '\Seen' mailbox Sent ALL

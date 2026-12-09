@@ -122,6 +122,14 @@
                                     <span id="texteApercu">Afficher le début du texte sous le sujet</span>
                                 </label>
                             </div>
+                            <div class="settings-field">
+                                <span class="settings-label" id="libelleConversations">Afficher en conversations</span>
+                                <label class="settings-switch">
+                                    <input type="checkbox" name="conversations" value="1" {{ prefs.conversations ? 'checked' }} aria-labelledby="libelleConversations texteConversations">
+                                    <span class="settings-switch-track" aria-hidden="true"></span>
+                                    <span id="texteConversations">Regrouper un message et ses réponses sur une seule ligne</span>
+                                </label>
+                            </div>
                         </div>
                         <div class="settings-actions">
                             <button type="submit" class="settings-button"><i class="fas fa-save" aria-hidden="true"></i> Enregistrer les préférences</button>

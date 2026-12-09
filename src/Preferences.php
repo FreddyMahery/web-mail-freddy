@@ -105,7 +105,7 @@ class Preferences
     public const DISPLAY_NAME_MAX = 80;
     public const SIGNATURE_MAX = 1000;
 
-    /** @var array{display_name: string, signature: string, theme: string, appearance: string, per_page: int, show_preview: bool} */
+    /** @var array{display_name: string, signature: string, theme: string, appearance: string, per_page: int, show_preview: bool, conversations: bool} */
     public const DEFAULTS = [
         'display_name' => '',
         'signature' => '',
@@ -113,6 +113,7 @@ class Preferences
         'appearance' => 'light',
         'per_page' => 25,
         'show_preview' => true,
+        'conversations' => false,
     ];
 
     /** Connexion SQLite, ouverte une fois par requête HTTP. */
@@ -137,10 +138,12 @@ class Preferences
                 per_page INTEGER NOT NULL DEFAULT 25,
                 show_preview INTEGER NOT NULL DEFAULT 1,
                 appearance TEXT NOT NULL DEFAULT \'light\',
+                conversations INTEGER NOT NULL DEFAULT 0,
                 updated_at TEXT NOT NULL
             )'
         );
         $this->addColumnIfMissing('appearance', "TEXT NOT NULL DEFAULT 'light'");
+        $this->addColumnIfMissing('conversations', 'INTEGER NOT NULL DEFAULT 0');
     }
 
     /**
@@ -167,12 +170,12 @@ class Preferences
      * Une valeur devenue invalide (thème retiré, par exemple) est remplacée par le défaut.
      *
      * @param string $email Adresse de l'utilisateur connecté (insensible à la casse).
-     * @return array{display_name: string, signature: string, theme: string, appearance: string, per_page: int, show_preview: bool}
+     * @return array{display_name: string, signature: string, theme: string, appearance: string, per_page: int, show_preview: bool, conversations: bool}
      */
     public function get(string $email): array
     {
         $statement = $this->pdo->prepare(
-            'SELECT display_name, signature, theme, appearance, per_page, show_preview
+            'SELECT display_name, signature, theme, appearance, per_page, show_preview, conversations
              FROM preferences WHERE email = :email'
         );
         $statement->execute(['email' => self::key($email)]);
@@ -189,6 +192,7 @@ class Preferences
             'per_page' => in_array((int)$row['per_page'], self::PER_PAGE, true)
                 ? (int)$row['per_page'] : self::DEFAULTS['per_page'],
             'show_preview' => (bool)$row['show_preview'],
+            'conversations' => (bool)$row['conversations'],
         ];
     }
 
@@ -197,7 +201,7 @@ class Preferences
      *
      * @param string               $email   Adresse de l'utilisateur connecté.
      * @param array<string, mixed> $changes Champs reçus du formulaire.
-     * @return array{display_name: string, signature: string, theme: string, appearance: string, per_page: int, show_preview: bool}
+     * @return array{display_name: string, signature: string, theme: string, appearance: string, per_page: int, show_preview: bool, conversations: bool}
      * @throws InvalidArgumentException si une valeur est refusée
      */
     public function save(string $email, array $changes): array
@@ -205,11 +209,12 @@ class Preferences
         $values = array_merge($this->get($email), self::validate($changes));
         $statement = $this->pdo->prepare(
             'INSERT INTO preferences
-                (email, display_name, signature, theme, appearance, per_page, show_preview, updated_at)
-             VALUES (:email, :display_name, :signature, :theme, :appearance, :per_page, :show_preview, :updated_at)
+                (email, display_name, signature, theme, appearance, per_page, show_preview, conversations, updated_at)
+             VALUES (:email, :display_name, :signature, :theme, :appearance, :per_page, :show_preview, :conversations, :updated_at)
              ON CONFLICT(email) DO UPDATE SET
                 display_name = excluded.display_name, signature = excluded.signature, theme = excluded.theme,
-                appearance = excluded.appearance, per_page = excluded.per_page, show_preview = excluded.show_preview, updated_at = excluded.updated_at'
+                appearance = excluded.appearance, per_page = excluded.per_page, show_preview = excluded.show_preview,
+                conversations = excluded.conversations, updated_at = excluded.updated_at'
         );
         $statement->execute([
             'email' => self::key($email),
@@ -219,6 +224,7 @@ class Preferences
             'appearance' => $values['appearance'],
             'per_page' => $values['per_page'],
             'show_preview' => $values['show_preview'] ? 1 : 0,
+            'conversations' => $values['conversations'] ? 1 : 0,
             'updated_at' => gmdate('c'),
         ]);
         return $values;
@@ -275,8 +281,10 @@ class Preferences
             }
             $clean['per_page'] = $perPage;
         }
-        if (array_key_exists('show_preview', $changes)) {
-            $clean['show_preview'] = filter_var($changes['show_preview'], FILTER_VALIDATE_BOOLEAN);
+        foreach (['show_preview', 'conversations'] as $flag) {
+            if (array_key_exists($flag, $changes)) {
+                $clean[$flag] = filter_var($changes[$flag], FILTER_VALIDATE_BOOLEAN);
+            }
         }
         return $clean;
     }

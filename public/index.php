@@ -68,6 +68,7 @@ $router->post('/api/draft', 'ApiController@saveDraft');
 // Paramètres
 $router->get('/settings', 'SettingsController@show');
 $router->post('/settings', 'SettingsController@update');
+$router->post('/settings/conversations', 'SettingsController@toggleConversations');
 
 // Carnet d'adresses
 $router->get('/contacts', 'ContactsController@index');

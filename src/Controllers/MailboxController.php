@@ -4,6 +4,7 @@ namespace Freddy\Webmail\Controllers;
 
 use Freddy\Webmail\Session;
 use Freddy\Webmail\IMAPClient;
+use Freddy\Webmail\ThreadGrouper;
 
 /**
  * Contrôleur pour la gestion de la boîte aux lettres
@@ -51,8 +52,7 @@ class MailboxController extends BaseController
             $folders = $this->imapClient->getFolders();
             $folderCounts = $this->imapClient->getFolderCounts();
 
-            $this->render('mailbox/inbox', [
-                'messages' => $messages,
+            $this->render('mailbox/inbox', $this->listing($messages) + [
                 'folders' => $folders,
                 'folder_counts' => $folderCounts,
                 'special_folders' => $this->imapClient->getSpecialFolders(),
@@ -99,8 +99,7 @@ class MailboxController extends BaseController
 
 
 
-            $this->render('mailbox/inbox', [
-                'messages' => $messages,
+            $this->render('mailbox/inbox', $this->listing($messages) + [
                 'folders' => $folders,
                 'folder_counts' => $folderCounts,
                 'special_folders' => $this->imapClient->getSpecialFolders(),
@@ -116,5 +115,56 @@ class MailboxController extends BaseController
             Session::setFlash('error', 'Impossible de charger ce dossier');
             $this->redirect('/mailbox');
         }
+    }
+
+    /**
+     * Lignes de la liste : un message par ligne, ou une conversation par ligne.
+     *
+     * En mode conversations, chaque ligne est le message le plus récent du fil ;
+     * elle porte le nombre de messages, le nombre de non lus et les UID de tout
+     * le fil (les actions groupées s'appliquent alors à la conversation entière).
+     * Le regroupement porte sur la page affichée : voir ThreadGrouper.
+     *
+     * @param list<array<string, mixed>> $messages Messages de la page, du plus récent au plus ancien.
+     * @return array{messages: list<array<string, mixed>>, conversations: bool, threads: array<int, list<array<string, mixed>>>}
+     */
+    private function listing(array $messages): array
+    {
+        if (!$this->userPreferences()['conversations']) {
+            return ['messages' => $messages, 'conversations' => false, 'threads' => []];
+        }
+        $rows = [];
+        $threads = [];
+        foreach (ThreadGrouper::group($messages) as $thread) {
+            $row = $thread['latest'];
+            $row['thread_count'] = $thread['count'];
+            $row['thread_unread'] = $thread['unread'];
+            $row['thread_uids'] = array_column($thread['messages'], 'uid');
+            $rows[] = $row;
+            if ($thread['count'] > 1) {
+                // Seuls les champs utiles au volet de lecture partent dans la page.
+                $threads[$row['uid']] = array_map(static fn(array $m): array => [
+                    'uid' => $m['uid'],
+                    'from' => $m['from_name'] ?: $m['from'],
+                    'date' => self::shortDate((string)$m['date']),
+                    'subject' => $m['subject'],
+                    'preview' => $m['preview'],
+                    'seen' => (bool)$m['seen'],
+                ], $thread['messages']);
+            }
+        }
+        return ['messages' => $rows, 'conversations' => true, 'threads' => $threads];
+    }
+
+    /**
+     * Date d'en-tête (RFC 5322) au format court affiché dans le fil.
+     *
+     * @return string « jj/mm/aaaa hh:mm », ou chaîne vide si la date est illisible.
+     * @see https://www.php.net/manual/fr/function.strtotime.php strtotime()
+     */
+    private static function shortDate(string $header): string
+    {
+        $timestamp = strtotime($header);
+        return $timestamp === false ? '' : date('d/m/Y H:i', $timestamp);
     }
 }
