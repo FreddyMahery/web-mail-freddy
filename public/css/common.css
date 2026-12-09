@@ -145,7 +145,7 @@ body {
     box-shadow: none;
 }
 
-.sidebar.bg-light .nav-link .badge {
+.sidebar.bg-light .nav-link .badge[class] {
     margin-left: auto;
     padding: 0 0.45rem;
     background: var(--color-primary) !important;
