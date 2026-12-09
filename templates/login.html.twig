@@ -95,9 +95,11 @@
                     <i class="fas fa-shield-alt me-1 text-success"></i>
                     Connexion sécurisée SSL/TLS
                 </p>
+                {% if mail_server %}
                 <p class="login-info-text mb-0">
-                    <strong>Serveur:</strong> mail.exemple.test
+                    <strong>Serveur :</strong> {{ mail_server }}
                 </p>
+                {% endif %}
             </div>
         </div>
     </div>

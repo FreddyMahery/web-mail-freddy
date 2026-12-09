@@ -24,7 +24,9 @@ class AuthController extends BaseController
 
         $this->render('login', [
             'csrf_token' => Session::generateCSRFToken(),
-            'app_name' => $_ENV['APP_NAME']
+            'app_name' => $_ENV['APP_NAME'],
+            // Nom affiché depuis .env : aucun serveur écrit en dur dans la vue.
+            'mail_server' => (string)($_ENV['MAIL_IMAP_HOST'] ?? ''),
         ]);
     }
 

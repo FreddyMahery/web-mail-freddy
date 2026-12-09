@@ -12,24 +12,24 @@ flowchart TD
     D --> E["Postfix : livraison et soumission 587"]
     E --> F["Dovecot : IMAPS 993 et authentification"]
     F --> G["Tests DNS, TLS, envoi et réception"]
-    G --> H["Connexion de WebMail Freddy : README"]
+    G --> H["Connexion de WebMail Freddy : docs/installation.md"]
 ```
 
 ## Validation sur un serveur isolé le 17 octobre 2026
 
-Un conteneur Postfix 3.7.11 / Dovecot 2.3.19.1 a permis de vérifier IMAPS, STARTTLS, AUTH, livraison locale et réception avec deux comptes fictifs. Le premier essai du webmail (commit `5b65e54`) avait donné 12 réussites et 6 échecs applicatifs. Après correction, la recette reproductible avec dossiers spéciaux non conventionnels réussit **28 contrôles sur 28**. Voir la [validation actuelle](maintenance.md#validation-après-corrections--17-octobre-2026). Ce test ne valide ni le DNS ni les certificats du serveur historique ; la procédure VM complète ci-dessous n’a pas été exécutée telle quelle.
+Un conteneur Postfix 3.7.11 / Dovecot 2.3.19.1 a permis de vérifier IMAPS, STARTTLS, AUTH, livraison locale et réception avec deux comptes fictifs. Le premier essai du webmail (commit `5b65e54`) avait donné 12 réussites et 6 échecs applicatifs. Après correction, la recette reproductible avec dossiers spéciaux non conventionnels réussit tous ses contrôles (33 aujourd’hui). Voir la [validation actuelle](maintenance.md#validation-reproductible). Ce test ne valide ni le DNS ni les certificats du serveur historique ; la procédure VM complète ci-dessous n’a pas été exécutée telle quelle.
 
 ## Validation obligatoire avant de brancher le webmail
 
 Un serveur est « prêt pour l’interface » lorsque les contrôles ci-dessous réussissent **depuis la machine qui exécute PHP**, puis avec deux comptes de laboratoire. Un service `active` ou une bannière SMTP ne suffit pas à prouver la livraison et la lecture.
 
-### État relevé sur la machine Freddy le 15 octobre 2026
+### Exemple de relevé sur une machine de laboratoire existante
 
 | Contrôle | Résultat réel | Décision |
 |---|---|---|
 | Postfix, Dovecot, BIND et Apache | Services actifs | OK pour poursuivre le diagnostic |
 | Écoute IMAP 993, SMTP 587 et 25 | Ports ouverts localement | OK sur cette machine ; tester aussi depuis un poste distant prévu |
-| BIND local : `mail.exemple.test` | `192.0.2.20` | À corriger : l’interface Wi-Fi utilise actuellement `192.0.2.30` |
+| BIND local : `mail.exemple.test` | `192.0.2.20` | À corriger : l’interface Wi-Fi utilise en réalité `192.0.2.30` |
 | Résolution système IPv4 | Inclut `192.0.2.30` et des interfaces Docker | Différente de BIND ; un succès local peut masquer la panne d’un autre poste |
 | Certificat mail | Autosigné, CN `mail.exemple.test`, sans extension SAN | Réémettre avec SAN et installer la confiance |
 | TLS 993 et STARTTLS 587 avec autorités système | Refus : certificat autosigné non reconnu | Bloquant pour une intégration qui vérifie les certificats |
@@ -222,7 +222,7 @@ Tous les exemples pédagogiques utilisent les valeurs suivantes. Les remplacer e
 | Adresses | alice@lab.test et bob@lab.test |
 | Stockage | /home/alice/Maildir et /home/bob/Maildir |
 
-Le suffixe .test est réservé aux essais. Ne pas publier ces adresses comme une messagerie Internet. Ne pas réutiliser exemple.test sur Internet sans en contrôler réellement le domaine. Éviter .local pour ce TP, car il est couramment traité par mDNS.
+Le suffixe .test est réservé aux essais. Ne pas publier ces adresses comme une messagerie Internet. Ne pas utiliser sur Internet un domaine dont on n’a pas réellement le contrôle. Éviter .local pour ce TP, car il est couramment traité par mDNS.
 
 Prévoir une VM avec 2 processeurs virtuels, 2 à 4 Go de RAM et 25 Go de disque pour quelques comptes de test. C’est un dimensionnement de TP, pas une capacité garantie pour une entreprise. Garder de l’espace pour les pièces jointes, les index et les sauvegardes.
 
