@@ -91,6 +91,13 @@ class SMTPClient
             $fromEmail = $mailData['from']['email'] ?? $this->username;
             $fromName = $mailData['from']['name'] ?? '';
             $mail->setFrom($fromEmail, $fromName);
+            // Sous `php -S`, PHPMailer déduit son nom d'hôte de SERVER_NAME
+            // (souvent 0.0.0.0) : Message-ID et EHLO invalides. Utiliser le
+            // domaine de l'expéditeur.
+            $fromDomain = substr((string)strrchr($fromEmail, '@'), 1);
+            if (filter_var($fromDomain, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) && str_contains($fromDomain, '.')) {
+                $mail->Hostname = $fromDomain;
+            }
 
             // Destinataires
             if (isset($mailData['to'])) {
