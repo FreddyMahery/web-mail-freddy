@@ -361,7 +361,7 @@
      */
     function resultRow(msg, query) {
         const sender = msg.from_name || msg.from || '';
-        return '<div class="email-item' + (msg.seen ? '' : ' unread') + '" data-uid="' + Number(msg.uid) + '" data-action="selectEmail">'
+        return '<div class="email-item' + (msg.seen ? '' : ' unread') + '" data-uid="' + Number(msg.uid) + '" data-action="selectEmail" tabindex="0">'
             + '<input type="checkbox" class="checkbox" aria-label="Sélectionner">'
             + '<div class="avatar">' + escape(sender.charAt(0).toUpperCase()) + '</div>'
             + '<div class="email-content"><div class="email-header"><span class="sender">' + escape(sender) + '</span>'

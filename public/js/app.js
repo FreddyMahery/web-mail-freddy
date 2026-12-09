@@ -127,6 +127,17 @@
         }
     });
 
+    // Une ligne focalisable (tabindex="0") portant data-action n'est pas un bouton natif :
+    // Entrée et Espace doivent l'activer comme un clic, sinon elle reste inutilisable au clavier.
+    // https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/
+    document.addEventListener('keydown', (event) => {
+        const element = event.target;
+        if ((event.key === 'Enter' || event.key === ' ') && element.matches('[data-action][tabindex="0"]')) {
+            event.preventDefault();
+            element.click();
+        }
+    });
+
     /**
      * Ajoute au tiroir les dossiers personnels du compte (hors dossiers fixes).
      */

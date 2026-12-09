@@ -82,7 +82,7 @@
                     <div class="email-item {{ unread ? 'unread' }}"
                          data-uid="{{ message.uid }}"
                          {% if message.thread_count|default(1) > 1 %}data-thread-uids="{{ message.thread_uids|join(',') }}"{% endif %}
-                         data-action="selectEmail">
+                         data-action="selectEmail" tabindex="0">
                         <input type="checkbox" class="checkbox" aria-label="Sélectionner ce message">
                         
                         <div class="avatar">

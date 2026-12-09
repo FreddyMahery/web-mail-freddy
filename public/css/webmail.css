@@ -621,6 +621,8 @@ body {
     outline-offset: 2px;
 }
 .folder-item:focus-visible, .drawer-close:focus-visible { outline-color: var(--color-primary); }
+/* Ligne de message focalisable au clavier (Entrée ou Espace l'ouvre, voir app.js). */
+.email-item:focus-visible { outline: 3px solid var(--color-primary); outline-offset: -3px; }
 .btn-menu { display: none !important; margin-right: 12px; }
 .folders-list li { list-style: none; }
 a.folder-item { color: var(--text-primary); text-decoration: none; min-height: 44px; }
