@@ -113,6 +113,26 @@ Messages stay on the IMAP server: no local copy of the mailboxes. A small SQLite
 - [Roadmap and limitations](PERSPECTIVES.md)
 - [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
+## Roadmap
+
+The project keeps evolving. These are the next steps under consideration: ideas and priorities, **not features that already exist**, and they may change.
+
+| Item | Status |
+|---|---|
+| **Selectable dark mode** (light, dark, automatic) in Settings, with the same AA contrast check as the light theme | Planned |
+| **Address book** per user: contacts, import from sent messages, autocomplete while composing, stored in the existing SQLite database | Planned |
+| **Invitation-only sign-up**: single-use expiring codes, only for servers with virtual accounts (like the demo), disabled with Linux/PAM accounts | Planned |
+| Grouped **conversation** view (`References`/`In-Reply-To`) | Under consideration |
+| Replace PHP's `imap` extension (removed from PHP 8.4 core) with a pure-PHP IMAP library, to keep up with recent versions | Under consideration |
+| Bootstrap, Font Awesome and Quill served locally instead of from CDNs, and a CSP without `unsafe-inline` | Under consideration |
+| Two-factor authentication | Under consideration |
+| Message filters and rules, advanced search | Under consideration |
+| User interface in French and English | Under consideration |
+| End-to-end tests (demo and visual check) in CI | Under consideration |
+| Preview cache, filtering of forwarded attachments | Under consideration |
+
+Details and known limitations are in [PERSPECTIVES.md](PERSPECTIVES.md) (French). Have an idea or a need? [Open an issue](https://github.com/FreddyMahery/web-mail-freddy/issues).
+
 ## Author and license
 
 Designed and built by **Freddy Mahery Nomena**. Released under the [MIT License](LICENSE).

@@ -2,7 +2,7 @@
 
 [README](README.md) · [Installation](docs/installation.md) · [Architecture](docs/architecture.md) · [Recette](docs/maintenance.md) · [Serveur mail](docs/serveur-mail.md)
 
-La recette isolée Postfix/Dovecot réussit ses **42 contrôles**, les 38 tests unitaires, le contrôle visuel (80 contrôles : débordement et contraste à 360, 768 et 1280 px) et le style PSR-12 passent, et `composer audit` ne signale aucune faille. Ces résultats ne valident pas un autre serveur mail ni une exploitation publique.
+La recette isolée Postfix/Dovecot réussit ses **42 contrôles**, les 38 tests unitaires, le contrôle visuel (93 contrôles : débordement et contraste à 360, 768 et 1280 px) et le style PSR-12 passent, et `composer audit` ne signale aucune faille. Ces résultats ne valident pas un autre serveur mail ni une exploitation publique.
 
 ## 1. Reprise depuis le dépôt
 
@@ -36,7 +36,7 @@ La recette isolée Postfix/Dovecot réussit ses **42 contrôles**, les 38 tests 
 - [x] Reprise et remplacement des brouillons sans doublon, avec état de sauvegarde dans l'interface.
 - [x] Découverte des dossiers `\\Sent`, `\\Drafts`, `\\Trash` via IMAP SPECIAL-USE, avec noms explicites dans `.env` si nécessaire ; recette avec `Outgoing`, `Unfinished`, `Bin`.
 - [x] Interface mobile et mode de saisie de secours si Quill manque ; affichage d'erreurs et d'état d'envoi. Vérification visuelle ponctuelle sous Chrome.
-- [x] Tests automatisés avec Postfix/Dovecot jetables et CI PHP 8.2/8.3 ; **résultat PHP 8.3 de GitHub encore inconnu**.
+- [x] Tests automatisés avec Postfix/Dovecot jetables et CI PHP 8.2/8.3, verte sur GitHub.
 - [x] Documentation de reprise, versions et limites ; README de présentation français/anglais.
 - [x] Environnement Docker reproductible (PHP 8.2, Composer, port 8000) et `compose.override.yaml` pour brancher un serveur mail local.
 - [x] Création à la connexion des dossiers Envoyés, Brouillons et Corbeille absents ; erreurs IMAP journalisées au lieu d’être affichées.
@@ -63,7 +63,6 @@ La recette isolée Postfix/Dovecot réussit ses **42 contrôles**, les 38 tests 
 | 26 avertissements PHP_CodeSniffer de lignes trop longues | Découper ces lignes progressivement |
 | Bootstrap, Font Awesome et Quill chargés par CDN | Les servir localement pour un usage hors ligne |
 | Pas de carnet d’adresses ni de gestion des dossiers personnels | Fonctionnalités à concevoir |
-| CI GitHub pas encore exécutée sur le dépôt `FreddyMahery/web-mail-freddy` | Vérifier le premier passage après l’envoi |
 | Pas de mode sombre (thème clair unique) | Ajouter un choix « sombre » dans les Préférences, avec ses propres contrastes vérifiés |
 | Le contrôle visuel `tests/ui/check_ui.py` demande Chrome et ne tourne pas en CI | L’ajouter à la CI avec la démo Docker |
 | Mot de passe non modifiable depuis le webmail avec des comptes système PAM (pilote `none`) | Passer le serveur en utilisateurs virtuels, ou ajouter un pilote dédié (par exemple via un service d’administration) |
@@ -71,7 +70,27 @@ La recette isolée Postfix/Dovecot réussit ses **42 contrôles**, les 38 tests 
 | Préférences locales à l’instance (SQLite) : elles ne suivent pas l’utilisateur sur une autre installation | Stockage IMAP METADATA si le serveur le propose |
 | La démo perd préférences et mots de passe modifiés à la reconstruction ou au redémarrage | Comportement voulu pour une démo jetable |
 
-## 5. Validation qui dépend encore du serveur cible
+## 5. Prochaines étapes
+
+Idées et priorités susceptibles d’évoluer ; rien de ce qui suit n’est encore disponible. Même liste que la section [Perspectives du README](README.md#perspectives).
+
+| Piste | Statut | Notes |
+|---|---|---|
+| Mode sombre au choix (clair, sombre, automatique) | Prévu | Choix dans les Paramètres ; contraste AA vérifié par `ThemeContrastTest` et `check_ui.py` comme pour le thème clair |
+| Carnet d’adresses par utilisateur | Prévu | Contacts, import depuis Envoyés, saisie automatique dans la rédaction ; tables dans la base SQLite existante |
+| Inscription sur invitation | Prévu | Codes à usage unique avec expiration ; seulement avec le pilote `dovecot-passwdfile` (comptes virtuels), désactivée avec PAM |
+| Vue en conversations groupées | À l’étude | Regroupement par `References`/`In-Reply-To` |
+| Remplacer l’extension `imap` de PHP | À l’étude | Retirée du cœur de PHP 8.4 (PECL) ; bibliothèque IMAP en PHP pour suivre les versions récentes |
+| Ressources front locales et CSP stricte | À l’étude | Bootstrap, Font Awesome, Quill sans CDN ; supprimer `unsafe-inline`/`unsafe-eval` |
+| Authentification à deux facteurs | À l’étude | TOTP, en plus du mot de passe IMAP |
+| Filtres, règles et recherche avancée | À l’étude | Côté serveur (Sieve) si disponible |
+| Interface en français et en anglais | À l’étude | Traductions Twig |
+| Tests de bout en bout dans la CI | À l’étude | Démo Docker + `tests/ui/check_ui.py` |
+| Cache des aperçus, filtrage des pièces jointes transférées | À l’étude | Voir les limites ci-dessus |
+
+Pour proposer une idée : [ouvrir une issue](https://github.com/FreddyMahery/web-mail-freddy/issues).
+
+## 6. Validation qui dépend encore du serveur cible
 
 ```mermaid
 flowchart TD
@@ -82,6 +101,6 @@ flowchart TD
     E --> F["Mise en service si les contrôles passent"]
 ```
 
-Avant de connecter des boîtes personnelles, renouveler côté serveur les anciens identifiants documentés s’ils sont encore utilisés : leur retrait de Git ne les invalide pas. Ensuite, faire la [recette serveur](docs/serveur-mail.md#validation-obligatoire-avant-de-brancher-le-webmail), notamment DNS, certificats, AUTH, livraison locale, refus de relais, attributs SPECIAL-USE ou noms `.env`, UIDPLUS, permissions Maildir et quotas. Tester ensuite avec deux comptes jetables dans Apache HTTPS : login, lecture, recherche, réponse à tous, transfert, brouillon, envoi, téléchargement, corbeille et déconnexion. Simuler une panne IMAP APPEND **après** acceptation SMTP pour vérifier l'avertissement sans envoyer deux fois. Rejouer la CI GitHub avant de déclarer PHP 8.3 compatible.
+Avant de connecter des boîtes personnelles, renouveler côté serveur les anciens identifiants documentés s’ils sont encore utilisés : leur retrait de Git ne les invalide pas. Ensuite, faire la [recette serveur](docs/serveur-mail.md#validation-obligatoire-avant-de-brancher-le-webmail), notamment DNS, certificats, AUTH, livraison locale, refus de relais, attributs SPECIAL-USE ou noms `.env`, UIDPLUS, permissions Maildir et quotas. Tester ensuite avec deux comptes jetables dans Apache HTTPS : login, lecture, recherche, réponse à tous, transfert, brouillon, envoi, téléchargement, corbeille et déconnexion. Simuler une panne IMAP APPEND **après** acceptation SMTP pour vérifier l'avertissement sans envoyer deux fois. La CI GitHub passe sous PHP 8.2 et 8.3.
 
 Aucune commande de cette liste ne valide à elle seule le serveur historique, RainLoop, Outlook, SPF/DKIM/DMARC, la délivrabilité Internet ou les autres systèmes d'exploitation.

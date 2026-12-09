@@ -3,6 +3,12 @@
 Toutes les évolutions notables de WebMail Freddy sont notées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [SemVer](https://semver.org/lang/fr/).
 
+## [Non publié]
+
+### Ajouté
+
+- Documentation : feuille de route (section Perspectives du README et PERSPECTIVES.md).
+
 ## [1.0.1] - 2026-12-09
 
 ### Corrigé
@@ -42,5 +48,6 @@ Première version publiée, issue de la reprise complète du projet.
 
 - Jetons CSRF sur toutes les mutations, session chiffrée, cookie `HttpOnly`/`SameSite`, limitation des connexions (5 échecs par IP sur 15 minutes), HTML reçu assaini.
 
+[Non publié]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.0.0...main
 [1.0.1]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.0.0...main
 [1.0.0]: https://github.com/FreddyMahery/web-mail-freddy/releases/tag/v1.0.0

@@ -111,6 +111,26 @@ Les messages restent sur le serveur IMAP : pas de copie locale des boîtes. Une 
 - [Perspectives et limites](PERSPECTIVES.md)
 - [Journal des modifications](CHANGELOG.md) · [Sécurité](SECURITY.md) · [Contribuer](CONTRIBUTING.md)
 
+## Perspectives
+
+Le projet continue d’évoluer. Voici les prochaines étapes envisagées : ce sont des idées et des priorités, **pas des fonctionnalités déjà disponibles**, et elles peuvent changer.
+
+| Piste | Statut |
+|---|---|
+| **Mode sombre au choix** (clair, sombre, automatique) dans les Paramètres, avec le même contrôle de contraste AA que le thème clair | Prévu |
+| **Carnet d’adresses** par utilisateur : contacts, import depuis les messages envoyés, saisie automatique à la rédaction, stocké dans la base SQLite existante | Prévu |
+| **Inscription sur invitation** : codes à usage unique avec expiration, réservée aux serveurs à comptes virtuels (comme la démo), désactivée avec des comptes Linux/PAM | Prévu |
+| Vue en **conversations** groupées (`References`/`In-Reply-To`) | À l’étude |
+| Remplacer l’extension `imap` de PHP (retirée du cœur de PHP 8.4) par une bibliothèque IMAP en PHP, pour suivre les versions récentes | À l’étude |
+| Bootstrap, Font Awesome et Quill servis en local plutôt que par CDN, et CSP sans `unsafe-inline` | À l’étude |
+| Authentification à deux facteurs | À l’étude |
+| Filtres et règles de messages, recherche avancée | À l’étude |
+| Interface en français et en anglais | À l’étude |
+| Tests de bout en bout (démo et contrôle visuel) dans la CI | À l’étude |
+| Cache des aperçus, filtrage des pièces jointes transférées | À l’étude |
+
+Le détail, avec les limites connues, se trouve dans [PERSPECTIVES.md](PERSPECTIVES.md). Une idée ou un besoin ? [Ouvrez une issue](https://github.com/FreddyMahery/web-mail-freddy/issues).
+
 ## Auteur et licence
 
 Conçu et développé par **Freddy Mahery Nomena**. Distribué sous [licence MIT](LICENSE).
