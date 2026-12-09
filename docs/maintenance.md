@@ -4,7 +4,7 @@
 
 ## Validation après corrections — 17 octobre 2026
 
-La recette reproductible `python3 tests/integration/run.py` a réussi **28 contrôles sur 28** sous PHP 8.2.34 avec Postfix 3.7.11 et Dovecot 2.3.19.1. Le script construit un conteneur temporaire, des comptes Alice/Bob fictifs, un certificat/CA temporaires et une copie de l'application. Les noms des dossiers IMAP sont `Outgoing`, `Unfinished`, `Bin`, annoncés respectivement comme `\Sent`, `\Drafts`, `\Trash`. Le relais externe est désactivé et le test vérifie le refus SMTP sans AUTH. Tous les conteneurs, données et secrets de test sont nettoyés.
+La recette reproductible `python3 tests/integration/run.py` a réussi **28 contrôles sur 28** (30 sur 30 depuis le 9 décembre 2026, avec la création des dossiers spéciaux absents) sous PHP 8.2.34 avec Postfix 3.7.11 et Dovecot 2.3.19.1. Le script construit un conteneur temporaire, des comptes Alice/Bob fictifs, un certificat/CA temporaires et une copie de l'application. Les noms des dossiers IMAP sont `Outgoing` et `Unfinished`, annoncés comme `\Sent` et `\Drafts` ; la corbeille `Trash` (`\Trash`) n'est pas créée par Dovecot, comme dans la configuration Debian par défaut, et le webmail doit la créer à la connexion. Le relais externe est désactivé et le test vérifie le refus SMTP sans AUTH. Tous les conteneurs, données et secrets de test sont nettoyés.
 
 ```mermaid
 flowchart LR

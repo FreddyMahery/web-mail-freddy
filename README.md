@@ -2,7 +2,7 @@
 
 Webmail personnel en PHP, développé pour consulter un serveur Dovecot et envoyer des messages par Postfix. Le navigateur affiche une interface Twig ; PHP communique avec IMAP et SMTP. Le projet n’installe pas les services mail et ne crée pas de comptes. LDAP n’intervient pas dans cette architecture.
 
-**État du projet : en développement.** La recette isolée Postfix/Dovecot du 17 octobre 2026 a réussi **28 contrôles sur 28**, dont UID et dossiers, MIME, brouillons, CSRF, TLS et suppression ciblée. Cette recette ne valide pas automatiquement un autre serveur mail, Apache/HTTPS en production ou la délivrabilité Internet. Voir la [validation](docs/maintenance.md#validation-après-corrections--17-octobre-2026) et les [travaux restants](PERSPECTIVES.md).
+**État du projet : en développement.** La recette isolée Postfix/Dovecot du 17 octobre 2026 a réussi **28 contrôles sur 28** (30 sur 30 depuis le 9 décembre 2026, avec la création des dossiers spéciaux absents), dont UID et dossiers, MIME, brouillons, CSRF, TLS et suppression ciblée. Cette recette ne valide pas automatiquement un autre serveur mail, Apache/HTTPS en production ou la délivrabilité Internet. Voir la [validation](docs/maintenance.md#validation-après-corrections--17-octobre-2026) et les [travaux restants](PERSPECTIVES.md).
 
 ## Parcours de lecture
 
