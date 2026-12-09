@@ -1,0 +1,49 @@
+{
+    "_commentaire": "Ressources tierces servies localement (public/assets). Archives npm vérifiées par leur intégrité sha512 ; chaque fichier copié est contrôlé par tests/AssetsTest.php (sha384). Voir docs/installation.md, section Ressources locales.",
+    "packages": {
+        "bootstrap-5.3.9": {
+            "npm": "bootstrap",
+            "version": "5.3.9",
+            "licence": "MIT",
+            "tarball": "https://registry.npmjs.org/bootstrap/-/bootstrap-5.3.9.tgz",
+            "integrity": "sha512-20cU0rcfw8WdxtVbmfU+xT2EjvVTw9Ror/h1Qvd7DXCujRg8OO9mdBCsmTHdJFf3BuadmBNJtgIuUXsBqSkk/w==",
+            "files": {
+                "bootstrap-5.3.9/LICENSE": "sha384-jF5oIVl/s7dvYo24/ERvS7DBdto0tYPzJetZKDxM8O41LgwS9jpWsVEeIDmsSlq9",
+                "bootstrap-5.3.9/css/bootstrap.min.css": "sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX",
+                "bootstrap-5.3.9/js/bootstrap.bundle.min.js": "sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
+            }
+        },
+        "fontawesome-6.7.2": {
+            "npm": "@fortawesome/fontawesome-free",
+            "version": "6.7.2",
+            "licence": "CC BY 4.0 (icônes), SIL OFL 1.1 (polices), MIT (code)",
+            "tarball": "https://registry.npmjs.org/@fortawesome/fontawesome-free/-/fontawesome-free-6.7.2.tgz",
+            "integrity": "sha512-JUOtgFW6k9u4Y+xeIaEiLr3+cjoUPiAuLXoyKOJSia6Duzb7pq+A76P9ZdPDoAoxHdHzq6gE9/jKBGXlZT8FbA==",
+            "files": {
+                "fontawesome-6.7.2/LICENSE.txt": "sha384-d9j8W38zBz51HJF7nOlshkGdC2zRSf6Z71XhxX26gsZ2bex584+oqnWbi/yz/Jxj",
+                "fontawesome-6.7.2/css/all.min.css": "sha384-nRgPTkuX86pH8yjPJUAFuASXQSSl2/bBUiNV47vSYpKFxHJhbcrGnmlYpYJMeD7a",
+                "fontawesome-6.7.2/webfonts/fa-brands-400.ttf": "sha384-sVbZUNVZWPj8bqWYhryjUx8yliiq0NTMCDoGRhWBdl9049SfaNwMH4zKcYUCHYsC",
+                "fontawesome-6.7.2/webfonts/fa-brands-400.woff2": "sha384-5bQWftm2RhZySCFP7cLHM9Q0J7z6ky5sbicvUH56HGBRUDIGyAj52Py3qqJcISlb",
+                "fontawesome-6.7.2/webfonts/fa-regular-400.ttf": "sha384-k2+OiOWuJnJ+ykFVRnXlmenTtZk09Iyc9bQxTdLsGHVb5z94VFyPDZcc8KoTfhTQ",
+                "fontawesome-6.7.2/webfonts/fa-regular-400.woff2": "sha384-Z05gtC6+ONF8+7LTo5Vz1F6CZZS7YFou0LyBMChIU/hvIv6nbDo9UpXr8qKbFUPq",
+                "fontawesome-6.7.2/webfonts/fa-solid-900.ttf": "sha384-BgBSLF2YWxewkUxcUBiIIkLEfhga95l3wB6uwJJTqOK9KrccAVTfGj2+U8ZI6KpY",
+                "fontawesome-6.7.2/webfonts/fa-solid-900.woff2": "sha384-77y8nNGW9eYPJKjLxoeFrOIkHDBkRk9yWR1JHddn++xVgG4hAQIyuDbKcPV/Cjh5",
+                "fontawesome-6.7.2/webfonts/fa-v4compatibility.ttf": "sha384-4QZPVj3VMwLrdBjvahsaEjW6vK17Fiq8Kr0f923UmlvNhw5mTPgv4RZ7/M4B9b1O",
+                "fontawesome-6.7.2/webfonts/fa-v4compatibility.woff2": "sha384-Uy/KccGyZLu1jwi6YCDR9/POuHg5TwhzCxLClb5wnGswbKJAibUvdHlrv0ixldrp"
+            }
+        },
+        "quill-2.0.3": {
+            "npm": "quill",
+            "version": "2.0.3",
+            "licence": "BSD-3-Clause",
+            "tarball": "https://registry.npmjs.org/quill/-/quill-2.0.3.tgz",
+            "integrity": "sha512-xEYQBqfYx/sfb33VJiKnSJp8ehloavImQ2A6564GAbqG55PGw1dAWUn1MUbQB62t0azawUS2CZZhWCjO8gRvTw==",
+            "files": {
+                "quill-2.0.3/LICENSE": "sha384-WwSxUALH861h2aGmNgMaQo/PJvDfZvcn780TqM52pSoNmPzB97qWWxsRRe3yXfPF",
+                "quill-2.0.3/quill.js": "sha384-utBUCeG4SYaCm4m7GQZYr8Hy8Fpy3V4KGjBZaf4WTKOcwhCYpt/0PfeEe3HNlwx8",
+                "quill-2.0.3/quill.js.LICENSE.txt": "sha384-bFq17Mp8ckdhYwkcVeL8AvCbKWjIqw7304V04SRy//8CiS9RKlxl/DpMhaD03C8T",
+                "quill-2.0.3/quill.snow.css": "sha384-ecIckRi4QlKYya/FQUbBUjS4qp65jF/J87Guw5uzTbO1C1Jfa/6kYmd6dXUF6D7i"
+            }
+        }
+    }
+}
