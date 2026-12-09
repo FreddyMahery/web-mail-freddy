@@ -62,6 +62,9 @@ Documentation de référence utilisée pour concevoir et vérifier WebMail Fredd
 | WCAG 2.2 : contraste minimal | <https://www.w3.org/TR/WCAG22/#contrast-minimum> |
 | WCAG 2.2 : taille des cibles | <https://www.w3.org/TR/WCAG22/#target-size-minimum> |
 | WAI-ARIA Authoring Practices | <https://www.w3.org/WAI/ARIA/apg/> |
+| Motif combobox (saisie automatique) | <https://www.w3.org/WAI/ARIA/apg/patterns/combobox/> |
+| Fetch API | <https://developer.mozilla.org/fr/docs/Web/API/Fetch_API> |
+| Élément `<details>` | <https://developer.mozilla.org/fr/docs/Web/HTML/Element/details> |
 | `color-scheme` | <https://developer.mozilla.org/fr/docs/Web/CSS/color-scheme> |
 | `light-dark()` | <https://developer.mozilla.org/fr/docs/Web/CSS/color_value/light-dark> |
 | `prefers-color-scheme` | <https://developer.mozilla.org/fr/docs/Web/CSS/@media/prefers-color-scheme> |
@@ -76,6 +79,7 @@ Documentation de référence utilisée pour concevoir et vérifier WebMail Fredd
 |---|---|
 | OWASP Cheat Sheet Series | <https://cheatsheetseries.owasp.org/> |
 | Prévention CSRF | <https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html> |
+| Requêtes préparées (injection SQL) | <https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html> |
 | Prévention XSS | <https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html> |
 | Gestion des sessions | <https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html> |
 | Stockage des mots de passe | <https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html> |

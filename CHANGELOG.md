@@ -5,6 +5,20 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
+## [1.2.0] - 2026-12-09
+
+### Ajouté
+
+- **Carnet d’adresses** par compte (page Contacts) : ajout, modification, recherche, suppression et import des destinataires des 200 derniers messages envoyés, sans doublon. Table `contacts` dans la base SQLite existante, créée au premier accès.
+- **Saisie automatique** des destinataires dans À, Cc et Cci, accessible au clavier (motif combobox WAI-ARIA) ; bouton **« Ajouter aux contacts »** à côté de l’expéditeur, dans le volet de lecture et la page message.
+- API JSON `GET/POST /api/contacts` protégée par la session et le jeton CSRF ; lien « Écrire » qui préremplit le destinataire (`/compose?to=`).
+- Contacts fictifs dans la démo Docker (`bin/seed-demo-contacts.php`, idempotent).
+- Tests : `AddressBookTest` (isolement entre comptes, doublons, validation, échappement `LIKE`, suggestions, import) ; recette à 48 contrôles ; contrôle visuel de la page Contacts et de la saisie au clavier (261 contrôles).
+
+### Modifié
+
+- Ouverture de la base SQLite regroupée dans `Database::open()` (fichier `0600`, exceptions PDO, attente sur verrou), partagée par les préférences et le carnet.
+
 ## [1.1.0] - 2026-12-09
 
 ### Ajouté
@@ -59,7 +73,8 @@ Première version publiée, issue de la reprise complète du projet.
 
 - Jetons CSRF sur toutes les mutations, session chiffrée, cookie `HttpOnly`/`SameSite`, limitation des connexions (5 échecs par IP sur 15 minutes), HTML reçu assaini.
 
-[Non publié]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.1.0...main
+[Non publié]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.2.0...main
+[1.2.0]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.0.0...v1.1.0
 [1.0.1]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.0.0...main
 [1.0.0]: https://github.com/FreddyMahery/web-mail-freddy/releases/tag/v1.0.0

@@ -20,6 +20,10 @@ The interface and the detailed documentation are in French.
 
 [![Light and dark appearance](docs/screenshots/09-clair-sombre.png)](docs/screenshots/09-clair-sombre.png)
 
+| Address book | Recipient autocomplete |
+|---|---|
+| [![Contacts page](docs/screenshots/10-contacts.png)](docs/screenshots/10-contacts.png) | [![Autocomplete in the To field](docs/screenshots/11-saisie-auto.png)](docs/screenshots/11-saisie-auto.png) |
+
 ## Features
 
 - **IMAP sign-in** (IMAPS 993 or STARTTLS) with the server's own accounts; a short login is completed with a default domain.
@@ -32,6 +36,7 @@ The interface and the detailed documentation are in French.
 - **Drafts** stored on the IMAP server, resumed and updated without duplicates.
 - **Reply, Reply all, Forward**: `In-Reply-To`/`References` headers; when forwarding, the original attachments are re-read from the server.
 - **Search** in subject, sender, recipient and body.
+- **Address book** per account: add, edit, search, delete, import recipients of sent messages without duplicates, an “Add to contacts” button while reading, and keyboard-accessible autocomplete in To, Cc and Bcc.
 - **Read / unread, trash, permanent delete** targeted by UID, plus bulk actions.
 - **Settings**: display name and signature, appearance, accent colour (6 solid colours with AA contrast), 25/50/100 messages per page, preview on or off, password change when the server allows it.
 
@@ -91,7 +96,7 @@ python3 tests/integration/run.py             # disposable Postfix/Dovecot suite 
 python3 tests/ui/check_ui.py                  # with the demo running: overflow and AA contrast, light and dark, 360/768/1280 px
 ```
 
-The integration suite starts a throwaway Postfix/Dovecot and the webmail in the project's PHP image, with fictitious accounts and a temporary CA, and runs **43 checks**: TLS and rejected CA, sign-in and throttling, HTML mail and attachments, copy to Sent, drafts, reply threading headers, forward with attachments, preview without marking as read, UIDs and folders, trash and targeted delete, CSRF, hostile HTML, no PHP notice, settings, dark appearance and password change. Everything is cleaned up afterwards. It does not validate another mail server, Apache HTTPS in production or Internet deliverability.
+The integration suite starts a throwaway Postfix/Dovecot and the webmail in the project's PHP image, with fictitious accounts and a temporary CA, and runs **48 checks**: TLS and rejected CA, sign-in and throttling, HTML mail and attachments, copy to Sent, drafts, reply threading headers, forward with attachments, preview without marking as read, UIDs and folders, trash and targeted delete, CSRF, hostile HTML, no PHP notice, settings, dark appearance, address book (CSRF, escaping, import, API, isolation between accounts) and password change. Everything is cleaned up afterwards. It does not validate another mail server, Apache HTTPS in production or Internet deliverability.
 
 ## Architecture
 
@@ -124,7 +129,7 @@ The project keeps evolving. These are the next steps under consideration: ideas 
 | Item | Status |
 |---|---|
 | **Selectable dark mode** (light, dark, automatic) in Settings, with the same AA contrast check as the light theme | Done (1.1) |
-| **Address book** per user: contacts, import from sent messages, autocomplete while composing, stored in the existing SQLite database | Planned |
+| **Address book** per user: contacts, import from sent messages, autocomplete while composing, stored in the existing SQLite database | Done (1.2) |
 | **Invitation-only sign-up**: single-use expiring codes, only for servers with virtual accounts (like the demo), disabled with Linux/PAM accounts | Planned |
 | Grouped **conversation** view (`References`/`In-Reply-To`) | Under consideration |
 | Replace PHP's `imap` extension (removed from PHP 8.4 core) with a pure-PHP IMAP library, to keep up with recent versions | Under consideration |

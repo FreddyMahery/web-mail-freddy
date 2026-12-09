@@ -15,7 +15,7 @@ flowchart LR
     S --> P["Postfix"]
     P --> D
     C --> K["Session chiffrée, cache et fichiers temporaires hors public/"]
-    C --> Q["Préférences SQLite (storage/)"]
+    C --> Q["Préférences et contacts SQLite (storage/)"]
     C --> W["Pilote de mot de passe : none ou passwd-file Dovecot"]
 ```
 
@@ -23,12 +23,15 @@ flowchart LR
 |---|---|
 | `public/index.php`, `src/Router.php` | Routes, contrôle de session, CSRF sur toutes les mutations authentifiées |
 | `src/Session.php`, `src/LoginThrottle.php` | Cookie sécurisé, expiration d'inactivité, secret IMAP chiffré et limitation des essais |
-| `src/Controllers/` | Login, boîte, lecture, composition, recherche, Paramètres et actions API |
+| `src/Controllers/` | Login, boîte, lecture, composition, recherche, Contacts, Paramètres et actions API |
+| `src/Database.php` | Ouverture unique de la base SQLite (`0600`, exceptions PDO, attente sur verrou) partagée par les préférences et le carnet |
+| `src/AddressBook.php` | Carnet d'adresses par compte : validation stricte, recherche `LIKE` échappée, suggestions, import sans doublon, limites de taille |
 | `src/Preferences.php` | Préférences par utilisateur en SQLite (PDO, requêtes préparées), validation et 6 thèmes de couleur au contraste AA |
 | `src/Password/` | Interface `PasswordChanger`, pilotes `none` et `dovecot-passwdfile` (SHA512-CRYPT, écriture atomique sous verrou), politique de mot de passe |
 | `src/IMAPClient.php` | UID réels avec contexte de dossier, lecture MIME, dossiers SPECIAL-USE, brouillons, copies Sent et suppression UIDPLUS ciblée |
 | `src/SMTPClient.php` | TLS strict, envoi multipart/alternative, pièces jointes et conservation du MIME envoyé |
 | `src/HtmlSanitizer.php`, `templates/` | Nettoyage du HTML reçu et rendu des vues Twig ; en-tête et tiroir des dossiers partagés dans `templates/partials/` |
+| `public/js/` | Saisie automatique des destinataires (combobox WAI-ARIA) et bouton « Ajouter aux contacts », sans `innerHTML` |
 | `public/css/` | Palette unique en couleurs unies (`theme.css`, apparences claire et sombre), interface responsive (`webmail.css`, `settings.css`) |
 | `docker/`, `compose*.yaml` | Image PHP (cibles `dev` et `demo`) et démo autonome avec Postfix/Dovecot jetable |
 | `tests/`, `.github/workflows/ci.yml` | Tests unitaires, laboratoire Postfix/Dovecot éphémère, contrôle visuel Chrome (`tests/ui/`) et CI PHP 8.2/8.3 |
@@ -80,3 +83,29 @@ flowchart LR
 
 Références : [docs/references.md](references.md).
 
+## Carnet d'adresses
+
+Chaque compte a ses contacts dans la table `contacts` de `storage/preferences.sqlite` ; toutes les requêtes filtrent sur le propriétaire (l'adresse de session), donc un compte ne lit ni ne modifie le carnet d'un autre.
+
+```mermaid
+flowchart LR
+    F["Page /contacts (formulaires)"] --> C["ContactsController"]
+    J["address-autocomplete.js"] -->|"GET /api/contacts?q="| C
+    B["add-contact.js"] -->|"POST /api/contacts + X-CSRF-Token"| C
+    C --> A["AddressBook (PDO préparé)"]
+    C -->|"import"| I["IMAPClient::getRecipientAddresses('Sent')"]
+    A --> D["contacts : owner, name, email, notes, dates"]
+```
+
+| Route | Rôle |
+|---|---|
+| `GET /contacts` | Liste et recherche (`?q=`) |
+| `POST /contacts`, `POST /contacts/{id}`, `POST /contacts/{id}/delete` | Ajout, modification, suppression (formulaires, jeton CSRF) |
+| `POST /contacts/import` | Destinataires À et Cc des 200 derniers messages envoyés, sans doublon |
+| `GET /api/contacts?q=` | Au plus 8 suggestions JSON (début du nom, du nom de famille ou de l'adresse, 2 caractères minimum) |
+| `POST /api/contacts` | Ajout depuis la lecture : 201 créé, 409 déjà présent, 422 invalide |
+
+- Validation : adresse par `FILTER_VALIDATE_EMAIL` puis en minuscules (unicité par compte), nom sans caractère de contrôle ni `<>"` pour qu'il ne puisse pas fabriquer un en-tête, limites de 100, 254 et 1000 caractères, 2000 contacts par compte.
+- La recherche échappe `%` et `_` (`LIKE … ESCAPE`) ; tout affichage passe par l'échappement Twig ou `textContent`.
+- La saisie automatique suit le motif [combobox WAI-ARIA](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) : flèches, Entrée, Tab, Échap ; elle complète le destinataire après la dernière virgule.
+- Limites : pas de groupes ni d'import/export vCard ; l'import lit les 200 derniers messages envoyés pour borner le temps de réponse.

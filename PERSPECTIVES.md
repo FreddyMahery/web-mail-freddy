@@ -2,7 +2,7 @@
 
 [README](README.md) · [Installation](docs/installation.md) · [Architecture](docs/architecture.md) · [Recette](docs/maintenance.md) · [Serveur mail](docs/serveur-mail.md)
 
-La recette isolée Postfix/Dovecot réussit ses **43 contrôles**, les 48 tests unitaires, le contrôle visuel (246 contrôles : débordement et contraste à 360, 768 et 1280 px, en apparence claire et sombre) et le style PSR-12 passent, et `composer audit` ne signale aucune faille. Ces résultats ne valident pas un autre serveur mail ni une exploitation publique.
+La recette isolée Postfix/Dovecot réussit ses **48 contrôles**, les 65 tests unitaires, le contrôle visuel (261 contrôles : débordement et contraste à 360, 768 et 1280 px, en apparence claire et sombre) et le style PSR-12 passent, et `composer audit` ne signale aucune faille. Ces résultats ne valident pas un autre serveur mail ni une exploitation publique.
 
 ## 1. Reprise depuis le dépôt
 
@@ -52,6 +52,7 @@ La recette isolée Postfix/Dovecot réussit ses **43 contrôles**, les 48 tests 
 - [x] Démo Docker en une commande (`compose.demo.yaml`) avec comptes de démonstration ; captures prises sur la démo.
 - [x] Recette exécutée dans l’image PHP du projet ; aucune notice c-client en fin de requête.
 - [x] Apparence claire, sombre ou automatique (1.1) et interface responsive (tiroir des dossiers, vues séparées sur mobile), contrôle visuel automatique du débordement et du contraste AA.
+- [x] Carnet d’adresses (1.2) : contacts par compte en SQLite, import depuis Envoyés, API JSON protégée par session et CSRF, saisie automatique en combobox WAI-ARIA, bouton « Ajouter aux contacts ».
 
 ## 4. Limites connues et pistes
 
@@ -62,7 +63,7 @@ La recette isolée Postfix/Dovecot réussit ses **43 contrôles**, les 48 tests 
 | Pièces jointes transférées non filtrées par `UPLOAD_ALLOWED_TYPES` (elles viennent de la boîte de l’utilisateur) | Appliquer le même filtre si la politique l’exige |
 | 26 avertissements PHP_CodeSniffer de lignes trop longues | Découper ces lignes progressivement |
 | Bootstrap, Font Awesome et Quill chargés par CDN | Les servir localement pour un usage hors ligne |
-| Pas de carnet d’adresses ni de gestion des dossiers personnels | Fonctionnalités à concevoir |
+| Pas de gestion des dossiers personnels ; carnet sans groupes ni import vCard | Fonctionnalités à concevoir |
 | Le contrôle visuel `tests/ui/check_ui.py` demande Chrome et ne tourne pas en CI | L’ajouter à la CI avec la démo Docker |
 | Mot de passe non modifiable depuis le webmail avec des comptes système PAM (pilote `none`) | Passer le serveur en utilisateurs virtuels, ou ajouter un pilote dédié (par exemple via un service d’administration) |
 | Pas d’inscription publique (risque de spam sur un serveur mail) | Inscription sur invitation, seulement avec des utilisateurs virtuels |
@@ -76,7 +77,7 @@ Idées et priorités susceptibles d’évoluer ; rien de ce qui suit n’est enc
 | Piste | Statut | Notes |
 |---|---|---|
 | Mode sombre au choix (clair, sombre, automatique) | Fait (1.1) | Choix dans les Paramètres ; contraste AA vérifié par `ThemeContrastTest` et `check_ui.py` comme pour le thème clair |
-| Carnet d’adresses par utilisateur | Prévu | Contacts, import depuis Envoyés, saisie automatique dans la rédaction ; tables dans la base SQLite existante |
+| Carnet d’adresses par utilisateur | Fait (1.2) | Contacts, import depuis Envoyés, saisie automatique dans la rédaction ; tables dans la base SQLite existante |
 | Inscription sur invitation | Prévu | Codes à usage unique avec expiration ; seulement avec le pilote `dovecot-passwdfile` (comptes virtuels), désactivée avec PAM |
 | Vue en conversations groupées | À l’étude | Regroupement par `References`/`In-Reply-To` |
 | Remplacer l’extension `imap` de PHP | À l’étude | Retirée du cœur de PHP 8.4 (PECL) ; bibliothèque IMAP en PHP pour suivre les versions récentes |

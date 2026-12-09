@@ -19,7 +19,7 @@ flowchart LR
     App -.->|"Résolution du nom mail"| DNS["DNS / BIND9"]
 ```
 
-Les mails restent sur le serveur IMAP. Le webmail les relit lors des requêtes ; il ne copie pas toute la boîte dans une base locale. Le dossier `uploads/temp/` contient des fichiers temporaires d’envoi, pas les boîtes Maildir. Seule une petite base SQLite locale (`storage/preferences.sqlite`, hors Git) garde les préférences de chaque adresse : nom affiché, signature, thème, pagination, aperçu ; jamais de mot de passe. Il n’y a pas de carnet d’adresses persistant.
+Les mails restent sur le serveur IMAP. Le webmail les relit lors des requêtes ; il ne copie pas toute la boîte dans une base locale. Le dossier `uploads/temp/` contient des fichiers temporaires d’envoi, pas les boîtes Maildir. Seule une petite base SQLite locale (`storage/preferences.sqlite`, hors Git) garde les préférences de chaque adresse (nom affiché, signature, thème, apparence, pagination, aperçu) et son carnet d’adresses (table `contacts` : nom, adresse, notes, dates) ; jamais de mot de passe. Les tables sont créées au premier accès, sans commande de migration.
 
 ## Versions et prérequis
 
@@ -82,17 +82,20 @@ flowchart TD
 | `templates/mailbox/fallback.html.twig` | Vue de secours encore utilisée en cas d’erreur |
 | `templates/compose/form.html.twig` | Formulaire actif de composition |
 | `templates/settings/index.html.twig` | Page Paramètres : profil, préférences, sécurité |
+| `templates/contacts/index.html.twig` | Page Contacts : ajout, import, recherche, modification, suppression |
 | `templates/partials/` | En-tête et tiroir des dossiers partagés (boîte, composition, Paramètres) |
 | `templates/base.html.twig`, `login.html.twig`, `error.html.twig`, `message/show.html.twig` | Autres vues réellement utilisées |
-| `public/css/theme.css`, `common.css`, `webmail.css`, `settings.css` | Palette centrale (apparences claire et sombre par `light-dark()`, couleurs unies), styles communs, interface mail responsive et page Paramètres |
+| `public/js/address-autocomplete.js`, `add-contact.js` | Saisie automatique des destinataires (combobox WAI-ARIA) et bouton « Ajouter aux contacts » |
+| `public/css/theme.css`, `common.css`, `webmail.css`, `settings.css`, `contacts.css` | Palette centrale (apparences claire et sombre par `light-dark()`, couleurs unies), styles communs, interface mail responsive et page Paramètres |
 | `docker/php/`, `compose.yaml` | Image PHP 8.2 de développement (cible `dev`) et de démo (cible `demo`) |
 | `docker/mail-demo/`, `compose.demo.yaml` | Serveur mail jetable de la démo et assemblage en une commande |
 | `bin/check.php` | Vérifie extensions, syntaxe PHP et chargement Twig |
 | `bin/check-mail.php` | Vérifie DNS IPv4, TLS strict et dialogue IMAP/SMTP à partir de `.env`, sans mot de passe |
+| `bin/seed-demo-contacts.php` | Contacts fictifs de la démo, ajoutés au démarrage (sans effet hors `APP_DEMO`) |
 | `bin/dev-router.php` | Routeur du serveur PHP local ; sert aussi les CSS |
 | `deploy/apache-webmail.conf`, `php-webmail.ini` | Modèles à adapter, sans secrets |
 | `vendor/` | Dépendances installées par Composer, hors Git |
-| `uploads/temp/`, `cache/twig/`, `storage/` | Données temporaires, cache, clé de session et préférences, hors racine HTTP et hors Git |
+| `uploads/temp/`, `cache/twig/`, `storage/` | Données temporaires, cache, clé de session, préférences et carnets d’adresses, hors racine HTTP et hors Git |
 
 Le fichier `public/index.php` est indispensable : Apache ou le serveur PHP local doit publier uniquement le dossier `public/`.
 
