@@ -6,283 +6,35 @@
     <title>Nouveau message - {{ app_name }}</title>
     
     <!-- Font Awesome -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="/assets/fontawesome-6.7.2/css/all.min.css" rel="stylesheet">
     <!-- RainLoop Style -->
     <link href="/css/theme.css" rel="stylesheet">
-    <style>{{ theme_css|raw }}</style>
+    <link href="{{ theme_href }}" rel="stylesheet">
     <link href="/css/webmail.css" rel="stylesheet">
     <!-- Quill Editor -->
-    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <link href="/assets/quill-2.0.3/quill.snow.css" rel="stylesheet">
     
-    <style>
-        .compose-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 80px 20px 20px 20px; /* Padding-top pour éviter le header fixe */
-            height: calc(100vh - 80px);
-            display: flex;
-            flex-direction: column;
-        }
-        
-        .compose-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid var(--color-border);
-        }
-        
-        .compose-header h1 {
-            font-size: 24px;
-            color: var(--color-text);
-            margin: 0;
-        }
-        
-        .compose-actions {
-            display: flex;
-            gap: 10px;
-        }
-        
-        .compose-form {
-            background: var(--color-surface);
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            padding: 20px;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
-        
-        .form-row {
-            display: flex;
-            align-items: center;
-            padding: 12px 0;
-            border-bottom: 1px solid var(--color-border);
-        }
-        
-        .form-row:last-child {
-            border-bottom: none;
-        }
-        
-        .form-label {
-            width: 80px;
-            font-weight: 600;
-            color: var(--color-text-secondary);
-            flex-shrink: 0;
-        }
-        
-        .form-input {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .form-input input {
-            flex: 1;
-            border: none;
-            outline: none;
-            font-size: 14px;
-            padding: 6px;
-            background: transparent;
-            color: var(--color-text);
-        }
-        
-        .form-input input:focus {
-            background: var(--color-surface-alt);
-            border-radius: 4px;
-        }
-        
-        .toggle-cc-bcc {
-            color: var(--color-link);
-            font-size: 13px;
-            cursor: pointer;
-            text-decoration: none;
-            font-weight: 500;
-        }
-        
-        .toggle-cc-bcc:hover {
-            text-decoration: underline;
-        }
-        
-        .editor-container {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            margin-top: 15px;
-        }
-        
-        #editor {
-            flex: 1;
-            background: var(--color-surface);
-            color: var(--color-text);
-            border: 1px solid var(--color-border);
-            border-radius: 4px;
-        }
-        
-        .ql-toolbar {
-            border-top-left-radius: 4px;
-            border-top-right-radius: 4px;
-        }
-
-        /* Quill (thème « snow ») fixe ses couleurs : on les relie à la palette
-           pour l'apparence sombre. https://quilljs.com/docs/customization/themes */
-        .ql-toolbar.ql-snow, .ql-container.ql-snow { border-color: var(--color-border); }
-        .ql-snow .ql-stroke { stroke: var(--color-text-secondary); }
-        .ql-snow .ql-fill { fill: var(--color-text-secondary); }
-        .ql-snow .ql-picker { color: var(--color-text-secondary); }
-        .ql-snow .ql-picker-options { background: var(--color-surface); }
-        .ql-editor.ql-blank::before { color: var(--color-text-muted); }
-        
-        .ql-container {
-            border-bottom-left-radius: 4px;
-            border-bottom-right-radius: 4px;
-            font-size: 14px;
-        }
-        
-        .attachments-area {
-            margin-top: 15px;
-            padding: 15px;
-            background: var(--color-surface-alt);
-            border-radius: 4px;
-            border: 2px dashed var(--color-border);
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-        
-        .attachments-area:hover {
-            border-color: var(--color-primary);
-            background: var(--color-primary-soft);
-        }
-        
-        .attachments-area.drag-over {
-            border-color: var(--color-primary);
-            background: var(--color-primary-soft);
-        }
-        
-        .attachment-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 10px;
-        }
-        
-        .attachment-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 12px;
-            background: var(--color-surface);
-            border-radius: 4px;
-            border: 1px solid var(--color-border);
-            font-size: 13px;
-        }
-        
-        .forwarded-attachments {
-            border: 1px solid var(--color-border);
-            border-radius: 8px;
-            padding: 12px 16px;
-            margin: 0 0 16px 0;
-            background: var(--color-surface-alt);
-        }
-
-        .forwarded-attachments legend {
-            float: none;
-            width: auto;
-            padding: 0 6px;
-            margin: 0;
-            font-size: 0.95rem;
-            font-weight: 600;
-            color: var(--color-text);
-        }
-
-        .forwarded-hint {
-            margin: 4px 0 8px 0;
-            font-size: 0.85rem;
-            color: var(--color-text-secondary);
-        }
-
-        .forwarded-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-        }
-
-        .forwarded-size {
-            color: var(--color-text-muted);
-            font-size: 0.85rem;
-        }
-
-        .attachment-item .remove {
-            color: var(--color-danger);
-            cursor: pointer;
-            margin-left: 5px;
-        }
-        
-        .btn-primary {
-            background: var(--color-primary);
-            color: white;
-            border: none;
-            padding: 10px 24px;
-            border-radius: 6px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-        
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(var(--color-primary-rgb), 0.4);
-        }
-        
-        .btn-secondary {
-            background: var(--color-neutral);
-            color: white;
-            border: none;
-            padding: 10px 24px;
-            border-radius: 6px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        
-        .btn-secondary:hover {
-            background: var(--color-neutral-dark);
-        }
-        @media (max-width: 768px) {
-            body { overflow: auto; }
-            .compose-container { padding: 24px 12px; height: auto; min-height: calc(100vh - 115px); }
-            .compose-header { flex-direction: column; align-items: stretch; gap: 16px; }
-            .compose-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
-            .compose-actions button { min-width: 0; min-height: 44px; }
-            .compose-form { min-height: 520px; }
-            .form-row { gap: 8px; }
-            .form-label { width: 55px; }
-            .form-input { min-width: 0; }
-            .form-input input { min-width: 0; }
-        }
-    </style>
+    <link href="/css/compose.css" rel="stylesheet">
+    <meta name="csrf-token" content="{{ csrf_token }}">
 </head>
 <body>
     <!-- Header -->
-    {% include 'partials/app_header.html.twig' with {with_drawer: false, header_actions: [{label: 'Retour à la boîte de réception', icon: 'fa-inbox', onclick: "window.location.href='/mailbox'"}]} %}
+    {% include 'partials/app_header.html.twig' with {with_drawer: false, header_actions: [{label: 'Retour à la boîte de réception', icon: 'fa-inbox', action: 'navigate', href: '/mailbox'}]} %}
 
     <div class="compose-container">
         <div class="compose-header">
             <h1><i class="fas fa-pen"></i> Nouveau message</h1>
             <div class="compose-actions">
-                <button type="button" class="btn-secondary" onclick="saveDraft()">
+                <button type="button" class="btn-secondary" id="saveDraftButton" data-action="saveDraft">
                     <i class="fas fa-save"></i> Brouillon
                 </button>
-                <button type="button" class="btn-secondary" onclick="discardDraft()">
+                <button type="button" class="btn-secondary" data-action="discardDraft">
                     <i class="fas fa-trash"></i> Supprimer
                 </button>
-                <button type="button" class="btn-secondary" onclick="window.location.href='/mailbox'">
+                <button type="button" class="btn-secondary" data-action="navigate" data-href="/mailbox">
                     <i class="fas fa-times"></i> Annuler
                 </button>
-                <button type="button" class="btn-primary" onclick="sendEmail()">
+                <button type="button" class="btn-primary" id="sendButton" data-action="sendEmail">
                     <i class="fas fa-paper-plane"></i> Envoyer
                 </button>
             </div>
@@ -306,18 +58,18 @@
                            placeholder="destinataire@exemple.com" 
                            required
                            value="{{ to ?? '' }}">
-                    <a href="#" class="toggle-cc-bcc" onclick="toggleCcBcc(); return false;">Cc / Bcc</a>
+                    <button type="button" class="toggle-cc-bcc" data-action="toggleCcBcc" aria-controls="ccRow bccRow">Cc / Bcc</button>
                 </div>
             </div>
 
-            <div class="form-row" id="ccRow" style="display: {{ cc ? 'flex' : 'none' }};">
+            <div class="form-row" id="ccRow" {{ cc ? '' : 'hidden' }}>
                 <label class="form-label" for="ccField">Cc:</label>
                 <div class="form-input">
                     <input type="email" name="cc" multiple data-contacts id="ccField" placeholder="copie@exemple.com" value="{{ cc ?? '' }}">
                 </div>
             </div>
 
-            <div class="form-row" id="bccRow" style="display: {{ bcc ? 'flex' : 'none' }};">
+            <div class="form-row" id="bccRow" {{ bcc ? '' : 'hidden' }}>
                 <label class="form-label" for="bccField">Bcc:</label>
                 <div class="form-input">
                     <input type="email" name="bcc" multiple data-contacts id="bccField" placeholder="copie-cachée@exemple.com" value="{{ bcc ?? '' }}">
@@ -339,8 +91,8 @@
             <p id="composeStatus" role="status" aria-live="polite"></p>
             <div class="editor-container">
                 <div id="editor"></div>
-                <textarea name="body" id="bodyField" style="display: none;" aria-label="Contenu du message"></textarea>
-                <textarea id="initialBody" hidden>{{ body|default('') }}</textarea>
+                <textarea name="body" id="bodyField" hidden aria-label="Contenu du message"></textarea>
+                <textarea id="initialBody" hidden data-html="{{ body_is_html|default(false) ? '1' : '0' }}">{{ body|default('') }}</textarea>
             </div>
 
             {% if forward_attachments %}
@@ -358,360 +110,22 @@
             </fieldset>
             {% endif %}
 
-            <div class="attachments-area" id="dropZone" onclick="document.getElementById('fileInput').click()">
-                <i class="fas fa-paperclip" style="font-size: 24px; color: var(--color-link);"></i>
-                <p style="margin: 10px 0 0 0; color: var(--color-text-muted);">
+            <div class="attachments-area" id="dropZone" data-action="pickFiles">
+                <i class="fas fa-paperclip drop-icon" aria-hidden="true"></i>
+                <p class="drop-text">
                     Glissez-déposez des fichiers ici ou cliquez pour sélectionner
                 </p>
-                <input type="file" id="fileInput" name="attachments[]" multiple style="display: none;" onchange="handleFiles(this.files)">
+                <input type="file" id="fileInput" name="attachments[]" multiple hidden data-change-action="addFiles">
                 <div class="attachment-list" id="attachmentList"></div>
             </div>
         </form>
     </div>
 
     <!-- Quill Editor -->
-    <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+    <script src="/assets/quill-2.0.3/quill.js"></script>
     
-    <script>
-        window.draftUid = Number(document.getElementById('composeForm').dataset.draftUid || 0);
-        window.draftId = document.getElementById('composeForm').dataset.draftId || '';
-        void 0;
-        
-        // Attendre que le DOM soit chargé
-        document.addEventListener('DOMContentLoaded', function() {
-            void 0;
-            
-            // Vérifier que l'élément existe
-            const editorElement = document.getElementById('editor');
-            if (!editorElement) {
-                console.error('❌ Élément #editor introuvable !');
-                return;
-            }
-            
-            void 0;
-            
-            if (typeof Quill === 'undefined') {
-                document.getElementById('editor').hidden = true;
-                const plain = document.getElementById('bodyField');
-                plain.style.display = 'block';
-                plain.value = document.getElementById('initialBody').value;
-                document.getElementById('composeStatus').textContent = 'Éditeur enrichi indisponible : saisie en texte simple.';
-                return;
-            }
-            // Initialiser Quill Editor
-            var quill = new Quill('#editor', {
-                theme: 'snow',
-                placeholder: 'Composez votre message...',
-                readOnly: false,  // ✅ Mode édition activé
-                modules: {
-                    toolbar: [
-                        [{ 'header': [1, 2, 3, false] }],
-                        ['bold', 'italic', 'underline', 'strike'],
-                        [{ 'color': [] }, { 'background': [] }],
-                        [{ 'list': 'ordered'}, { 'list': 'bullet' }],
-                        [{ 'align': [] }],
-                        ['link', 'image'],
-                        ['clean']
-                    ]
-                }
-            });
-            
-            void 0;
-            
-            // S'assurer que l'éditeur est bien en mode édition
-            quill.enable(true);
-            void 0;
-            
-            // Focus sur l'éditeur pour tester
-            setTimeout(function() {
-                quill.focus();
-                void 0;
-            }, 100);
-
-            const initialBody = document.getElementById('initialBody').value;
-            if (initialBody) {
-                {% if body_is_html|default(false) %}
-                quill.clipboard.dangerouslyPasteHTML(initialBody);
-                {% else %}
-                quill.setText(initialBody);
-                {% endif %}
-            }
-
-            // Rendre quill accessible globalement
-            window.quill = quill;
-            void 0;
-        });
-
-        // Afficher/Masquer Cc et Bcc
-        function toggleCcBcc() {
-            const ccRow = document.getElementById('ccRow');
-            const bccRow = document.getElementById('bccRow');
-            ccRow.style.display = ccRow.style.display === 'none' ? 'flex' : 'none';
-            bccRow.style.display = bccRow.style.display === 'none' ? 'flex' : 'none';
-        }
-
-        // Gestion du drag & drop
-        const dropZone = document.getElementById('dropZone');
-        
-        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-            dropZone.addEventListener(eventName, preventDefaults, false);
-        });
-
-        function preventDefaults(e) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
-
-        ['dragenter', 'dragover'].forEach(eventName => {
-            dropZone.addEventListener(eventName, () => {
-                dropZone.classList.add('drag-over');
-            });
-        });
-
-        ['dragleave', 'drop'].forEach(eventName => {
-            dropZone.addEventListener(eventName, () => {
-                dropZone.classList.remove('drag-over');
-            });
-        });
-
-        dropZone.addEventListener('drop', (e) => {
-            const files = e.dataTransfer.files;
-            handleFiles(files);
-        });
-
-        // Gérer les fichiers sélectionnés
-        function handleFiles(files) {
-            const attachmentList = document.getElementById('attachmentList');
-            
-            Array.from(files).forEach(file => {
-                const item = document.createElement('div');
-                item.className = 'attachment-item';
-                const label = document.createElement('span');
-                label.textContent = file.name + ' (' + formatFileSize(file.size) + ')';
-                item.appendChild(label);
-                attachmentList.appendChild(item);
-            });
-        }
-
-        function formatFileSize(bytes) {
-            if (bytes < 1024) return bytes + ' B';
-            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
-        }
-
-        // Envoyer l'email
-        function sendEmail() {
-            void 0;
-            
-            // Vérifier que quill existe
-            const field = document.getElementById('bodyField');
-            if (window.quill) {
-                field.value = window.quill.root.innerHTML;
-            } else {
-                field.value = field.value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replace(/\n/g, '<br>');
-            }
-            const htmlContent = field.value;
-            void 0;
-            
-            // Valider le formulaire
-            const to = document.getElementById('toField').value.trim();
-            const subject = document.getElementById('subjectField').value.trim();
-            const body = window.quill ? window.quill.getText().trim() : document.getElementById('bodyField').value.trim();
-            
-            void 0;
-            
-            if (!to) {
-                void 0;
-                alert('⚠️ Veuillez saisir un destinataire');
-                document.getElementById('toField').focus();
-                return;
-            }
-            
-            // Validation email
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            if (!emailRegex.test(to)) {
-                void 0;
-                alert('⚠️ L\'adresse email du destinataire est invalide');
-                document.getElementById('toField').focus();
-                return;
-            }
-            
-            if (!subject) {
-                if (!confirm('Le sujet est vide. Voulez-vous envoyer quand même ?')) {
-                    document.getElementById('subjectField').focus();
-                    return;
-                }
-            }
-            
-            if (!body || body.length < 2) {
-                if (!confirm('Le message est vide. Voulez-vous envoyer quand même ?')) {
-                    (window.quill ? window.quill : document.getElementById('bodyField')).focus();
-                    return;
-                }
-            }
-            
-            void 0;
-            
-            // Afficher un indicateur de chargement
-            const sendButton = document.querySelector('.btn-primary');
-            const originalText = sendButton.innerHTML;
-            sendButton.disabled = true;
-            sendButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Envoi en cours...';
-            
-            // Soumettre le formulaire
-            try {
-                document.getElementById('composeForm').submit();
-                void 0;
-            } catch (error) {
-                console.error('❌ Erreur lors de l\'envoi:', error);
-                alert('❌ Erreur lors de l\'envoi du message');
-                sendButton.disabled = false;
-                sendButton.innerHTML = originalText;
-            }
-        }
-
-        // Sauvegarder en brouillon
-        function saveDraft() {
-            void 0;
-            
-            // Vérifier que quill existe
-            const to = document.getElementById('toField').value.trim();
-            const cc = document.getElementById('ccField').value.trim();
-            const bcc = document.getElementById('bccField').value.trim();
-            const subject = document.getElementById('subjectField').value.trim();
-            const body = window.quill ? window.quill.root.innerHTML : document.getElementById('bodyField').value;
-            const bodyText = window.quill ? window.quill.getText().trim() : body.trim();
-            
-            void 0;
-            
-            if (!to && !subject && !bodyText) {
-                void 0;
-                alert('⚠️ Le brouillon est vide');
-                return;
-            }
-            
-            // Afficher indicateur de chargement
-            const saveButton = document.querySelector('button[onclick="saveDraft()"]');
-            const originalText = saveButton.innerHTML;
-            saveButton.disabled = true;
-            saveButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sauvegarde...';
-            
-            void 0;
-            
-            // Sauvegarder via API
-            fetch('/api/draft', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-Token': {{ csrf_token|json_encode|raw }},
-                },
-                body: JSON.stringify({
-                    to: to,
-                    cc: cc,
-                    bcc: bcc,
-                    subject: subject,
-                    body: body,
-                    in_reply_to: document.getElementById('inReplyToField').value,
-                    references: document.getElementById('referencesField').value,
-                    draft_uid: window.draftUid || 0,
-                    draft_id: window.draftId || ''
-                })
-            })
-            .then(response => {
-                void 0;
-                return response.json();
-            })
-            .then(data => {
-                void 0;
-                
-                saveButton.disabled = false;
-                saveButton.innerHTML = originalText;
-                
-                if (data.success) {
-                    void 0;
-                    alert('✅ Brouillon sauvegardé avec succès');
-                    window.draftUid = data.draft_uid;
-                    window.draftId = data.draft_id;
-                    document.getElementById('composeStatus').textContent = 'Brouillon sauvegardé dans Drafts.';
-                } else {
-                    console.error('❌ Erreur:', data.error);
-                    alert('❌ Erreur lors de la sauvegarde : ' + (data.error || 'Erreur inconnue'));
-                }
-            })
-            .catch(error => {
-                console.error('❌ Erreur réseau:', error);
-                saveButton.disabled = false;
-                saveButton.innerHTML = originalText;
-                alert('❌ Erreur lors de la sauvegarde du brouillon');
-            });
-        }
-
-        // Supprimer le brouillon
-        function discardDraft() {
-            void 0;
-            if (confirm('Voulez-vous vraiment supprimer ce brouillon ?')) {
-                void 0;
-                window.location.href = '/mailbox';
-            } else {
-                void 0;
-            }
-        }
-
-        // Fonction de déconnexion
-        function logout() {
-            void 0;
-            if (confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
-                fetch('/logout', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded',
-                        'X-CSRF-Token': {{ csrf_token|json_encode|raw }},
-                    }
-                }).then(() => {
-                    void 0;
-                    window.location.href = '/';
-                });
-            } else {
-                void 0;
-            }
-        }
-
-        // Auto-save en brouillon (toutes les 2 minutes)
-        // Cette fonction sera appelée depuis DOMContentLoaded
-        function setupAutoSave() {
-            if (!window.quill) {
-                void 0;
-                return;
-            }
-            
-            void 0;
-            let autoSaveTimer;
-            
-            window.quill.on('text-change', function() {
-                clearTimeout(autoSaveTimer);
-                autoSaveTimer = setTimeout(() => {
-                    if (!window.quill) return;
-                    
-                    const body = window.quill ? window.quill.root.innerHTML : document.getElementById('bodyField').value;
-                    const subject = document.getElementById('subjectField').value;
-                    const to = document.getElementById('toField').value;
-                    
-                    if (to || subject || body.replace(/<[^>]*>/g, '').trim()) {
-                        void 0;
-                        // saveDraft(); // Décommenter pour activer l'auto-save automatique
-                    }
-                }, 120000); // 2 minutes
-            });
-        }
-        
-        // Appeler setupAutoSave après l'initialisation de Quill
-        document.addEventListener('DOMContentLoaded', function() {
-            // Attendre que Quill soit initialisé
-            setTimeout(function() {
-                setupAutoSave();
-            }, 200);
-        });
-    </script>
+    <script src="/js/app.js"></script>
+    <script src="/js/compose.js"></script>
     <script src="/js/address-autocomplete.js"></script>
 </body>
 </html>

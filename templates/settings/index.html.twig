@@ -4,11 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Paramètres - {{ app_name }}</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="/assets/fontawesome-6.7.2/css/all.min.css" rel="stylesheet">
     <link href="/css/theme.css" rel="stylesheet">
-    <style>{{ theme_css|raw }}</style>
+    <link href="{{ theme_href }}" rel="stylesheet">
     <link href="/css/webmail.css" rel="stylesheet">
     <link href="/css/settings.css" rel="stylesheet">
+    <meta name="csrf-token" content="{{ csrf_token }}">
 </head>
 <body class="settings-body">
     {% include 'partials/app_header.html.twig' %}
@@ -98,7 +99,7 @@
                                 {% for key, theme in themes %}
                                 <label class="theme-choice">
                                     <input type="radio" name="theme" value="{{ key }}" {{ prefs.theme == key ? 'checked' }}>
-                                    <span class="theme-swatch" style="background: {{ theme.primary }}" aria-hidden="true"></span>
+                                    <span class="theme-swatch theme-swatch-{{ key }}" aria-hidden="true"></span>
                                     <span class="theme-name">{{ theme.label }}</span>
                                 </label>
                                 {% endfor %}
@@ -166,7 +167,7 @@
                             </div>
                             <div class="settings-field">
                                 <label for="new_password">Nouveau mot de passe</label>
-                                <input type="password" id="new_password" name="new_password" required minlength="{{ password_min_length }}"
+                                <input type="password" id="new_password" name="new_password" required minlength="{{ password_min_length }}" data-min-length="{{ password_min_length }}"
                                        maxlength="128" autocomplete="new-password" aria-describedby="reglesMotDePasse forceMotDePasse">
                                 <div class="strength" aria-hidden="true"><span class="strength-bar" id="strengthBar"></span></div>
                                 <p class="settings-help" id="forceMotDePasse" aria-live="polite">Robustesse : —</p>
@@ -189,45 +190,7 @@
         </main>
     </div>
 
-    <script>
-        const csrfToken = '{{ csrf_token }}';
-        function logout() {
-            if (confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
-                fetch('/logout', {method: 'POST', headers: {'X-CSRF-Token': csrfToken}}).then(() => { window.location.href = '/'; });
-            }
-        }
-        // Indicateur de robustesse : mêmes règles que le serveur (PasswordPolicy), à titre indicatif.
-        (() => {
-            const input = document.getElementById('new_password');
-            const confirmInput = document.getElementById('confirm_password');
-            if (!input) return;
-            const bar = document.getElementById('strengthBar');
-            const text = document.getElementById('forceMotDePasse');
-            const match = document.getElementById('confirmationMotDePasse');
-            const levels = [['Trop faible', 'weak'], ['Faible', 'weak'], ['Correct', 'fair'], ['Solide', 'good'], ['Très solide', 'strong']];
-            const update = () => {
-                const value = input.value;
-                const classes = [/[a-z]/, /[A-Z]/, /\d/, /[^a-zA-Z\d]/].filter((r) => r.test(value)).length;
-                let score = 0;
-                if (value.length >= {{ password_min_length }}) score++;
-                if (classes >= 3) score++;
-                if (value.length >= 14) score++;
-                if (classes === 4) score++;
-                if (value.includes(':') || value.length < {{ password_min_length }} || classes < 3) score = Math.min(score, 1);
-                const [label, level] = levels[score];
-                bar.style.width = value ? ((score + 1) * 20) + '%' : '0';
-                bar.dataset.level = level;
-                text.textContent = 'Robustesse : ' + (value ? label : '—');
-                if (confirmInput.value) {
-                    match.textContent = confirmInput.value === value ? 'Les deux mots de passe correspondent.' : 'Les deux mots de passe sont différents.';
-                    match.dataset.state = confirmInput.value === value ? 'ok' : 'ko';
-                } else {
-                    match.textContent = '';
-                }
-            };
-            input.addEventListener('input', update);
-            confirmInput.addEventListener('input', update);
-        })();
-    </script>
+    <script src="/js/app.js"></script>
+    <script src="/js/settings.js"></script>
 </body>
 </html>

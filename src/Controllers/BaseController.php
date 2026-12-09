@@ -28,7 +28,8 @@ abstract class BaseController
         $this->twig->addGlobal('app_url', $_ENV['APP_URL']);
         $this->twig->addGlobal('app_demo', self::isDemo());
         $this->twig->addGlobal('user_prefs', $this->userPreferences());
-        $this->twig->addGlobal('theme_css', Preferences::themeCss($this->userPreferences()['theme']));
+        // Feuille servie par ThemeController (pas de <style> intégré : CSP stricte).
+        $this->twig->addGlobal('theme_href', '/theme/' . $this->userPreferences()['theme'] . '.css');
     }
 
     private ?array $userPreferences = null;

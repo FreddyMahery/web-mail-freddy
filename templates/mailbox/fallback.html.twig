@@ -12,7 +12,7 @@
             <a href="/compose" class="btn btn-sm btn-primary">
                 <i class="fas fa-edit me-1"></i>Nouveau message
             </a>
-            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="refreshMessages()">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-action="reload">
                 <i class="fas fa-sync-alt me-1"></i>Actualiser
             </button>
         </div>
@@ -24,7 +24,7 @@
     <div class="list-group">
         {% for message in messages %}
         <div class="list-group-item list-group-item-action {% if not message.seen %}unread{% endif %}" 
-             onclick="openMessage({{ message.uid }})">
+             data-action="navigate" data-href="/message/{{ message.uid }}">
             <div class="d-flex w-100 justify-content-between">
                 <div class="d-flex align-items-center">
                     <div class="me-3">
@@ -85,57 +85,4 @@
     </a>
 </div>
 {% endif %}
-{% endblock %}
-
-{% block scripts %}
-<script>
-function openMessage(uid) {
-    window.location.href = '/message/' + uid;
-}
-
-function refreshMessages() {
-    window.location.reload();
-}
-
-function markAsRead(uid, element) {
-    fetch('/message/' + uid + '/read', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-Token': '{{ csrf_token }}'
-        }
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            element.classList.remove('unread');
-        }
-    })
-    .catch(console.error);
-    
-    // Empêcher la propagation pour ne pas ouvrir le message
-    event.stopPropagation();
-}
-
-function deleteMessage(uid) {
-    if (confirm('Êtes-vous sûr de vouloir supprimer ce message ?')) {
-        fetch('/message/' + uid, {
-            method: 'DELETE',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-Token': '{{ csrf_token }}'
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                window.location.reload();
-            } else {
-                alert('Erreur lors de la suppression: ' + data.error);
-            }
-        })
-        .catch(console.error);
-    }
-}
-</script>
 {% endblock %}

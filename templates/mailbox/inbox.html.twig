@@ -6,15 +6,15 @@
     <title>{{ current_folder }} - {{ app_name }}</title>
     
     <!-- Font Awesome -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="/assets/fontawesome-6.7.2/css/all.min.css" rel="stylesheet">
     <!-- RainLoop Style -->
     <link href="/css/theme.css" rel="stylesheet">
-    <style>{{ theme_css|raw }}</style>
+    <link href="{{ theme_href }}" rel="stylesheet">
     <link href="/css/webmail.css" rel="stylesheet">
     <meta name="csrf-token" content="{{ csrf_token }}">
 </head>
 <body data-folder="{{ current_folder }}" data-drafts-folder="{{ special_folders.Drafts|default('Drafts') }}">
-    {% include 'partials/app_header.html.twig' with {with_search: true, header_actions: [{label: 'Actualiser', icon: 'fa-sync-alt', onclick: 'location.reload()', class: 'hide-xs'}]} %}
+    {% include 'partials/app_header.html.twig' with {with_search: true, header_actions: [{label: 'Actualiser', icon: 'fa-sync-alt', action: 'reload', class: 'hide-xs'}]} %}
 
     <!-- Container 3 colonnes -->
     <div class="app-container">
@@ -46,10 +46,10 @@
                             <i class="fas fa-comments" aria-hidden="true"></i><span class="visually-hidden">Afficher en conversations</span>
                         </button>
                     </form>
-                    <button class="btn-action" onclick="location.reload()" title="Actualiser">
+                    <button type="button" class="btn-action" data-action="reload" title="Actualiser" aria-label="Actualiser">
                         <i class="fas fa-sync-alt"></i>
                     </button>
-                    <button class="btn-action" onclick="toggleSelectAll()" title="Tout sélectionner">
+                    <button type="button" class="btn-action" data-action="toggleSelectAll" title="Tout sélectionner" aria-label="Tout sélectionner">
                         <i class="fas fa-check-square"></i>
                     </button>
                 </div>
@@ -59,16 +59,16 @@
             <div id="batchToolbar" class="batch-toolbar">
                 <div class="batch-toolbar-content">
                     <span id="selectedCount" class="selected-count">0 sélectionné(s)</span>
-                    <button class="btn-batch btn-danger" onclick="batchDelete()" title="Supprimer">
+                    <button class="btn-batch btn-danger" type="button" data-action="batchDelete" title="Supprimer">
                         <i class="fas fa-trash"></i> Supprimer
                     </button>
-                    <button class="btn-batch" onclick="batchMarkRead()" title="Marquer comme lu">
+                    <button class="btn-batch" type="button" data-action="batchMarkRead" title="Marquer comme lu">
                         <i class="fas fa-envelope-open"></i> Marquer lu
                     </button>
-                    <button class="btn-batch" onclick="batchMarkUnread()" title="Marquer comme non lu">
+                    <button class="btn-batch" type="button" data-action="batchMarkUnread" title="Marquer comme non lu">
                         <i class="fas fa-envelope"></i> Marquer non lu
                     </button>
-                    <button class="btn-batch btn-cancel" onclick="clearSelection()" title="Désélectionner tout">
+                    <button class="btn-batch btn-cancel" type="button" data-action="clearSelection" title="Désélectionner tout">
                         <i class="fas fa-times"></i> Annuler
                     </button>
                 </div>
@@ -81,11 +81,8 @@
                     <div class="email-item {{ unread ? 'unread' }}"
                          data-uid="{{ message.uid }}"
                          {% if message.thread_count|default(1) > 1 %}data-thread-uids="{{ message.thread_uids|join(',') }}"{% endif %}
-                         onclick="selectEmail({{ message.uid }}, event)">
-                        <input type="checkbox" 
-                               class="checkbox" 
-                               onclick="event.stopPropagation()"
-                               onchange="updateSelectionToolbar()">
+                         data-action="selectEmail">
+                        <input type="checkbox" class="checkbox" aria-label="Sélectionner ce message">
                         
                         <div class="avatar">
                             {{ message.from_name ? message.from_name|slice(0, 1)|upper : message.from|slice(0, 1)|upper }}
@@ -113,10 +110,10 @@
                         {% endif %}
                         
                         <div class="quick-actions">
-                            <button onclick="event.stopPropagation(); quickReply({{ message.uid }})" title="Répondre">
+                            <button type="button" data-action="quickReply" data-uid="{{ message.uid }}" title="Répondre" aria-label="Répondre">
                                 <i class="fas fa-reply"></i>
                             </button>
-                            <button onclick="event.stopPropagation(); quickDelete({{ message.uid }})" title="Supprimer">
+                            <button type="button" data-action="quickDelete" data-uid="{{ message.uid }}" title="Supprimer" aria-label="Supprimer">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </div>
@@ -132,7 +129,7 @@
         </div>
 
         <!-- Colonne 3: Aperçu message -->
-        <button type="button" class="mobile-back" onclick="closeMobileMessage()" aria-label="Retour à la liste des messages">← Retour aux messages</button>
+        <button type="button" class="mobile-back" data-action="closeMobileMessage" aria-label="Retour à la liste des messages">← Retour aux messages</button>
         {% if conversations %}
         {# Données des fils pour conversations.js : bloc JSON non exécuté, balises échappées. #}
         <script type="application/json" id="threadData">{{ threads|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP') b-or constant('JSON_HEX_APOS') b-or constant('JSON_HEX_QUOT'))|raw }}</script>
@@ -145,602 +142,8 @@
         </div>
     </div>
 
-    <script>
-        let selectedUid = null;
-        const currentFolder = document.body.dataset.folder || 'INBOX';
-        const csrfToken = {{ csrf_token|json_encode|raw }};
-        function escapeHtml(value) {
-            return String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
-        }
-        function closeMobileMessage() {
-            document.querySelector('.app-container').classList.remove('message-open');
-        }
-        function messageUrl(uid) {
-            return '/api/message/' + encodeURIComponent(uid) + '?folder=' + encodeURIComponent(currentFolder);
-        }
-        
-        // Fonction de déconnexion
-        function logout() {
-            if (confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
-                fetch('/logout', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded',
-                        'X-CSRF-Token': csrfToken,
-                    }
-                }).then(() => {
-                    window.location.href = '/';
-                });
-            }
-        }
-        
-        // Sélectionner un email et charger l'aperçu
-        function selectEmail(uid, event) {
-            void 0;
-            
-            // Retirer l'active de tous
-            document.querySelectorAll('.email-item').forEach(item => {
-                item.classList.remove('active');
-            });
-            
-            // Ajouter active au cliqué
-            if (event && event.currentTarget) {
-                event.currentTarget.classList.add('active');
-            } else {
-                // Fallback: chercher par data-uid
-                const clickedItem = document.querySelector(`.email-item[data-uid="${uid}"]`);
-                if (clickedItem) {
-                    clickedItem.classList.add('active');
-                }
-            }
-            
-            selectedUid = uid;
-            document.querySelector('.app-container').classList.add('message-open');
-            void 0;
-            
-            // Charger le message
-            loadMessage(uid);
-        }
-        
-        // Charger le contenu d'un message
-        function loadMessage(uid) {
-            void 0;
-            
-            const preview = document.getElementById('messagePreview');
-            if (!preview) {
-                console.error('❌ ERREUR: Element #messagePreview introuvable dans le DOM !');
-                alert('Erreur: La zone d\'aperçu est introuvable. Rechargez la page.');
-                return;
-            }
-            
-            void 0;
-            preview.innerHTML = '<div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Chargement...</p></div>';
-            
-            void 0;
-            
-            fetch(messageUrl(uid))
-                .then(response => {
-                    void 0;
-                    if (!response.ok) {
-                        throw new Error('Erreur HTTP: ' + response.status);
-                    }
-                    return response.json();
-                })
-                .then(data => {
-                    void 0;
-                    
-                    if (data.success && data.message) {
-                        const msg = data.message;
-                        
-                        preview.innerHTML = `
-                            <div class="message-header">
-                                <div class="message-toolbar">
-                                    <button class="btn" onclick="replyMessage(${uid})">
-                                        <i class="fas fa-reply"></i> Répondre
-                                    </button>
-                                    <button class="btn" onclick="replyAllMessage(${uid})">
-                                        <i class="fas fa-reply-all"></i> Répondre à tous
-                                    </button>
-                                    <button class="btn" onclick="forwardMessage(${uid})">
-                                        <i class="fas fa-share"></i> Transférer
-                                    </button>
-                                    ${currentFolder === document.body.dataset.draftsFolder ? '<button class="btn" onclick="editDraft(' + uid + ')">Modifier le brouillon</button>' : ''}
-                                    <button class="btn" onclick="printMessage()">
-                                        <i class="fas fa-print"></i> Imprimer
-                                    </button>
-                                    <button class="btn" onclick="toggleUnread(${uid})">
-                                        <i class="fas fa-envelope"></i> Non lu
-                                    </button>
-                                    <button class="btn danger" onclick="deleteMessage(${uid})">
-                                        <i class="fas fa-trash"></i> Supprimer
-                                    </button>
-                                </div>
-                                
-                                <div class="message-subject">${escapeHtml(msg.subject || 'Sans sujet')}</div>
-                                
-                                <div class="message-meta">
-                                    <div class="meta-item">
-                                        <span class="meta-label">De:</span>
-                                        <span class="meta-value">${escapeHtml(msg.from_name || msg.from || 'Inconnu')}</span>
-                                        ${msg.from ? '<button type="button" class="add-contact" data-add-contact data-email="' + escapeHtml(msg.from) + '" data-name="' + escapeHtml(msg.from_name || '') + '"><i class="fas fa-user-plus" aria-hidden="true"></i> <span class="add-contact-label" aria-live="polite">Ajouter aux contacts</span></button>' : ''}
-                                    </div>
-                                    <div class="meta-item">
-                                        <span class="meta-label">À:</span>
-                                        <span class="meta-value">${escapeHtml(msg.to || 'Non spécifié')}</span>
-                                    </div>
-                                    <div class="meta-item">
-                                        <span class="meta-label">Date:</span>
-                                        <span class="meta-value">${escapeHtml(msg.date_formatted || msg.date)}</span>
-                                    </div>
-                                    ${msg.has_attachments ? '<div class="meta-item"><i class="fas fa-paperclip"></i> Pièces jointes</div>' : ''}
-                                </div>
-                            </div>
-                            
-                            <div class="message-body">
-                                ${msg.body || '<p><em>Message vide</em></p>'}
-                                ${(msg.attachments || []).map(a => '<p><a href="/message/' + encodeURIComponent(uid) + '/attachment/' + encodeURIComponent(a.part) + '?folder=' + encodeURIComponent(currentFolder) + '">Télécharger ' + escapeHtml(a.filename) + '</a></p>').join('')}
-                            </div>
-                        `;
-                        
-                        // Fil de la conversation (conversations.js, mode conversations seulement)
-                        if (window.showConversation) {
-                            window.showConversation(uid, preview);
-                        }
-
-                        // Retirer le badge unread de l'email
-                        const emailItem = document.querySelector(`.email-item[data-uid="${uid}"]`);
-                        if (emailItem) {
-                            emailItem.classList.remove('unread');
-                        }
-                        
-                        void 0;
-                    } else {
-                        console.error('❌ Erreur dans les données:', data.error || 'Structure invalide');
-                        preview.innerHTML = `
-                            <div class="empty-state">
-                                <i class="fas fa-exclamation-triangle"></i>
-                                <p>Erreur: ${escapeHtml(data.error || 'Données invalides')}</p>
-                            </div>
-                        `;
-                    }
-                })
-                .catch(error => {
-                    console.error('❌ Erreur de chargement:', error);
-                    preview.innerHTML = `
-                        <div class="empty-state">
-                            <i class="fas fa-exclamation-triangle"></i>
-                            <p>Erreur de chargement du message</p>
-                            <small>${escapeHtml(error.message)}</small>
-                        </div>
-                    `;
-                });
-        }
-        
-        function replyMessage(uid) {
-            void 0;
-            window.location.href = '/compose?reply=' + uid + '&folder=' + encodeURIComponent(currentFolder);
-        }
-        
-        function replyAllMessage(uid) {
-            void 0;
-            window.location.href = '/compose?replyAll=' + uid + '&folder=' + encodeURIComponent(currentFolder);
-        }
-        
-        function forwardMessage(uid) {
-            void 0;
-            window.location.href = '/compose?forward=' + uid + '&folder=' + encodeURIComponent(currentFolder);
-        }
-        
-        function editDraft(uid) {
-            window.location.href = '/compose?draft=' + encodeURIComponent(uid);
-        }
-
-        function printMessage() {
-            void 0;
-            window.print();
-        }
-        
-        function toggleUnread(uid) {
-            void 0;
-            
-            fetch('/api/message/' + uid + '/unread?folder=' + encodeURIComponent(currentFolder), {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-Token': csrfToken,
-                }
-            })
-            .then(response => {
-                void 0;
-                return response.json();
-            })
-            .then(data => {
-                void 0;
-                
-                if (data.success) {
-                    // Ajouter le badge unread
-                    const emailItem = document.querySelector(`.email-item[data-uid="${uid}"]`);
-                    if (emailItem) {
-                        emailItem.classList.add('unread');
-                        void 0;
-                    }
-                    alert('✅ Message marqué comme non lu');
-                } else {
-                    console.error('❌ Erreur:', data.error);
-                    alert('Erreur: ' + (data.error || 'Erreur inconnue'));
-                }
-            })
-            .catch(error => {
-                console.error('❌ Erreur lors du marquage:', error);
-                alert('Erreur lors du marquage');
-            });
-        }
-        
-        function deleteMessage(uid) {
-            void 0;
-            
-            if (!confirm('Supprimer ce message ?')) {
-                void 0;
-                return;
-            }
-            
-            void 0;
-            
-            fetch('/message/' + uid + '?folder=' + encodeURIComponent(currentFolder), {
-                method: 'DELETE',
-                headers: {
-                    'X-CSRF-Token': csrfToken
-                }
-            })
-            .then(response => {
-                void 0;
-                return response.json();
-            })
-            .then(data => {
-                void 0;
-                
-                if (data.success) {
-                    // Retirer immédiatement de l'interface
-                    const emailItem = document.querySelector(`.email-item[data-uid="${uid}"]`);
-                    if (emailItem) {
-                        emailItem.remove();
-                        void 0;
-                    }
-                    
-                    // Vider le panneau d'aperçu si c'était ce message
-                    if (selectedUid === uid) {
-                        document.getElementById('messagePreview').innerHTML = `
-                            <div class="empty-state">
-                                <i class="fas fa-envelope-open"></i>
-                                <p>Sélectionnez un message pour le lire</p>
-                            </div>
-                        `;
-                        selectedUid = null;
-                        void 0;
-                    }
-                    
-                    // Message de confirmation
-                    void 0;
-                    alert('✅ Message supprimé avec succès');
-                } else {
-                    console.error('❌ Erreur:', data.error);
-                    alert('Erreur: ' + (data.error || 'Erreur inconnue'));
-                }
-            })
-            .catch(error => {
-                console.error('❌ Erreur lors de la suppression:', error);
-                alert('Erreur lors de la suppression');
-            });
-        }
-        
-        // Actions rapides
-        function quickReply(uid) {
-            void 0;
-            window.location.href = '/compose?reply=' + uid + '&folder=' + encodeURIComponent(currentFolder);
-        }
-        
-        function quickDelete(uid) {
-            const threadUids = document.querySelector(`.email-item[data-uid="${uid}"]`)?.dataset.threadUids;
-            if (threadUids) {
-                const uids = threadUids.split(',').map(Number);
-                if (confirm(`Supprimer les ${uids.length} messages de cette conversation ?`)) {
-                    performBatchAction('delete', uids);
-                }
-                return;
-            }
-
-            if (!confirm('Supprimer ce message ?')) {
-                void 0;
-                return;
-            }
-            
-            void 0;
-            
-            fetch('/message/' + uid + '?folder=' + encodeURIComponent(currentFolder), {
-                method: 'DELETE',
-                headers: {
-                    'X-CSRF-Token': csrfToken
-                }
-            })
-            .then(response => {
-                void 0;
-                return response.json();
-            })
-            .then(data => {
-                void 0;
-                
-                if (data.success) {
-                    // Retirer l'email de la liste
-                    const emailItem = document.querySelector(`.email-item[data-uid="${uid}"]`);
-                    if (emailItem) {
-                        emailItem.remove();
-                        void 0;
-                    }
-                    
-                    // Vider le panneau d'aperçu si c'était ce message
-                    if (selectedUid === uid) {
-                        document.getElementById('messagePreview').innerHTML = `
-                            <div class="empty-state">
-                                <i class="fas fa-envelope-open"></i>
-                                <p>Sélectionnez un message pour le lire</p>
-                            </div>
-                        `;
-                        selectedUid = null;
-                    }
-                    
-                    void 0;
-                } else {
-                    console.error('❌ Erreur:', data.error);
-                    alert('Erreur: ' + (data.error || 'Erreur inconnue'));
-                }
-            })
-            .catch(error => {
-                console.error('❌ Erreur lors de la suppression:', error);
-                alert('Erreur lors de la suppression');
-            });
-        }
-        
-        function selectAll() {
-            const checkboxes = document.querySelectorAll('.email-item .checkbox');
-            const allChecked = Array.from(checkboxes).every(cb => cb.checked);
-            checkboxes.forEach(cb => cb.checked = !allChecked);
-        }
-        
-        // Recherche locale (filtrage client-side)
-        function searchEmails() {
-            const input = document.getElementById('searchInput');
-            const filter = input.value.toLowerCase();
-            const items = document.querySelectorAll('.email-item');
-            
-            items.forEach(item => {
-                const text = item.textContent.toLowerCase();
-                item.style.display = text.includes(filter) ? '' : 'none';
-            });
-        }
-
-        // Recherche serveur (via API)
-        let searchTimeout;
-        function handleSearch(event) {
-            clearTimeout(searchTimeout);
-            const query = event.target.value.trim();
-            
-            // Si moins de 3 caractères, faire une recherche locale
-            if (query.length < 3) {
-                searchEmails();
-                return;
-            }
-
-            // Si Enter est pressé ou après 500ms, faire une recherche serveur
-            if (event.key === 'Enter' || event.type === 'keyup') {
-                searchTimeout = setTimeout(() => {
-                    performServerSearch(query);
-                }, 500);
-            }
-        }
-
-        function performServerSearch(query) {
-            const emailsList = document.getElementById('emailsList');
-            emailsList.innerHTML = '<div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Recherche en cours...</p></div>';
-            
-            fetch('/api/search?q=' + encodeURIComponent(query) + '&type=all&folder=' + encodeURIComponent(currentFolder))
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success && data.messages.length > 0) {
-                        let html = '';
-                        data.messages.forEach(msg => {
-                            const initial = msg.from_name ? msg.from_name.charAt(0).toUpperCase() : msg.from.charAt(0).toUpperCase();
-                            const unreadClass = msg.seen ? '' : 'unread';
-                            
-                            html += `
-                                <div class="email-item ${unreadClass}" 
-                                     data-uid="${msg.uid}"
-                                     onclick="selectEmail(${msg.uid})">
-                                    <input type="checkbox" 
-                                           class="checkbox" 
-                                           onclick="event.stopPropagation()">
-                                    
-                                    <div class="avatar">${escapeHtml(initial)}</div>
-                                    
-                                    <div class="email-content">
-                                        <div class="email-header">
-                                            <span class="sender">${escapeHtml(msg.from_name || msg.from)}</span>
-                                            <span class="date">${escapeHtml(new Date(msg.date).toLocaleDateString('fr-FR'))}</span>
-                                        </div>
-                                        <div class="subject">${escapeHtml(msg.subject || 'Sans sujet')}</div>
-                                        <div class="preview">Résultat de recherche pour "${escapeHtml(query)}"</div>
-                                    </div>
-                                    
-                                    ${msg.size > 0 ? '<i class="fas fa-paperclip attachment-icon"></i>' : ''}
-                                </div>
-                            `;
-                        });
-                        
-                        emailsList.innerHTML = html;
-                    } else {
-                        emailsList.innerHTML = `
-                            <div class="empty-state">
-                                <i class="fas fa-search"></i>
-                                <p>Aucun résultat pour "${escapeHtml(query)}"</p>
-                            </div>
-                        `;
-                    }
-                })
-                .catch(error => {
-                    console.error('Erreur de recherche:', error);
-                    emailsList.innerHTML = `
-                        <div class="empty-state">
-                            <i class="fas fa-exclamation-triangle"></i>
-                            <p>Erreur lors de la recherche</p>
-                        </div>
-                    `;
-                });
-        }
-        
-        // Gestion de la sélection
-        function updateSelectionToolbar() {
-            const checkboxes = document.querySelectorAll('.email-item .checkbox:checked');
-            const toolbar = document.getElementById('batchToolbar');
-            const count = document.getElementById('selectedCount');
-            
-            if (checkboxes.length > 0) {
-                toolbar.style.display = 'block';
-                count.textContent = checkboxes.length + ' sélectionné(s)';
-            } else {
-                toolbar.style.display = 'none';
-            }
-        }
-
-        function toggleSelectAll() {
-            const checkboxes = document.querySelectorAll('.email-item .checkbox');
-            const allChecked = Array.from(checkboxes).every(cb => cb.checked);
-            checkboxes.forEach(cb => {
-                cb.checked = !allChecked;
-            });
-            updateSelectionToolbar();
-        }
-
-        function clearSelection() {
-            document.querySelectorAll('.email-item .checkbox').forEach(cb => {
-                cb.checked = false;
-            });
-            updateSelectionToolbar();
-        }
-
-        function getSelectedUids() {
-            const selected = [];
-            document.querySelectorAll('.email-item .checkbox:checked').forEach(cb => {
-                const item = cb.closest('.email-item');
-                // Une ligne de conversation porte les UID de tout le fil.
-                (item.dataset.threadUids || item.dataset.uid).split(',').forEach(uid => selected.push(parseInt(uid)));
-            });
-            return selected;
-        }
-
-        function batchDelete() {
-            const uids = getSelectedUids();
-            void 0;
-            
-            if (uids.length === 0) {
-                alert('⚠️ Aucun message sélectionné');
-                return;
-            }
-            
-            if (!confirm(`Supprimer ${uids.length} message(s) ?`)) {
-                void 0;
-                return;
-            }
-            
-            performBatchAction('delete', uids);
-        }
-
-        function batchMarkRead() {
-            const uids = getSelectedUids();
-            void 0;
-            
-            if (uids.length === 0) {
-                alert('⚠️ Aucun message sélectionné');
-                return;
-            }
-            
-            performBatchAction('markRead', uids);
-        }
-
-        function batchMarkUnread() {
-            const uids = getSelectedUids();
-            void 0;
-            
-            if (uids.length === 0) {
-                alert('⚠️ Aucun message sélectionné');
-                return;
-            }
-            
-            performBatchAction('markUnread', uids);
-        }
-
-        function performBatchAction(action, uids) {
-            void 0;
-            
-            fetch('/api/batch', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-Token': csrfToken,
-                },
-                body: JSON.stringify({ action, uids, folder: currentFolder })
-            })
-            .then(response => response.json())
-            .then(data => {
-                void 0;
-                
-                if (data.success) {
-                    // Si c'est une suppression, retirer les items de l'interface
-                    if (action === 'delete') {
-                        uids.forEach(uid => {
-                            const emailItem = document.querySelector(`.email-item[data-uid="${uid}"]`);
-                            if (emailItem) {
-                                emailItem.remove();
-                            }
-                        });
-                        
-                        // Vider le panneau d'aperçu si nécessaire
-                        if (uids.includes(selectedUid)) {
-                            document.getElementById('messagePreview').innerHTML = `
-                                <div class="empty-state">
-                                    <i class="fas fa-envelope-open"></i>
-                                    <p>Sélectionnez un message pour le lire</p>
-                                </div>
-                            `;
-                        }
-                        
-                        // Cacher la barre d'outils
-                        document.getElementById('batchToolbar').style.display = 'none';
-                        
-                        void 0;
-                        alert(`${uids.length} message(s) supprimé(s)`);
-                    } else {
-                        // Pour les autres actions (marquer lu/non lu), recharger
-                        void 0;
-                        location.reload();
-                    }
-                } else {
-                    console.error('❌ Erreur batch:', data.error);
-                    alert(`Action terminée avec erreurs: ${data.error || 'Erreur inconnue'}`);
-                    location.reload();
-                }
-            })
-            .catch(error => {
-                console.error('❌ Erreur lors de l\'action groupée:', error);
-                alert('Erreur lors de l\'action groupée');
-            });
-        }
-
-        // Écouter les changements de checkbox
-        document.addEventListener('change', (e) => {
-            if (e.target.classList.contains('checkbox')) {
-                updateSelectionToolbar();
-            }
-        });
-    </script>
+    <script src="/js/app.js"></script>
+    <script src="/js/inbox.js"></script>
     <script src="/js/conversations.js"></script>
     <script src="/js/add-contact.js"></script>
 </body>

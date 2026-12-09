@@ -23,24 +23,15 @@ register_shutdown_function([\Freddy\Webmail\IMAPClient::class, 'flushImapErrors'
 // Démarrer la session
 Session::start();
 
-// Configuration CORS et headers de sécurité
-header('X-Content-Type-Options: nosniff');
-header('X-Frame-Options: DENY');
-header('X-XSS-Protection: 1; mode=block');
-
-// CSP actuelle : scripts intégrés et Quill demandent encore unsafe-inline/unsafe-eval.
-// À durcir après extraction des scripts vers des fichiers locaux.
-header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://cdn.quilljs.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com https://cdn.quilljs.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self'");
-
-if ($_ENV['APP_ENV'] === 'production') {
-    header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
-}
+// En-têtes de sécurité, dont une CSP sans 'unsafe-inline' (voir SecurityHeaders).
+\Freddy\Webmail\SecurityHeaders::send(($_ENV['APP_ENV'] ?? '') === 'production');
 
 // Routeur principal
 $router = new Router();
 
 // Routes d'authentification
 $router->get('/', 'AuthController@showLogin');
+$router->get('/theme/{name:[a-z]+}.css', 'ThemeController@css');
 $router->post('/login', 'AuthController@login');
 $router->post('/logout', 'AuthController@logout');
 

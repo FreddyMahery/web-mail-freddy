@@ -1,0 +1,267 @@
+/*
+ * Page de rédaction : mise en page, champs, éditeur Quill 2 et pièces jointes.
+ * Déplacé depuis compose/form.html.twig : la CSP interdit les styles intégrés.
+ * Couleurs : variables de theme.css (apparences claire et sombre).
+ */
+
+.compose-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 80px 20px 20px 20px; /* Padding-top pour éviter le header fixe */
+    height: calc(100vh - 80px);
+    display: flex;
+    flex-direction: column;
+}
+
+.compose-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.compose-header h1 {
+    font-size: 24px;
+    color: var(--color-text);
+    margin: 0;
+}
+
+.compose-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.compose-form {
+    background: var(--color-surface);
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    padding: 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.form-row {
+    display: flex;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.form-row:last-child {
+    border-bottom: none;
+}
+
+.form-label {
+    width: 80px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    flex-shrink: 0;
+}
+
+.form-input {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.form-input input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    padding: 6px;
+    background: transparent;
+    color: var(--color-text);
+}
+
+.form-input input:focus {
+    background: var(--color-surface-alt);
+    border-radius: 4px;
+}
+
+.toggle-cc-bcc {
+    /* Bouton (et non lien « # ») : il agit sur la page sans naviguer. */
+    background: none;
+    border: 0;
+    padding: 0;
+    font-family: inherit;
+    color: var(--color-link);
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.toggle-cc-bcc:hover {
+    text-decoration: underline;
+}
+
+.editor-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    margin-top: 15px;
+}
+
+#editor {
+    flex: 1;
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+}
+
+.ql-toolbar {
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+}
+
+/* Quill (thème « snow ») fixe ses couleurs : on les relie à la palette
+   pour l'apparence sombre. https://quilljs.com/docs/customization/themes */
+.ql-toolbar.ql-snow, .ql-container.ql-snow { border-color: var(--color-border); }
+.ql-snow .ql-stroke { stroke: var(--color-text-secondary); }
+.ql-snow .ql-fill { fill: var(--color-text-secondary); }
+.ql-snow .ql-picker { color: var(--color-text-secondary); }
+.ql-snow .ql-picker-options { background: var(--color-surface); }
+.ql-editor.ql-blank::before { color: var(--color-text-muted); }
+
+.ql-container {
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+    font-size: 14px;
+}
+
+.attachments-area {
+    margin-top: 15px;
+    padding: 15px;
+    background: var(--color-surface-alt);
+    border-radius: 4px;
+    border: 2px dashed var(--color-border);
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.attachments-area:hover {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+}
+
+.attachments-area.drag-over {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+}
+
+.attachment-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.attachment-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--color-surface);
+    border-radius: 4px;
+    border: 1px solid var(--color-border);
+    font-size: 13px;
+}
+
+.forwarded-attachments {
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 0 0 16px 0;
+    background: var(--color-surface-alt);
+}
+
+.forwarded-attachments legend {
+    float: none;
+    width: auto;
+    padding: 0 6px;
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.forwarded-hint {
+    margin: 4px 0 8px 0;
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+}
+
+.forwarded-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.forwarded-size {
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+}
+
+.attachment-item .remove {
+    color: var(--color-danger);
+    cursor: pointer;
+    margin-left: 5px;
+}
+
+.btn-primary {
+    background: var(--color-primary);
+    color: white;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(var(--color-primary-rgb), 0.4);
+}
+
+.btn-secondary {
+    background: var(--color-neutral);
+    color: white;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-secondary:hover {
+    background: var(--color-neutral-dark);
+}
+@media (max-width: 768px) {
+    body { overflow: auto; }
+    .compose-container { padding: 24px 12px; height: auto; min-height: calc(100vh - 115px); }
+    .compose-header { flex-direction: column; align-items: stretch; gap: 16px; }
+    .compose-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+    .compose-actions button { min-width: 0; min-height: 44px; }
+    .compose-form { min-height: 520px; }
+    .form-row { gap: 8px; }
+    .form-label { width: 55px; }
+    .form-input { min-width: 0; }
+    .form-input input { min-width: 0; }
+}
+
+
+/* Lignes Cc/Cci repliées : l'attribut hidden doit l'emporter sur display: flex. */
+.form-row[hidden] { display: none; }
+
+/* Zone de dépôt des pièces jointes (anciens attributs style) */
+.drop-icon { font-size: 24px; color: var(--color-link); }
+.drop-text { margin: 10px 0 0; color: var(--color-text-muted); }

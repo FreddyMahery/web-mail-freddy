@@ -9,7 +9,7 @@
     <p class="error-text">{{ message|default('Une erreur est survenue.') }}</p>
     <div class="error-actions">
         <a href="/mailbox" class="btn btn-primary"><i class="fas fa-inbox me-1" aria-hidden="true"></i>Boîte de réception</a>
-        <a href="javascript:history.back()" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1" aria-hidden="true"></i>Page précédente</a>
+        <button type="button" class="btn btn-outline-secondary" data-action="historyBack"><i class="fas fa-arrow-left me-1" aria-hidden="true"></i>Page précédente</button>
     </div>
 </section>
 {% endblock %}

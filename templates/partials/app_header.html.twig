@@ -3,7 +3,7 @@
 {% set name_parts = shown_name|split(' ')|filter(w => w != '') %}
 <header class="app-header">
     {% if with_drawer is not defined or with_drawer %}
-    <button type="button" class="btn-icon btn-menu" id="menuButton" onclick="toggleDrawer()"
+    <button type="button" class="btn-icon btn-menu" id="menuButton" data-action="toggleDrawer"
             aria-label="Ouvrir le menu des dossiers" aria-controls="foldersSidebar" aria-expanded="false">
         <i class="fas fa-bars" aria-hidden="true"></i>
     </button>
@@ -15,7 +15,7 @@
     {% if with_search|default(false) %}
     <div class="search-bar">
         <input type="search" id="searchInput" placeholder="Rechercher des emails..." aria-label="Rechercher des emails"
-               onkeyup="handleSearch(event)">
+               data-keyup-action="search">
     </div>
     {% else %}
     <div class="header-spacer"></div>
@@ -26,14 +26,14 @@
             <span class="user-name">{{ shown_name }}</span>
         </div>
         {% for action in header_actions|default([]) %}
-        <button type="button" class="btn-icon {{ action.class|default('') }}" title="{{ action.label }}" aria-label="{{ action.label }}" onclick="{{ action.onclick }}">
+        <button type="button" class="btn-icon {{ action.class|default('') }}" title="{{ action.label }}" aria-label="{{ action.label }}" data-action="{{ action.action }}"{% if action.href is defined %} data-href="{{ action.href }}"{% endif %}>
             <i class="fas {{ action.icon }}" aria-hidden="true"></i>
         </button>
         {% endfor %}
-        <button type="button" class="btn-icon" title="Paramètres" aria-label="Paramètres" onclick="window.location.href='/settings'">
+        <a class="btn-icon" href="/settings" title="Paramètres" aria-label="Paramètres">
             <i class="fas fa-cog" aria-hidden="true"></i>
-        </button>
-        <button type="button" class="btn-icon" title="Déconnexion" aria-label="Déconnexion" onclick="logout()">
+        </a>
+        <button type="button" class="btn-icon" title="Déconnexion" aria-label="Déconnexion" data-action="logout">
             <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
         </button>
     </div>

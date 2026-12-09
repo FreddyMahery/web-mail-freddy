@@ -937,3 +937,6 @@ a.compose-button, a.compose-button:hover { color: var(--color-on-primary); text-
     white-space: nowrap !important;
     border: 0 !important;
 }
+
+/* Bouton d'en-tête rendu par un lien (Paramètres) */
+.app-header a.btn-icon { color: white; text-decoration: none; }

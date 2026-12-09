@@ -15,10 +15,10 @@
             <a class="btn btn-sm btn-outline-secondary" href="/compose?reply={{ message.uid }}&amp;folder={{ folder|url_encode }}">
                 <i class="fas fa-reply me-1"></i>Répondre
             </a>
-            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="forwardMessage()">
+            <a class="btn btn-sm btn-outline-secondary" href="/compose?forward={{ message.uid }}&amp;folder={{ folder|url_encode }}">
                 <i class="fas fa-share me-1"></i>Transférer
-            </button>
-            <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteMessage()">
+            </a>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-action="deleteMessagePage" data-uid="{{ message.uid }}" data-folder="{{ folder }}">
                 <i class="fas fa-trash me-1"></i>Supprimer
             </button>
         </div>
@@ -96,30 +96,5 @@
 
 {% block scripts %}
 <script src="/js/add-contact.js"></script>
-<script>
-function forwardMessage() {
-    window.location.href = '/compose?forward={{ message.uid }}&folder={{ folder|url_encode }}';
-}
-
-function deleteMessage() {
-    if (confirm('Êtes-vous sûr de vouloir supprimer ce message ?')) {
-        fetch('/message/{{ message.uid }}?folder={{ folder|url_encode }}', {
-            method: 'DELETE',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-Token': '{{ csrf_token }}'
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                window.location.href = '/mailbox';
-            } else {
-                alert('Erreur lors de la suppression: ' + data.error);
-            }
-        })
-        .catch(console.error);
-    }
-}
-
+<script src="/js/message-page.js"></script>
 {% endblock %}

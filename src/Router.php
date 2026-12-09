@@ -121,7 +121,8 @@ class Router
     {
         $publicRoutes = [
             'AuthController@showLogin',
-            'AuthController@login'
+            'AuthController@login',
+            'ThemeController@css',
         ];
 
         return in_array($handler, $publicRoutes);
