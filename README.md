@@ -58,7 +58,7 @@
 docker compose -f compose.demo.yaml up --build
 ```
 
-Ouvrir <http://127.0.0.1:8001> et se connecter avec `alice@demo.test` ou `bob@demo.test`, mot de passe `demo` — **mot de passe de démonstration uniquement**. La démo embarque un Postfix/Dovecot jetable (comptes virtuels, certificat généré au démarrage) ; `docker compose -f compose.demo.yaml down -v` efface tout.
+Ouvrir <http://127.0.0.1:8001> et se connecter avec `alice@demo.test` ou `bob@demo.test`, mot de passe `demo` — **mot de passe de démonstration uniquement**. La démo embarque un Postfix/Dovecot jetable (comptes virtuels, certificat généré au démarrage, quelques échanges d’exemple) ; `docker compose -f compose.demo.yaml down -v` efface tout.
 
 ## Démarrage avec votre serveur mail (Docker)
 

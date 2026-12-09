@@ -60,7 +60,7 @@ The interface and the detailed documentation are in French.
 docker compose -f compose.demo.yaml up --build
 ```
 
-Open <http://127.0.0.1:8001> and sign in as `alice@demo.test` or `bob@demo.test`, password `demo` — **a demonstration password only**. The demo ships a throwaway Postfix/Dovecot (virtual accounts, certificate generated at start-up); `docker compose -f compose.demo.yaml down -v` wipes everything.
+Open <http://127.0.0.1:8001> and sign in as `alice@demo.test` or `bob@demo.test`, password `demo` — **a demonstration password only**. The demo ships a throwaway Postfix/Dovecot (virtual accounts, certificate generated at start-up, a few sample messages); `docker compose -f compose.demo.yaml down -v` wipes everything.
 
 ## Quick start with your own mail server (Docker)
 

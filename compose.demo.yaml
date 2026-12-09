@@ -5,6 +5,7 @@
 #
 # Projet distinct (webmail-demo) : il ne touche ni au conteneur de
 # développement (compose.yaml, port 8000) ni à .env / compose.override.yaml.
+# Quelques messages d'exemple sont déposés au premier démarrage.
 # Comptes, certificats et messages sont jetables :
 #   docker compose -f compose.demo.yaml down -v   # tout effacer
 name: webmail-demo

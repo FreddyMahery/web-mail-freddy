@@ -54,5 +54,13 @@ submission inet n - y - - smtpd
 SUBMISSION
 fi
 newaliases
+# Quelques échanges d'exemple au premier démarrage (doveadm a besoin du service auth).
+if [ ! -e /var/mail/vhosts/.demo-seeded ]; then
+    dovecot
+    for _ in $(seq 1 50); do [ -S /run/dovecot/auth-userdb ] && break; sleep 0.1; done
+    /demo/seed.sh
+    doveadm stop
+    while [ -e /run/dovecot/master.pid ] && kill -0 "$(cat /run/dovecot/master.pid)" 2>/dev/null; do sleep 0.1; done
+fi
 postfix start
 exec dovecot -F
