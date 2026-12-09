@@ -23,7 +23,8 @@ class IMAPClient
      *
      * @param string $host     Serveur IMAP.
      * @param int    $port     993 (IMAPS) ou 143 (STARTTLS).
-     * @param string $security « ssl » (TLS implicite) ou « tls »/« starttls » ; tout autre transport est refusé à la connexion.
+     * @param string $security « ssl » (TLS implicite) ou « tls »/« starttls » ;
+     *                          tout autre transport est refusé à la connexion.
      * @see https://www.php.net/manual/fr/function.imap-open.php imap_open()
      */
     public function __construct(string $host, int $port = 143, string $security = 'tls')

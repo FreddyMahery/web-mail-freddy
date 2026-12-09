@@ -12,7 +12,7 @@ final class LoginThrottle
      * Vrai si l'adresse IP a atteint la limite d'échecs sur la fenêtre en cours.
      *
      * @param string $ip Adresse du client.
-     * @see https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#protect-against-automated-attacks
+     * @see https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html OWASP
      */
     public static function blocked(string $ip): bool
     {
