@@ -2,7 +2,7 @@
 
 [README](README.md) · [Installation](docs/installation.md) · [Architecture](docs/architecture.md) · [Recette](docs/maintenance.md) · [Serveur mail](docs/serveur-mail.md)
 
-La recette isolée Postfix/Dovecot réussit ses **51 contrôles**, les 114 tests unitaires, le contrôle visuel (263 contrôles : débordement et contraste à 360, 768 et 1280 px, en apparence claire et sombre) et le style PSR-12 passent, et `composer audit` ne signale aucune faille. Ces résultats ne valident pas un autre serveur mail ni une exploitation publique.
+La recette isolée Postfix/Dovecot réussit ses **51 contrôles**, les 114 tests unitaires, le contrôle visuel (266 contrôles : débordement et contraste à 360, 768 et 1280 px, en apparence claire et sombre) et le style PSR-12 passent, et `composer audit` ne signale aucune faille. Ces résultats ne valident pas un autre serveur mail ni une exploitation publique.
 
 ## 1. Reprise depuis le dépôt
 

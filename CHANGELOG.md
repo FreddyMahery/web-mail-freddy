@@ -5,6 +5,27 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
+## [1.4.1] - 2026-12-09
+
+Version de clôture : vérification complète sur un clone neuf, correctifs d’accessibilité et de connexion.
+
+### Corrigé
+
+- **Connexion par identifiant court** : le champ `type="email"` faisait refuser « alice » par le navigateur alors que `MAIL_DEFAULT_DOMAIN` complète l’adresse ; avec un domaine par défaut, le champ accepte l’identifiant et son libellé l’indique.
+- **Liste au clavier** : chaque ligne de message reçoit le focus, affiche un contour et s’ouvre avec Entrée ou Espace (auparavant, seules les cases à cocher étaient atteignables).
+- **Rédaction au clavier** : Tab ne reste plus piégé dans l’éditeur Quill (WCAG 2.1.2) ; un nouveau message s’ouvre avec le focus sur « À » ; contour visible au focus sur À, Sujet et la zone de texte.
+- Icône de site SVG locale : le navigateur ne demande plus `/favicon.ico` (404 à chaque visite).
+
+### Documentation
+
+- PHPDoc sur chaque classe et méthode publique de `src/`, avec liens vers la documentation officielle.
+- Perspectives : seules les pistes restantes sont listées ; capture des Paramètres rafraîchie (interrupteur des conversations).
+
+### Tests
+
+- `DocumentationTest` exige un PHPDoc sur les classes et méthodes publiques ; test de l’icône de site (114 tests unitaires).
+- Contrôle visuel : identifiant court, ouverture d’un message au clavier, sortie de l’éditeur avec Tab (266 contrôles).
+
 ## [1.4.0] - 2026-12-09
 
 ### Sécurité
@@ -106,7 +127,8 @@ Première version publiée, issue de la reprise complète du projet.
 
 - Jetons CSRF sur toutes les mutations, session chiffrée, cookie `HttpOnly`/`SameSite`, limitation des connexions (5 échecs par IP sur 15 minutes), HTML reçu assaini.
 
-[Non publié]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.4.0...main
+[Non publié]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.4.1...main
+[1.4.1]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.1.0...v1.2.0
