@@ -70,6 +70,12 @@ class AuthController extends BaseController
                 LoginThrottle::success($ip);
                 Session::setImapCredentials($username, $password);
                 Session::authenticate($username);
+                try {
+                    // Un compte neuf n'a que INBOX : préparer Envoyés, Brouillons, Corbeille.
+                    $imapClient->ensureSpecialFolders();
+                } catch (\Throwable $e) {
+                    error_log('Dossiers spéciaux non créés : ' . $e->getMessage());
+                }
                 
                 Session::setFlash('success', 'Connexion réussie');
                 $this->redirect('/mailbox');

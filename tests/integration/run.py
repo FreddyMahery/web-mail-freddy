@@ -184,8 +184,16 @@ def main() -> int:
                     _, _, page = request(client, base, "/")
                     status, url, page = request(client, base, "/login", {"username": user + "@lab.test", "password": passwords[user], "csrf_token": token(page)})
                     return client, status, url, page
+                listing = imap("alice")
+                trash_before = any(b'"Trash"' in line or line.endswith(b" Trash") for line in listing.list()[1])
+                listing.logout()
                 alice, status, url, page = login("alice")
                 check("Connexion webmail Alice", status == 200 and url.endswith("/mailbox"), str(status))
+                listing = imap("alice")
+                trash_lines = [line for line in listing.list()[1] if line.endswith(b'"Trash"') or line.endswith(b" Trash")]
+                listing.logout()
+                check("Corbeille absente créée à la connexion", not trash_before and bool(trash_lines) and b"\\Trash" in trash_lines[0], repr(trash_lines))
+                check("Pas de notice PHP dans la boîte", b"Notice" not in page and b"Mailbox doesn" not in page)
                 bob, status, url, page = login("bob")
                 check("Connexion webmail Bob", status == 200 and subject.encode() in page, str(status))
                 session_data = b"".join(path.read_bytes() for path in (app / "sessions").glob("sess_*"))
@@ -296,7 +304,7 @@ def main() -> int:
                 mailbox.uid("store", held_uid, "+FLAGS", "(\\Deleted)")
                 mailbox.logout()
                 status, _, body = request(alice, base, f"/message/{ids[1].decode()}?folder=INBOX", b"", {"X-CSRF-Token": csrf}, "DELETE")
-                check("Déplacement ciblé vers Trash", status == 200 and not search("alice", "INBOX", f"UID-{SUFFIX}-2") and bool(search("alice", "Bin", f"UID-{SUFFIX}-2")), str(status))
+                check("Déplacement ciblé vers Trash", status == 200 and not search("alice", "INBOX", f"UID-{SUFFIX}-2") and bool(search("alice", "Trash", f"UID-{SUFFIX}-2")), str(status))
                 if status != 200:
                     print("Diagnostic suppression fictive :\n" + "\n".join((temp / "php.log").read_text(errors="replace").splitlines()[-8:]), file=sys.stderr)
                 mailbox = imap("alice")

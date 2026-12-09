@@ -400,9 +400,9 @@ class IMAPClient
 
     private function selectTrashForCopy(int $uid): void
     {
+        $this->ensureSpecialFolders();
         $folders = $this->getFolders();
-        $configured = $this->getSpecialFolders()['Trash'];
-        foreach (array_unique([$configured, 'Trash', 'Deleted', 'Deleted Items', 'Corbeille']) as $name) {
+        foreach ($this->specialCandidates('Trash') as $name) {
             if (in_array($name, $folders, true) && @imap_mail_copy($this->connection, (string)$uid, $name, CP_UID)) {
                 return;
             }
@@ -509,12 +509,69 @@ class IMAPClient
         return $this->appendSpecial('Sent', $mime, '\\Seen');
     }
 
+    /** Noms reconnus pour chaque dossier spécial, nom configuré ou annoncé en premier. */
+    private function specialCandidates(string $kind): array
+    {
+        $alternatives = [
+            'Sent' => ['Sent', 'Sent Items', 'Sent Messages', 'Envoyés'],
+            'Drafts' => ['Drafts', 'Draft', 'Brouillons'],
+            'Trash' => ['Trash', 'Deleted', 'Deleted Items', 'Corbeille'],
+        ];
+        return array_values(array_unique(array_merge([$this->getSpecialFolders()[$kind] ?? $kind], $alternatives[$kind])));
+    }
+
+    /**
+     * Créer Sent, Drafts et Trash s'ils n'existent sous aucun nom connu.
+     * Un compte neuf (Maildir vide) n'a que INBOX ; sans ces dossiers,
+     * l'archivage des envois, les brouillons et la corbeille échouent.
+     *
+     * @return string[] dossiers créés
+     */
+    public function ensureSpecialFolders(): array
+    {
+        if (!$this->connection) {
+            throw new Exception('Pas de connexion IMAP active');
+        }
+        $known = $this->getFolders();
+        $created = [];
+        foreach (['Sent', 'Drafts', 'Trash'] as $kind) {
+            if (array_intersect($this->specialCandidates($kind), $known)) {
+                continue;
+            }
+            $name = $this->getSpecialFolders()[$kind];
+            $mailbox = $this->buildConnectionString(mb_convert_encoding($name, 'UTF7-IMAP', 'UTF-8'));
+            if (!@imap_createmailbox($this->connection, $mailbox)) {
+                $this->flushImapErrors();
+                throw new Exception("Création du dossier IMAP impossible : $name");
+            }
+            @imap_subscribe($this->connection, $mailbox);
+            $created[] = $name;
+        }
+        return $created;
+    }
+
+    /**
+     * Vider les piles d'erreurs et d'alertes de c-client en les journalisant.
+     * Sans cela, PHP les affiche en fin de requête (« Notice: PHP Request
+     * Shutdown: Mailbox doesn't exist ») lorsque selectFolder ou
+     * getFolderCounts sondent un dossier absent, ce qui casse aussi les
+     * réponses JSON.
+     */
+    private function flushImapErrors(): void
+    {
+        foreach ((imap_errors() ?: []) as $message) {
+            error_log('IMAP : ' . $message);
+        }
+        foreach ((imap_alerts() ?: []) as $message) {
+            error_log('Alerte IMAP : ' . $message);
+        }
+    }
+
     private function appendSpecial(string $folder, string $mime, string $flags): bool
     {
+        $this->ensureSpecialFolders();
         $known = $this->getFolders();
-        $configured = $this->getSpecialFolders()[$folder] ?? $folder;
-        $alternatives = $folder === 'Sent' ? ['Sent', 'Sent Items', 'Sent Messages', 'Envoyés'] : ['Drafts', 'Draft', 'Brouillons'];
-        foreach (array_unique(array_merge([$configured], $alternatives)) as $name) {
+        foreach ($this->specialCandidates($folder) as $name) {
             if (in_array($name, $known, true) && @imap_append($this->connection, $this->buildConnectionString($name), $mime, $flags)) {
                 return true;
             }
@@ -862,6 +919,7 @@ class IMAPClient
     public function disconnect(): void
     {
         if ($this->connection) {
+            $this->flushImapErrors();
             try {
                 // use silence operator to avoid warnings on invalid connections
                 @imap_close($this->connection);
