@@ -823,76 +823,8 @@ body {
     }
 }
 
-/* Dark mode support */
-@media (prefers-color-scheme: dark) {
-    :root {
-        --background: #1a202c;
-        --surface: #2d3748;
-        --border: #4a5568;
-        --text-primary: #f7fafc;
-        --text-secondary: #cbd5e0;
-    }
-
-    .card {
-        background: var(--surface);
-    }
-
-    .email-preview {
-        background: var(--surface);
-        border-color: var(--border);
-    }
-
-    .list-group-item {
-        background: var(--surface);
-    }
-
-    .form-control,
-    .form-select {
-        background: var(--surface);
-        border-color: var(--border);
-        color: var(--text-primary);
-    }
-
-    .table {
-        color: var(--text-primary);
-    }
-
-    .table thead {
-        background: rgba(var(--color-primary-rgb), 0.2);
-    }
-
-    .table th {
-        color: var(--text-primary);
-    }
-
-    .login-card {
-        background: var(--surface);
-    }
-
-    .login-card h2 {
-        color: var(--text-primary);
-    }
-
-    .login-title {
-        color: var(--text-primary) !important;
-    }
-
-    .login-subtitle {
-        color: var(--text-secondary) !important;
-    }
-
-    .login-form-label {
-        color: var(--text-primary) !important;
-    }
-
-    .login-info-text {
-        color: var(--text-secondary) !important;
-    }
-
-    .login-server-info {
-        border-top-color: var(--border) !important;
-    }
-}
+/* Thème clair uniquement : pas de bascule automatique en mode sombre
+   (fonds clairs et texte foncé sur toutes les pages, quel que soit le réglage du système). */
 
 /* Encadré « Comptes de démo » (mode APP_DEMO uniquement) */
 .demo-accounts {
