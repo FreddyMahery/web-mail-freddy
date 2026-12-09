@@ -116,10 +116,25 @@ final class FrontendSecurityTest extends TestCase
     public function testEveryReferencedLocalAssetExists(): void
     {
         foreach (self::templates() as [$path]) {
-            preg_match_all('#(?:src|href)="(/(?:assets|js|css)/[^"?]+)#', (string)file_get_contents($path), $matches);
+            preg_match_all('#(?:src|href)="(/(?:assets|js|css)/[^"?]+|/favicon\.svg)#', (string)file_get_contents($path), $matches);
             foreach ($matches[1] as $asset) {
                 $this->assertFileExists(self::ROOT . '/public' . $asset, basename($path) . ' référence ' . $asset);
             }
         }
+    }
+
+    /**
+     * Chaque page complète déclare l'icône locale : sans elle, le navigateur
+     * demande /favicon.ico et journalise une erreur 404 à chaque visite.
+     */
+    public function testEveryPageDeclaresTheLocalFavicon(): void
+    {
+        foreach (self::templates() as [$path]) {
+            $html = (string)file_get_contents($path);
+            if (str_contains($html, '<head>')) {
+                $this->assertStringContainsString('<link rel="icon" href="/favicon.svg"', $html, basename($path));
+            }
+        }
+        $this->assertStringStartsWith('<svg', (string)file_get_contents(self::ROOT . '/public/favicon.svg'));
     }
 }
