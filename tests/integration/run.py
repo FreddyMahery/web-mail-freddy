@@ -2,6 +2,7 @@
 """Isolated Postfix/Dovecot + PHP webmail integration test; fake accounts only."""
 from __future__ import annotations
 import email
+import html
 from email.message import EmailMessage
 from email import policy
 import http.cookiejar
@@ -215,8 +216,39 @@ def main() -> int:
                 check("Envoi webmail puis livraison Bob", bool(bob_mail))
                 check("HTML et texte MIME", bool(bob_mail) and bob_mail[0][1].get_body(preferencelist=("html",)) is not None and bob_mail[0][1].get_body(preferencelist=("plain",)) is not None)
                 check("Pièce jointe reçue et copiée dans Sent", bool(bob_mail and sent_mail) and len(list(bob_mail[0][1].iter_attachments())) == 1 and len(list(sent_mail[0][1].iter_attachments())) == 1)
+                def post_form(client, fields):
+                    edge = "Form" + secrets.token_hex(6)
+                    body = "".join(f'--{edge}\r\nContent-Disposition: form-data; name="{key}"\r\n\r\n{value}\r\n' for key, value in fields) + f"--{edge}--\r\n"
+                    return request(client, base, "/compose", body.encode(), {"Content-Type": "multipart/form-data; boundary=" + edge})
+
+                def form_value(page, name):
+                    found = re.search(rb'name="' + re.escape(name.encode()) + rb'"[^>]*value="([^"]*)"', page, re.S)
+                    return html.unescape(found.group(1).decode()) if found else ""
+
                 if bob_mail:
                     uid = int(bob_mail[0][0])
+                    _, _, listing = request(bob, base, "/mailbox")
+                    client = imap("bob")
+                    client.select("INBOX")
+                    _, flags = client.uid("fetch", str(uid), "(FLAGS)")
+                    client.logout()
+                    check("Aperçu dans la liste sans marquer lu", "Bonjour Bob accentué".encode() in listing and b"\\Seen" not in b" ".join(item for item in flags if isinstance(item, bytes)))
+                    _, _, forward = request(bob, base, f"/compose?forward={uid}&folder=INBOX")
+                    parts = re.findall(rb'name="forward_parts\[\]" value="([^"]+)"', forward)
+                    forward_subject = "Fwd: " + subject2
+                    post_form(bob, [("csrf_token", token(forward)), ("to", "alice@lab.test"), ("subject", forward_subject), ("body", "<p>Transfert</p>"),
+                                    ("forward_uid", form_value(forward, "forward_uid")), ("forward_folder", form_value(forward, "forward_folder"))]
+                              + [("forward_parts[]", part.decode()) for part in parts])
+                    forwarded = await_mail("alice", "INBOX", forward_subject)
+                    forwarded_files = list(forwarded[0][1].iter_attachments()) if forwarded else []
+                    check("Transfert avec la pièce jointe d'origine", len(parts) == 1 and len(forwarded_files) == 1 and forwarded_files[0].get_payload(decode=True) == f"Pièce jointe {SUFFIX}".encode(), f"{len(parts)} proposée(s), {len(forwarded_files)} reçue(s)")
+                    _, _, reply_form = request(bob, base, f"/compose?reply={uid}&folder=INBOX")
+                    original_id = bob_mail[0][1]["Message-ID"]
+                    reply_subject = "Re: " + subject2
+                    post_form(bob, [("csrf_token", token(reply_form)), ("to", "alice@lab.test"), ("subject", reply_subject), ("body", "<p>Réponse</p>"),
+                                    ("in_reply_to", form_value(reply_form, "in_reply_to")), ("references", form_value(reply_form, "references"))])
+                    replied = await_mail("alice", "INBOX", reply_subject)
+                    check("Réponse avec In-Reply-To et References", bool(replied) and replied[0][1]["In-Reply-To"] == original_id and original_id in (replied[0][1]["References"] or ""))
                     status, _, raw = request(bob, base, f"/api/message/{uid}?folder=INBOX")
                     info = json.loads(raw)
                     check("Lecture API du bon UID", status == 200 and info.get("message", {}).get("subject") == subject2)
