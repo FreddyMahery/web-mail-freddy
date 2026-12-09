@@ -117,10 +117,14 @@ def main() -> int:
             smtp_port = free_port()
         server = None
         try:
-            command("openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-subj", "/CN=Webmail Lab CA", "-keyout", str(certs / "ca.key"), "-out", str(certs / "ca.crt"))
+            # Extensions X.509 explicites : Python 3.13+ vérifie en mode strict (VERIFY_X509_STRICT).
+            command("openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-subj", "/CN=Webmail Lab CA",
+                    "-addext", "basicConstraints=critical,CA:TRUE", "-addext", "keyUsage=critical,keyCertSign,cRLSign", "-keyout", str(certs / "ca.key"), "-out", str(certs / "ca.crt"))
             command("openssl", "req", "-newkey", "rsa:2048", "-nodes", "-subj", "/CN=" + address, "-keyout", str(certs / "server.key"), "-out", str(certs / "server.csr"))
             ext = certs / "san.ext"
-            ext.write_text(f"subjectAltName=DNS:localhost,DNS:{CONTAINER},IP:127.0.0.1\nextendedKeyUsage=serverAuth\n")
+            ext.write_text("basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\n"
+                           f"extendedKeyUsage=serverAuth\nsubjectAltName=DNS:localhost,DNS:{CONTAINER},IP:127.0.0.1\n"
+                           "subjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid,issuer\n")
             command("openssl", "x509", "-req", "-in", str(certs / "server.csr"), "-CA", str(certs / "ca.crt"), "-CAkey", str(certs / "ca.key"), "-CAcreateserial", "-out", str(certs / "server.crt"), "-days", "2", "-extfile", str(ext))
             (certs / "server.key").chmod(0o600)
             command("docker", "run", "-d", "--name", CONTAINER, "--network", NETWORK, "-p", f"127.0.0.1:{imap_port}:993", "-p", f"127.0.0.1:{smtp_port}:587", "-v", f"{certs}:/lab-secrets:ro", "-v", f"{auth}:/lab-auth", IMAGE)
