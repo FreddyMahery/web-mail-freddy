@@ -1,0 +1,112 @@
+{% extends "base.html.twig" %}
+
+{# Carnet d'adresses : ajout, import depuis Envoyés, recherche, modification et suppression.
+   Formulaires HTML simples (sans JavaScript) ; chaque envoi porte le jeton CSRF. #}
+
+{% block title %}Contacts - {{ app_name }}{% endblock %}
+
+{% block styles %}
+<link href="/css/settings.css" rel="stylesheet">
+<link href="/css/contacts.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="settings-wrap contacts-page">
+    <div class="settings-top">
+        <h1 class="settings-title"><i class="fas fa-address-book" aria-hidden="true"></i> Contacts</h1>
+        <p class="settings-intro">{{ total }} contact{{ total > 1 ? 's' }} dans votre carnet. Ils sont proposés à la saisie des destinataires.</p>
+    </div>
+
+    <div class="contacts-grid">
+        <section class="settings-card" aria-labelledby="titreAjout">
+            <h2 id="titreAjout" class="settings-card-title">Ajouter un contact</h2>
+            <form method="post" action="/contacts" class="settings-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="settings-field">
+                    <label for="newName">Nom</label>
+                    <input type="text" id="newName" name="name" maxlength="{{ limits.name }}" autocomplete="off">
+                </div>
+                <div class="settings-field">
+                    <label for="newEmail">Adresse e-mail</label>
+                    <input type="email" id="newEmail" name="email" required maxlength="254" autocomplete="off">
+                </div>
+                <div class="settings-field">
+                    <label for="newNotes">Notes</label>
+                    <textarea id="newNotes" name="notes" rows="2" maxlength="{{ limits.notes }}"></textarea>
+                </div>
+                <div class="settings-actions">
+                    <button type="submit" class="settings-button"><i class="fas fa-user-plus" aria-hidden="true"></i> Ajouter</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="settings-card" aria-labelledby="titreImport">
+            <h2 id="titreImport" class="settings-card-title">Importer</h2>
+            <p class="settings-card-text">Ajoute les destinataires de vos 200 derniers messages envoyés. Les adresses déjà présentes sont ignorées.</p>
+            <form method="post" action="/contacts/import">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="settings-button contacts-secondary"><i class="fas fa-file-import" aria-hidden="true"></i> Importer depuis les messages envoyés</button>
+            </form>
+        </section>
+    </div>
+
+    <section class="settings-card" aria-labelledby="titreListe">
+        <h2 id="titreListe" class="settings-card-title">Carnet</h2>
+        <form method="get" action="/contacts" class="contacts-search" role="search">
+            <label for="contactSearch" class="visually-hidden">Rechercher un contact</label>
+            <input type="search" id="contactSearch" name="q" value="{{ query }}" placeholder="Rechercher un nom, une adresse, une note" maxlength="100">
+            <button type="submit" class="settings-button"><i class="fas fa-search" aria-hidden="true"></i> Rechercher</button>
+            {% if query %}<a class="contacts-reset" href="/contacts">Tout afficher</a>{% endif %}
+        </form>
+
+        {% if contacts is empty %}
+        <p class="contacts-empty">{{ query ? 'Aucun contact ne correspond à « ' ~ query ~ ' ».' : 'Aucun contact pour le moment.' }}</p>
+        {% else %}
+        <ul class="contacts-list">
+            {% for contact in contacts %}
+            <li class="contact-item">
+                <div class="contact-summary">
+                    <span class="contact-avatar" aria-hidden="true">{{ (contact.name ?: contact.email)|first|upper }}</span>
+                    <div class="contact-text">
+                        <p class="contact-name">{{ contact.name ?: contact.email }}</p>
+                        {% if contact.name %}<p class="contact-email">{{ contact.email }}</p>{% endif %}
+                        {% if contact.notes %}<p class="contact-notes">{{ contact.notes }}</p>{% endif %}
+                    </div>
+                    <a class="contact-write" href="/compose?to={{ contact.email|url_encode }}">
+                        <i class="fas fa-pen" aria-hidden="true"></i> Écrire<span class="visually-hidden"> à {{ contact.name ?: contact.email }}</span>
+                    </a>
+                </div>
+                <details class="contact-details">
+                    <summary>Modifier<span class="visually-hidden"> {{ contact.name ?: contact.email }}</span></summary>
+                    <form method="post" action="/contacts/{{ contact.id }}" class="settings-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <div class="settings-grid">
+                            <div class="settings-field">
+                                <label for="name{{ contact.id }}">Nom</label>
+                                <input type="text" id="name{{ contact.id }}" name="name" value="{{ contact.name }}" maxlength="{{ limits.name }}">
+                            </div>
+                            <div class="settings-field">
+                                <label for="email{{ contact.id }}">Adresse e-mail</label>
+                                <input type="email" id="email{{ contact.id }}" name="email" value="{{ contact.email }}" required maxlength="254">
+                            </div>
+                            <div class="settings-field settings-field-wide">
+                                <label for="notes{{ contact.id }}">Notes</label>
+                                <textarea id="notes{{ contact.id }}" name="notes" rows="2" maxlength="{{ limits.notes }}">{{ contact.notes }}</textarea>
+                            </div>
+                        </div>
+                        <div class="settings-actions">
+                            <button type="submit" class="settings-button"><i class="fas fa-save" aria-hidden="true"></i> Enregistrer</button>
+                        </div>
+                    </form>
+                    <form method="post" action="/contacts/{{ contact.id }}/delete" class="contact-delete">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button type="submit" class="contact-delete-button"><i class="fas fa-trash" aria-hidden="true"></i> Supprimer ce contact</button>
+                    </form>
+                </details>
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

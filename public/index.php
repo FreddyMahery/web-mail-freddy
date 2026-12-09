@@ -69,6 +69,15 @@ $router->post('/api/draft', 'ApiController@saveDraft');
 $router->get('/settings', 'SettingsController@show');
 $router->post('/settings', 'SettingsController@update');
 
+// Carnet d'adresses
+$router->get('/contacts', 'ContactsController@index');
+$router->post('/contacts', 'ContactsController@create');
+$router->post('/contacts/import', 'ContactsController@import');
+$router->post('/contacts/{id:\d+}', 'ContactsController@update');
+$router->post('/contacts/{id:\d+}/delete', 'ContactsController@delete');
+$router->get('/api/contacts', 'ContactsController@suggest');
+$router->post('/api/contacts', 'ContactsController@store');
+
 try {
     $router->dispatch($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI']);
 } catch (Exception $e) {

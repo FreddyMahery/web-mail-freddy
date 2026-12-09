@@ -32,6 +32,11 @@
                 <div class="mb-2">
                     <strong>De:</strong> 
                     {{ message.from_name ? message.from_name ~ ' <' ~ message.from ~ '>' : message.from }}
+                    {% if message.from %}
+                    <button type="button" class="add-contact" data-add-contact data-email="{{ message.from }}" data-name="{{ message.from_name }}">
+                        <i class="fas fa-user-plus" aria-hidden="true"></i> <span class="add-contact-label" aria-live="polite">Ajouter aux contacts</span>
+                    </button>
+                    {% endif %}
                 </div>
                 <div class="mb-2">
                     <strong>À:</strong> {{ message.to|join(', ') }}
@@ -90,6 +95,7 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="/js/add-contact.js"></script>
 <script>
 function forwardMessage() {
     window.location.href = '/compose?forward={{ message.uid }}&folder={{ folder|url_encode }}';

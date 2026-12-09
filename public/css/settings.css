@@ -166,6 +166,7 @@
 }
 
 .settings-field input[type="text"],
+.settings-field input[type="email"],
 .settings-field input[type="password"],
 .settings-field select,
 .settings-field textarea {

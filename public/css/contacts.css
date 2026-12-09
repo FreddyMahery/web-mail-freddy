@@ -1,0 +1,162 @@
+/*
+ * Page Contacts : reprend les cartes et champs de settings.css.
+ * Couleurs : uniquement les variables de theme.css (apparence claire et sombre).
+ */
+
+/* Mise en page ------------------------------------------------------------ */
+.contacts-page { padding: 0; }
+
+.contacts-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 0 16px;
+    align-items: start;
+}
+
+.contacts-grid .settings-field + .settings-field { margin-top: 14px; }
+
+.contacts-secondary {
+    background: var(--color-neutral);
+    margin-top: 12px;
+}
+
+.contacts-secondary:hover { background: var(--color-neutral-dark); }
+
+/* Recherche ---------------------------------------------------------------- */
+.contacts-search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0;
+}
+
+.contacts-search input {
+    flex: 1 1 220px;
+    min-height: 44px;
+    padding: 10px 12px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-border-strong);
+    border-radius: 8px;
+    font: inherit;
+}
+
+.contacts-reset {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-link);
+    font-weight: 600;
+}
+
+.contacts-empty {
+    margin: 8px 0 0;
+    color: var(--color-text-secondary);
+}
+
+/* Liste -------------------------------------------------------------------- */
+.contacts-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.contact-item {
+    padding: 14px 0;
+    border-top: 1px solid var(--color-border);
+}
+
+.contact-summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.contact-avatar {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-weight: 700;
+}
+
+.contact-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.contact-text p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.contact-name { font-weight: 600; color: var(--color-text); }
+.contact-email { color: var(--color-text-secondary); font-size: 14px; }
+.contact-notes { color: var(--color-text-secondary); font-size: 13px; white-space: pre-line; }
+
+.contact-write {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 12px;
+    color: var(--color-link);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.contact-write:hover { text-decoration: underline; }
+
+/* Modification et suppression (sans JavaScript, via <details>) ------------- */
+.contact-details { margin: 6px 0 0 52px; }
+
+.contact-details summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-link);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.contact-details[open] summary { margin-bottom: 8px; }
+
+.contact-delete { margin-top: 12px; }
+
+.contact-delete-button {
+    min-height: 44px;
+    padding: 0 14px;
+    background: transparent;
+    color: var(--color-danger-strong);
+    border: 1px solid var(--color-danger-strong);
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.contact-delete-button:hover {
+    background: var(--color-danger-dark);
+    border-color: var(--color-danger-dark);
+    color: var(--color-on-primary);
+}
+
+.contact-write:focus-visible,
+.contact-details summary:focus-visible,
+.contact-delete-button:focus-visible,
+.contacts-reset:focus-visible {
+    outline: 3px solid var(--color-link);
+    outline-offset: 2px;
+}
+
+/* Petits écrans ------------------------------------------------------------ */
+@media (max-width: 767.98px) {
+    .contacts-grid { grid-template-columns: 1fr; }
+    .contact-details { margin-left: 0; }
+}

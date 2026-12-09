@@ -196,6 +196,37 @@ class IMAPClient
     }
 
     /**
+     * Destinataires (To et Cc) des derniers messages du dossier, sans doublon.
+     *
+     * Sert à importer le carnet d'adresses depuis les messages envoyés. Seuls
+     * les en-têtes sont lus (imap_headerinfo), jamais les corps.
+     *
+     * @param string $folder Dossier logique (« Sent » est résolu par SPECIAL-USE).
+     * @param int    $limit  Nombre de messages lus, les plus récents d'abord.
+     * @return list<array{name: string, email: string}> Adresses en minuscules, nom décodé (RFC 2047).
+     * @throws Exception si la connexion est absente ou le dossier introuvable
+     * @see https://www.php.net/manual/fr/function.imap-headerinfo.php imap_headerinfo()
+     */
+    public function getRecipientAddresses(string $folder, int $limit = 200): array
+    {
+        $this->selectFolder($folder);
+        $count = imap_num_msg($this->connection);
+        $addresses = [];
+        for ($number = $count; $number >= 1 && $number > $count - $limit; $number--) {
+            $header = @imap_headerinfo($this->connection, $number);
+            foreach (array_merge($header->to ?? [], $header->cc ?? []) as $recipient) {
+                if (!isset($recipient->mailbox, $recipient->host) || $recipient->host === '.SYNTAX-ERROR.') {
+                    continue;
+                }
+                $email = mb_strtolower($recipient->mailbox . '@' . $recipient->host);
+                $addresses[$email] ??= ['name' => $this->decodeHeader($recipient->personal ?? ''), 'email' => $email];
+            }
+        }
+        self::flushImapErrors();
+        return array_values($addresses);
+    }
+
+    /**
      * Obtenir un message spécifique
      */
     public function getMessage(int $uid): array

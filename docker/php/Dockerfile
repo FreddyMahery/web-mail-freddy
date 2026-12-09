@@ -46,3 +46,6 @@ USER webmail
 RUN composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader \
     && mkdir -p storage cache/login cache/twig uploads/temp \
     && chmod 0700 storage cache/login uploads/temp
+
+# Contacts d'exemple (idempotent), puis serveur PHP intégré.
+CMD ["sh", "-c", "php bin/seed-demo-contacts.php && exec php -S 0.0.0.0:8080 -t public bin/dev-router.php"]

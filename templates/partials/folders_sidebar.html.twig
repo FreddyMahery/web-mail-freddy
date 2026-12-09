@@ -19,6 +19,7 @@
             {href: '/mailbox/folder/' ~ sent|url_encode, icon: 'fa-paper-plane', label: 'Messages envoyés', active: current_folder == sent, count: folder_counts['Sent']|default(0)},
             {href: '/mailbox/folder/' ~ drafts|url_encode, icon: 'fa-file-alt', label: 'Brouillons', active: current_folder == drafts, count: folder_counts['Drafts']|default(0)},
             {href: '/mailbox/folder/' ~ trash|url_encode, icon: 'fa-trash', label: 'Corbeille', active: current_folder == trash, count: folder_counts['Trash']|default(0)},
+            {href: '/contacts', icon: 'fa-address-book', label: 'Contacts', active: current_folder == 'contacts', count: 0},
             {href: '/settings', icon: 'fa-cog', label: 'Paramètres', active: current_folder == 'settings', count: 0},
         ] %}
         <li>

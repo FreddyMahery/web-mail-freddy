@@ -122,25 +122,12 @@ class Preferences
      * Ouvre (ou crée en 0600) la base des préférences et met son schéma à jour.
      *
      * @param string|null $path Fichier SQLite ; par défaut storage/preferences.sqlite.
-     * @throws \RuntimeException si le dossier ne peut pas être créé
+     * @throws \RuntimeException si le dossier ne peut pas être créé (voir Database::open())
      * @throws \PDOException si la base est illisible
      */
     public function __construct(?string $path = null)
     {
-        $path ??= dirname(__DIR__) . '/storage/preferences.sqlite';
-        $directory = dirname($path);
-        if (!is_dir($directory) && !mkdir($directory, 0700, true) && !is_dir($directory)) {
-            throw new \RuntimeException('Dossier des préférences indisponible');
-        }
-        $isNew = !is_file($path);
-        $this->pdo = new PDO('sqlite:' . $path, null, null, [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        ]);
-        if ($isNew) {
-            @chmod($path, 0600);
-        }
-        $this->pdo->exec('PRAGMA busy_timeout = 3000');
+        $this->pdo = Database::open($path);
         $this->pdo->exec(
             'CREATE TABLE IF NOT EXISTS preferences (
                 email TEXT PRIMARY KEY,

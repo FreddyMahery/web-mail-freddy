@@ -119,6 +119,12 @@ class ComposeController extends BaseController
             $folderCounts = [];
         }
 
+        // Nouveau message vers un contact (lien « Écrire » du carnet) : adresse validée.
+        $prefilledTo = filter_var((string)($_GET['to'] ?? ''), FILTER_VALIDATE_EMAIL);
+        if (empty($messageData['to']) && $prefilledTo !== false) {
+            $messageData['to'] = $prefilledTo;
+        }
+
         // Signature : ajoutée aux nouveaux messages, réponses et transferts (pas aux brouillons repris).
         $signature = $this->userPreferences()['signature'];
         if ($signature !== '' && !isset($messageData['draft_uid'])) {

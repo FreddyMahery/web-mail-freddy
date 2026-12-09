@@ -11,6 +11,7 @@
     <link href="/css/theme.css" rel="stylesheet">
     <style>{{ theme_css|raw }}</style>
     <link href="/css/webmail.css" rel="stylesheet">
+    <meta name="csrf-token" content="{{ csrf_token }}">
 </head>
 <body data-folder="{{ current_folder }}" data-drafts-folder="{{ special_folders.Drafts|default('Drafts') }}">
     {% include 'partials/app_header.html.twig' with {with_search: true, header_actions: [{label: 'Actualiser', icon: 'fa-sync-alt', onclick: 'location.reload()', class: 'hide-xs'}]} %}
@@ -245,6 +246,7 @@
                                     <div class="meta-item">
                                         <span class="meta-label">De:</span>
                                         <span class="meta-value">${escapeHtml(msg.from_name || msg.from || 'Inconnu')}</span>
+                                        ${msg.from ? '<button type="button" class="add-contact" data-add-contact data-email="' + escapeHtml(msg.from) + '" data-name="' + escapeHtml(msg.from_name || '') + '"><i class="fas fa-user-plus" aria-hidden="true"></i> <span class="add-contact-label" aria-live="polite">Ajouter aux contacts</span></button>' : ''}
                                     </div>
                                     <div class="meta-item">
                                         <span class="meta-label">À:</span>
@@ -710,5 +712,6 @@
             }
         });
     </script>
+    <script src="/js/add-contact.js"></script>
 </body>
 </html>

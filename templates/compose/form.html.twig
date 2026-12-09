@@ -301,7 +301,7 @@
                 <label class="form-label" for="toField">À:</label>
                 <div class="form-input">
                     <input type="email" 
-                           name="to" multiple
+                           name="to" multiple data-contacts
                            id="toField" 
                            placeholder="destinataire@exemple.com" 
                            required
@@ -313,14 +313,14 @@
             <div class="form-row" id="ccRow" style="display: {{ cc ? 'flex' : 'none' }};">
                 <label class="form-label" for="ccField">Cc:</label>
                 <div class="form-input">
-                    <input type="email" name="cc" multiple id="ccField" placeholder="copie@exemple.com" value="{{ cc ?? '' }}">
+                    <input type="email" name="cc" multiple data-contacts id="ccField" placeholder="copie@exemple.com" value="{{ cc ?? '' }}">
                 </div>
             </div>
 
             <div class="form-row" id="bccRow" style="display: {{ bcc ? 'flex' : 'none' }};">
                 <label class="form-label" for="bccField">Bcc:</label>
                 <div class="form-input">
-                    <input type="email" name="bcc" multiple id="bccField" placeholder="copie-cachée@exemple.com" value="{{ bcc ?? '' }}">
+                    <input type="email" name="bcc" multiple data-contacts id="bccField" placeholder="copie-cachée@exemple.com" value="{{ bcc ?? '' }}">
                 </div>
             </div>
 
@@ -712,5 +712,6 @@
             }, 200);
         });
     </script>
+    <script src="/js/address-autocomplete.js"></script>
 </body>
 </html>
