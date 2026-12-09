@@ -188,6 +188,11 @@ def main():
             browser.size(width)
             browser.goto(args.base + "/")
             overflow("connexion", width)
+        # La démo définit MAIL_DEFAULT_DOMAIN : la validation du navigateur doit accepter « alice ».
+        short_ok = browser.js("(() => { const f = document.querySelector('form[action=\"/login\"]');"
+                              " f.username.value = 'alice'; f.password.value = 'x'; const ok = f.checkValidity();"
+                              " f.reset(); return ok; })()")
+        record("identifiant court accepté par le formulaire de connexion", short_ok is True)
         submit_login()
         browser.goto(args.base + "/mailbox")
         logged = browser.js("location.pathname") == "/mailbox"

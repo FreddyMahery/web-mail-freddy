@@ -52,9 +52,13 @@
                 
                 <div class="mb-4">
                     <label for="username" class="form-label login-form-label">
-                        <i class="fas fa-user me-2"></i>Adresse email
+                        <i class="fas fa-user me-2"></i>{{ short_login ? 'Adresse e-mail ou identifiant' : 'Adresse e-mail' }}
                     </label>
-                    <input type="email" 
+                    {# type="text" + inputmode : type="email" bloquerait l'identifiant court (MAIL_DEFAULT_DOMAIN). #}
+                    <input type="{{ short_login ? 'text' : 'email' }}"
+                           inputmode="email"
+                           autocapitalize="none"
+                           spellcheck="false"
                            class="form-control form-control-lg" 
                            id="username" 
                            name="username" 

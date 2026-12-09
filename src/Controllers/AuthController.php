@@ -27,6 +27,8 @@ class AuthController extends BaseController
             'app_name' => $_ENV['APP_NAME'],
             // Nom affiché depuis .env : aucun serveur écrit en dur dans la vue.
             'mail_server' => (string)($_ENV['MAIL_IMAP_HOST'] ?? ''),
+            // Avec un domaine par défaut, « alice » suffit : le champ ne doit pas l'interdire.
+            'short_login' => trim((string)($_ENV['MAIL_DEFAULT_DOMAIN'] ?? ''), " @") !== '',
         ]);
     }
 
