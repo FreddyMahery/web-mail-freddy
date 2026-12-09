@@ -241,11 +241,10 @@
         }
         @media (max-width: 768px) {
             body { overflow: auto; }
-            .app-header { position: sticky; min-height: 60px; height: auto; flex-wrap: wrap; }
             .compose-container { padding: 24px 12px; height: auto; min-height: calc(100vh - 115px); }
             .compose-header { flex-direction: column; align-items: stretch; gap: 16px; }
             .compose-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
-            .compose-actions button { min-width: 0; }
+            .compose-actions button { min-width: 0; min-height: 44px; }
             .compose-form { min-height: 520px; }
             .form-row { gap: 8px; }
             .form-label { width: 55px; }
@@ -256,34 +255,7 @@
 </head>
 <body>
     <!-- Header -->
-    <div class="app-header">
-        <div class="logo">
-            <i class="fas fa-envelope"></i>
-            {{ app_name }}
-        </div>
-        
-        <div class="search-bar">
-            <input type="text" placeholder="Rechercher des emails...">
-        </div>
-        
-        <div class="user-menu">
-            <div class="user-info">
-                {% set shown_name = user_prefs.display_name ?: username|default('Utilisateur') %}
-                {% set name_parts = shown_name|split(' ')|filter(w => w != '') %}
-                <span class="user-avatar">{{ (name_parts|length > 1 ? name_parts[0]|first ~ name_parts[1]|first : shown_name|slice(0, 2))|upper }}</span>
-                <span class="user-name" title="{{ username|default('') }}">{{ shown_name }}</span>
-            </div>
-            <button class="btn-icon" title="Retour à la boîte de réception" onclick="window.location.href='/mailbox'">
-                <i class="fas fa-inbox"></i>
-            </button>
-            <button class="btn-icon" title="Paramètres" aria-label="Paramètres" onclick="window.location.href='/settings'">
-                <i class="fas fa-cog"></i>
-            </button>
-            <button class="btn-icon" title="Déconnexion" onclick="logout()">
-                <i class="fas fa-sign-out-alt"></i>
-            </button>
-        </div>
-    </div>
+    {% include 'partials/app_header.html.twig' with {with_drawer: false, header_actions: [{label: 'Retour à la boîte de réception', icon: 'fa-inbox', onclick: "window.location.href='/mailbox'"}]} %}
 
     <div class="compose-container">
         <div class="compose-header">

@@ -1,0 +1,40 @@
+{# En-tête commun : bouton menu (tiroir), logo, recherche facultative, utilisateur et actions. #}
+{% set shown_name = user_prefs.display_name ?: username|default('Utilisateur') %}
+{% set name_parts = shown_name|split(' ')|filter(w => w != '') %}
+<header class="app-header">
+    {% if with_drawer is not defined or with_drawer %}
+    <button type="button" class="btn-icon btn-menu" id="menuButton" onclick="toggleDrawer()"
+            aria-label="Ouvrir le menu des dossiers" aria-controls="foldersSidebar" aria-expanded="false">
+        <i class="fas fa-bars" aria-hidden="true"></i>
+    </button>
+    {% endif %}
+    <a class="logo" href="/mailbox" aria-label="{{ app_name }} : boîte de réception">
+        <i class="fas fa-envelope" aria-hidden="true"></i>
+        <span class="logo-text">{{ app_name }}</span>
+    </a>
+    {% if with_search|default(false) %}
+    <div class="search-bar">
+        <input type="search" id="searchInput" placeholder="Rechercher des emails..." aria-label="Rechercher des emails"
+               onkeyup="handleSearch(event)">
+    </div>
+    {% else %}
+    <div class="header-spacer"></div>
+    {% endif %}
+    <div class="user-menu">
+        <div class="user-info" title="{{ username|default('') }}">
+            <span class="user-avatar" aria-hidden="true">{{ (name_parts|length > 1 ? name_parts[0]|first ~ name_parts[1]|first : shown_name|slice(0, 2))|upper }}</span>
+            <span class="user-name">{{ shown_name }}</span>
+        </div>
+        {% for action in header_actions|default([]) %}
+        <button type="button" class="btn-icon {{ action.class|default('') }}" title="{{ action.label }}" aria-label="{{ action.label }}" onclick="{{ action.onclick }}">
+            <i class="fas {{ action.icon }}" aria-hidden="true"></i>
+        </button>
+        {% endfor %}
+        <button type="button" class="btn-icon" title="Paramètres" aria-label="Paramètres" onclick="window.location.href='/settings'">
+            <i class="fas fa-cog" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="btn-icon" title="Déconnexion" aria-label="Déconnexion" onclick="logout()">
+            <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
+        </button>
+    </div>
+</header>

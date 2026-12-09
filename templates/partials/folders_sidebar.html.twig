@@ -1,0 +1,48 @@
+{# Barre latérale des dossiers : colonne fixe sur grand écran, tiroir sous 992 px. #}
+{% set sent = special_folders.Sent|default('Sent') %}
+{% set drafts = special_folders.Drafts|default('Drafts') %}
+{% set trash = special_folders.Trash|default('Trash') %}
+<nav class="folders-sidebar" id="foldersSidebar" aria-label="Dossiers">
+    <div class="drawer-head">
+        <span class="drawer-title">Menu</span>
+        <button type="button" class="drawer-close" onclick="toggleDrawer(false)" aria-label="Fermer le menu">
+            <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+    </div>
+    <a class="compose-button" href="/compose">
+        <i class="fas fa-pen" aria-hidden="true"></i>
+        Nouveau message
+    </a>
+    <ul class="folders-list">
+        {% for item in [
+            {href: '/mailbox', icon: 'fa-inbox', label: 'Boîte de réception', active: current_folder == 'INBOX', count: folder_counts['INBOX']|default(0)},
+            {href: '/mailbox/folder/' ~ sent|url_encode, icon: 'fa-paper-plane', label: 'Messages envoyés', active: current_folder == sent, count: folder_counts['Sent']|default(0)},
+            {href: '/mailbox/folder/' ~ drafts|url_encode, icon: 'fa-file-alt', label: 'Brouillons', active: current_folder == drafts, count: folder_counts['Drafts']|default(0)},
+            {href: '/mailbox/folder/' ~ trash|url_encode, icon: 'fa-trash', label: 'Corbeille', active: current_folder == trash, count: folder_counts['Trash']|default(0)},
+            {href: '/settings', icon: 'fa-cog', label: 'Paramètres', active: current_folder == 'settings', count: 0},
+        ] %}
+        <li>
+            <a class="folder-item {{ item.active ? 'active' }}" href="{{ item.href }}" {% if item.active %}aria-current="page"{% endif %}>
+                <span class="folder-icon"><i class="fas {{ item.icon }}" aria-hidden="true"></i></span>
+                <span class="folder-name">{{ item.label }}</span>
+                {% if item.count > 0 %}<span class="folder-count">{{ item.count }}</span>{% endif %}
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+</nav>
+<div class="drawer-backdrop" onclick="toggleDrawer(false)" aria-hidden="true"></div>
+<script>
+    // Tiroir des dossiers (écrans < 992 px) : bouton menu, fond cliquable, touche Échap.
+    function toggleDrawer(open) {
+        const show = typeof open === 'boolean' ? open : !document.body.classList.contains('drawer-open');
+        document.body.classList.toggle('drawer-open', show);
+        const button = document.getElementById('menuButton');
+        if (button) button.setAttribute('aria-expanded', show ? 'true' : 'false');
+        if (show) document.querySelector('#foldersSidebar .drawer-close')?.focus();
+        else if (button && getComputedStyle(button).display !== 'none') button.focus();
+    }
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && document.body.classList.contains('drawer-open')) toggleDrawer(false);
+    });
+</script>

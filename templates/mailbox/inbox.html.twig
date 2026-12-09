@@ -13,86 +13,12 @@
     <link href="/css/webmail.css" rel="stylesheet">
 </head>
 <body data-folder="{{ current_folder }}" data-drafts-folder="{{ special_folders.Drafts|default('Drafts') }}">
-    <!-- Header -->
-    <div class="app-header">
-        <div class="logo">
-            <i class="fas fa-envelope"></i>
-            {{ app_name }}
-        </div>
-        
-        <div class="search-bar">
-            <input type="text" 
-                   id="searchInput" 
-                   placeholder="Rechercher des emails..." 
-                   onkeyup="handleSearch(event)">
-        </div>
-        
-        <div class="user-menu">
-            <div class="user-info">
-                {% set shown_name = user_prefs.display_name ?: username %}
-                {% set name_parts = shown_name|split(' ')|filter(w => w != '') %}
-                <span class="user-avatar">{{ (name_parts|length > 1 ? name_parts[0]|first ~ name_parts[1]|first : shown_name|slice(0, 2))|upper }}</span>
-                <span class="user-name" title="{{ username }}">{{ shown_name }}</span>
-            </div>
-            <button class="btn-icon" title="Actualiser" onclick="location.reload()">
-                <i class="fas fa-sync-alt"></i>
-            </button>
-            <button class="btn-icon" title="Paramètres" aria-label="Paramètres" onclick="window.location.href='/settings'">
-                <i class="fas fa-cog"></i>
-            </button>
-            <button class="btn-icon" title="Déconnexion" onclick="logout()">
-                <i class="fas fa-sign-out-alt"></i>
-            </button>
-        </div>
-    </div>
+    {% include 'partials/app_header.html.twig' with {with_search: true, header_actions: [{label: 'Actualiser', icon: 'fa-sync-alt', onclick: 'location.reload()', class: 'hide-xs'}]} %}
 
     <!-- Container 3 colonnes -->
     <div class="app-container">
-        <!-- Colonne 1: Sidebar dossiers -->
-        <div class="folders-sidebar">
-            <button class="compose-button" onclick="window.location.href='/compose'">
-                <i class="fas fa-pen"></i>
-                Nouveau message
-            </button>
-            
-            <ul class="folders-list">
-                <li class="folder-item {{ current_folder == 'INBOX' ? 'active' : '' }}" 
-                    onclick="window.location.href='/mailbox'">
-                    <span class="folder-icon"><i class="fas fa-inbox"></i></span>
-                    <span class="folder-name">Boîte de réception</span>
-                    {% if folder_counts['INBOX'] is defined and folder_counts['INBOX'] > 0 %}
-                        <span class="folder-count">{{ folder_counts['INBOX'] }}</span>
-                    {% endif %}
-                </li>
-                
-                <li class="folder-item {{ current_folder == (special_folders.Sent|default('Sent')) ? 'active' : '' }}"
-                    onclick="window.location.href='/mailbox/folder/{{ special_folders.Sent|default('Sent')|url_encode }}'">
-                    <span class="folder-icon"><i class="fas fa-paper-plane"></i></span>
-                    <span class="folder-name">Messages envoyés</span>
-                    {% if folder_counts['Sent'] is defined and folder_counts['Sent'] > 0 %}
-                        <span class="folder-count">{{ folder_counts['Sent'] }}</span>
-                    {% endif %}
-                </li>
-                
-                <li class="folder-item {{ current_folder == (special_folders.Drafts|default('Drafts')) ? 'active' : '' }}"
-                    onclick="window.location.href='/mailbox/folder/{{ special_folders.Drafts|default('Drafts')|url_encode }}'">
-                    <span class="folder-icon"><i class="fas fa-file-alt"></i></span>
-                    <span class="folder-name">Brouillons</span>
-                    {% if folder_counts['Drafts'] is defined and folder_counts['Drafts'] > 0 %}
-                        <span class="folder-count">{{ folder_counts['Drafts'] }}</span>
-                    {% endif %}
-                </li>
-                
-                <li class="folder-item {{ current_folder == (special_folders.Trash|default('Trash')) ? 'active' : '' }}"
-                    onclick="window.location.href='/mailbox/folder/{{ special_folders.Trash|default('Trash')|url_encode }}'">
-                    <span class="folder-icon"><i class="fas fa-trash"></i></span>
-                    <span class="folder-name">Corbeille</span>
-                    {% if folder_counts['Trash'] is defined and folder_counts['Trash'] > 0 %}
-                        <span class="folder-count">{{ folder_counts['Trash'] }}</span>
-                    {% endif %}
-                </li>
-            </ul>
-        </div>
+        <!-- Colonne 1 : dossiers (tiroir sur petit écran) -->
+        {% include 'partials/folders_sidebar.html.twig' %}
 
         <!-- Colonne 2: Liste des emails -->
         <div class="emails-list">
