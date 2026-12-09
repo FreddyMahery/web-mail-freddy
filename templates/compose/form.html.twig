@@ -264,6 +264,12 @@
 
         <form id="composeForm" class="compose-form" data-draft-uid="{{ draft_uid|default('') }}" data-draft-id="{{ draft_id|default('') }}" method="POST" action="/compose" enctype="multipart/form-data">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="in_reply_to" id="inReplyToField" value="{{ in_reply_to }}">
+            <input type="hidden" name="references" id="referencesField" value="{{ references }}">
+            {% if forward_uid %}
+            <input type="hidden" name="forward_uid" value="{{ forward_uid }}">
+            <input type="hidden" name="forward_folder" value="{{ forward_folder }}">
+            {% endif %}
             
             <div class="form-row">
                 <label class="form-label" for="toField">À:</label>
@@ -564,6 +570,8 @@
                     bcc: bcc,
                     subject: subject,
                     body: body,
+                    in_reply_to: document.getElementById('inReplyToField').value,
+                    references: document.getElementById('referencesField').value,
                     draft_uid: window.draftUid || 0,
                     draft_id: window.draftId || ''
                 })

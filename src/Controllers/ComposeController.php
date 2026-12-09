@@ -53,6 +53,8 @@ class ComposeController extends BaseController
                         'subject' => $original['subject'],
                         'body' => $original['html_body'] ? HtmlSanitizer::clean($original['html_body']) : $original['body'],
                         'body_is_html' => $original['html_body'] !== '',
+                        'in_reply_to' => $original['in_reply_to'],
+                        'references' => $original['references'],
                         'draft_uid' => (int)$uid,
                         'draft_id' => $imapClient->getDraftId((int)$uid),
                     ];
@@ -63,7 +65,12 @@ class ComposeController extends BaseController
                     $uid = (int)($_GET['reply'] ?? $_GET['replyAll']);
                     $original = $imapClient->getMessage($uid);
                     
-                    $messageData['subject'] = 'Re: ' . $original['subject'];
+                    $messageData['subject'] = preg_match('/^re\s*:/i', $original['subject'])
+                        ? $original['subject'] : 'Re: ' . $original['subject'];
+                    $messageData['in_reply_to'] = SMTPClient::messageIdList($original['message_id'], 1);
+                    $messageData['references'] = SMTPClient::messageIdList(
+                        $original['references'] . ' ' . $original['message_id']
+                    );
                     $candidates = isset($_GET['replyAll'])
                         ? array_merge([$original['from']], $original['to'], $original['cc'])
                         : (strcasecmp($original['from'], $ownAddress) === 0
@@ -117,6 +124,11 @@ class ComposeController extends BaseController
             'cc' => $messageData['cc'] ?? '',
             'subject' => $messageData['subject'] ?? '',
             'body' => $messageData['body'] ?? '',
+            'in_reply_to' => $messageData['in_reply_to'] ?? '',
+            'references' => $messageData['references'] ?? '',
+            'forward_uid' => $messageData['forward_uid'] ?? null,
+            'forward_folder' => $messageData['forward_folder'] ?? '',
+            'forward_attachments' => $messageData['forward_attachments'] ?? [],
             'draft_uid' => $messageData['draft_uid'] ?? null,
             'draft_id' => $messageData['draft_id'] ?? null,
             'body_is_html' => $messageData['body_is_html'] ?? false
@@ -151,6 +163,8 @@ class ComposeController extends BaseController
                 'to' => $to, 'cc' => $cc, 'bcc' => $bcc,
                 'subject' => $subject, 'body' => (string)($_POST['body'] ?? ''),
                 'html' => true, 'attachments' => $attachments,
+                'in_reply_to' => (string)($_POST['in_reply_to'] ?? ''),
+                'references' => (string)($_POST['references'] ?? ''),
             ];
             $smtpClient = new SMTPClient(
                 $_ENV['MAIL_SMTP_HOST'], (int)$_ENV['MAIL_SMTP_PORT'],

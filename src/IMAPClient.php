@@ -199,6 +199,8 @@ class IMAPClient
         $message = [
             'uid' => $uid,
             'message_id' => $header->message_id ?? '',
+            'in_reply_to' => SMTPClient::messageIdList((string)($header->in_reply_to ?? ''), 1),
+            'references' => SMTPClient::messageIdList((string)($header->references ?? '')),
             'date' => $header->date,
             'from' => $this->decodeHeader($header->from[0]->mailbox . '@' . $header->from[0]->host),
             'from_name' => $this->decodeHeader($header->from[0]->personal ?? ''),
@@ -463,6 +465,13 @@ class IMAPClient
             }
         }
         $email->getHeaders()->addTextHeader('X-Webmail-Draft-ID', $id);
+        // Brouillon de réponse : conserver le fil pour l'envoi final.
+        $inReplyTo = SMTPClient::messageIdList((string)($draftData['in_reply_to'] ?? ''), 1);
+        if ($inReplyTo !== '') {
+            $email->getHeaders()->addIdHeader('In-Reply-To', [trim($inReplyTo, '<>')]);
+            $references = SMTPClient::messageIdList(((string)($draftData['references'] ?? '')) . ' ' . $inReplyTo);
+            $email->getHeaders()->addIdHeader('References', array_map(fn($id) => trim($id, '<>'), explode(' ', $references)));
+        }
         $this->appendSpecial('Drafts', $email->toString(), '\\Draft');
         $this->selectFolder('Drafts');
         $candidates = @imap_search($this->connection, 'ALL', SE_UID) ?: [];

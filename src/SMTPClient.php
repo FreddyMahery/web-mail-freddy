@@ -142,6 +142,14 @@ class SMTPClient
                 }
             }
 
+            // Fil de discussion (réponses)
+            $inReplyTo = self::messageIdList((string)($mailData['in_reply_to'] ?? ''), 1);
+            if ($inReplyTo !== '') {
+                $mail->addCustomHeader('In-Reply-To', $inReplyTo);
+                $references = self::messageIdList(trim(($mailData['references'] ?? '') . ' ' . $inReplyTo));
+                $mail->addCustomHeader('References', $references);
+            }
+
             // Sujet et contenu
             $mail->Subject = $mailData['subject'] ?? '';
             
@@ -184,6 +192,18 @@ class SMTPClient
         } catch (Exception $e) {
             throw new Exception('Erreur SMTP: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Normaliser une liste d'identifiants de message (In-Reply-To, References).
+     * Ne garde que des « <gauche@droite> » sans espace ni caractère de contrôle,
+     * les $max derniers, séparés par une espace : aucune injection d'en-tête.
+     */
+    public static function messageIdList(string $value, int $max = 20): string
+    {
+        preg_match_all('/<[^<>\s@]+@[^<>\s@]+>/', $value, $matches);
+        $ids = array_values(array_unique($matches[0]));
+        return implode(' ', array_slice($ids, -$max));
     }
 
     public function getLastMimeMessage(): ?string
