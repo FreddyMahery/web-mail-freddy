@@ -43,7 +43,7 @@ class Router
         // Nettoyer l'URI
         $uri = $this->cleanUri($uri);
 
-        $dispatcher = \FastRoute\simpleDispatcher(function(RouteCollector $r) {
+        $dispatcher = \FastRoute\simpleDispatcher(function (RouteCollector $r) {
             foreach ($this->routes as $route) {
                 $r->addRoute($route[0], $route[1], $route[2]);
             }
@@ -72,7 +72,7 @@ class Router
         if (false !== $pos = strpos($uri, '?')) {
             $uri = substr($uri, 0, $pos);
         }
-        
+
         return rawurldecode($uri);
     }
 
@@ -86,8 +86,10 @@ class Router
             }
         }
 
-        if (in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['POST', 'PUT', 'PATCH', 'DELETE'], true)
-            && $handler !== 'AuthController@login') {
+        if (
+            in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['POST', 'PUT', 'PATCH', 'DELETE'], true)
+            && $handler !== 'AuthController@login'
+        ) {
             $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($_POST['csrf_token'] ?? '');
             if (!is_string($token) || !Session::verifyCSRFToken($token)) {
                 http_response_code(403);
@@ -105,7 +107,7 @@ class Router
         }
 
         $controller = new $controllerClass();
-        
+
         if (!method_exists($controller, $method)) {
             throw new \Exception("Méthode non trouvée: {$method} dans {$controllerClass}");
         }

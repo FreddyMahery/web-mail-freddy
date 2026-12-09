@@ -15,7 +15,7 @@ class MailboxController extends BaseController
     public function __construct()
     {
         parent::__construct();
-        
+
         // Récupérer les credentials IMAP depuis la session
         $credentials = Session::getImapCredentials();
         if (!$credentials) {
@@ -85,10 +85,10 @@ class MailboxController extends BaseController
     {
         try {
             // Le nom du dossier provient de la requête et ne doit pas être journalisé.
-            
+
             // Essayer de sélectionner le dossier
             $this->imapClient->selectFolder($folderName);
-            
+
             $page = (int)($_GET['page'] ?? 1);
             $limit = 25;
             $offset = ($page - 1) * $limit;

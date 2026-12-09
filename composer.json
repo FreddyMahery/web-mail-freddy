@@ -33,7 +33,8 @@
     "scripts": {
         "check": "@php bin/check.php",
         "check-mail": "@php bin/check-mail.php",
-        "test": "@php vendor/bin/phpunit --bootstrap vendor/autoload.php tests"
+        "test": "@php vendor/bin/phpunit --bootstrap vendor/autoload.php tests",
+        "cs": "phpcs"
     },
     "config": {
         "optimize-autoloader": true,

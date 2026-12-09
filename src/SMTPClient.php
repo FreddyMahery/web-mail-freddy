@@ -53,7 +53,7 @@ class SMTPClient
             $mail->Host = $this->host;
             $mail->CharSet = 'UTF-8';
             $mail->Port = $this->port;
-            
+
             // Authentification
             if ($this->authRequired) {
                 $mail->SMTPAuth = true;
@@ -152,7 +152,7 @@ class SMTPClient
 
             // Sujet et contenu
             $mail->Subject = $mailData['subject'] ?? '';
-            
+
             // Déterminer si le contenu est HTML
             if (isset($mailData['html']) && $mailData['html']) {
                 $mail->isHTML(true);
@@ -182,13 +182,12 @@ class SMTPClient
             // Envoyer
             $result = $mail->send();
             $this->lastMimeMessage = $result ? $mail->getSentMIMEMessage() : null;
-            
+
             if ($result) {
                 return true;
             } else {
                 throw new Exception('Erreur lors de l\'envoi: ' . $mail->ErrorInfo);
             }
-
         } catch (Exception $e) {
             throw new Exception('Erreur SMTP: ' . $e->getMessage());
         }
@@ -257,7 +256,7 @@ class SMTPClient
                     }
                 }
             }
-            
+
             if (isset($originalMessage['cc']) && is_array($originalMessage['cc'])) {
                 foreach ($originalMessage['cc'] as $recipient) {
                     if ($recipient !== $this->username) {
@@ -276,7 +275,7 @@ class SMTPClient
     public function createForward(array $originalMessage, string $to, string $body = ''): array
     {
         $forwardSubject = 'Fwd: ' . preg_replace('/^Fwd:\s*/i', '', $originalMessage['subject']);
-        
+
         $forwardBody = $body . "\n\n";
         $forwardBody .= "---------- Message transféré ----------\n";
         $forwardBody .= "De: " . $originalMessage['from'] . "\n";
@@ -327,7 +326,7 @@ class SMTPClient
     public static function parseEmailList(string $emailList): array
     {
         $emails = array_map('trim', explode(',', $emailList));
-        return array_filter($emails, function($email) {
+        return array_filter($emails, function ($email) {
             return !empty($email);
         });
     }

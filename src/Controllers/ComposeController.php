@@ -20,7 +20,7 @@ class ComposeController extends BaseController
         $folderCounts = [];
         $specialFolders = [];
         $messageData = [];
-        
+
         try {
             $credentials = Session::getImapCredentials();
             if ($credentials) {
@@ -33,7 +33,7 @@ class ComposeController extends BaseController
                 $ownAddress = Session::getEmailAddress() ?? $credentials['username'];
                 $folderCounts = $imapClient->getFolderCounts();
                 $specialFolders = $imapClient->getSpecialFolders();
-                
+
                 // Conserver le contexte du dossier dans les liens de réponse/transfert.
                 $folder = (string)($_GET['folder'] ?? 'INBOX');
                 if ($folder !== 'INBOX') {
@@ -64,7 +64,7 @@ class ComposeController extends BaseController
                 if (isset($_GET['reply']) || isset($_GET['replyAll'])) {
                     $uid = (int)($_GET['reply'] ?? $_GET['replyAll']);
                     $original = $imapClient->getMessage($uid);
-                    
+
                     $messageData['subject'] = preg_match('/^re\s*:/i', $original['subject'])
                         ? $original['subject'] : 'Re: ' . $original['subject'];
                     $messageData['in_reply_to'] = SMTPClient::messageIdList($original['message_id'], 1);
@@ -78,25 +78,26 @@ class ComposeController extends BaseController
                     $recipients = [];
                     foreach ($candidates as $address) {
                         $key = strtolower(trim($address));
-                        if ($key !== '' && $key !== strtolower($ownAddress)
-                            && filter_var($address, FILTER_VALIDATE_EMAIL) && !isset($recipients[$key])) {
+                        if (
+                            $key !== '' && $key !== strtolower($ownAddress)
+                            && filter_var($address, FILTER_VALIDATE_EMAIL) && !isset($recipients[$key])
+                        ) {
                             $recipients[$key] = $address;
                         }
                     }
                     $recipients = array_values($recipients);
                     $messageData['to'] = array_shift($recipients) ?? '';
                     $messageData['cc'] = implode(', ', $recipients);
-                    
-                    $messageData['body'] = "\n\n--- Message original ---\n" 
+
+                    $messageData['body'] = "\n\n--- Message original ---\n"
                         . "De: " . $original['from'] . "\n"
                         . "Date: " . $original['date'] . "\n"
                         . "Sujet: " . $original['subject'] . "\n\n"
                         . strip_tags($original['body'] ?? '');
-                    
                 } elseif (isset($_GET['forward'])) {
                     $uid = (int)$_GET['forward'];
                     $original = $imapClient->getMessage($uid);
-                    
+
                     $messageData['subject'] = preg_match('/^(fwd?|tr)\s*:/i', $original['subject'])
                         ? $original['subject'] : 'Fwd: ' . $original['subject'];
                     // Les pièces jointes restent sur le serveur IMAP : seul leur
@@ -110,7 +111,7 @@ class ComposeController extends BaseController
                         . "Sujet: " . $original['subject'] . "\n\n"
                         . strip_tags($original['body'] ?? '');
                 }
-                
+
                 $imapClient->disconnect();
             }
         } catch (\Exception $e) {
@@ -174,15 +175,19 @@ class ComposeController extends BaseController
                 'references' => (string)($_POST['references'] ?? ''),
             ];
             $smtpClient = new SMTPClient(
-                $_ENV['MAIL_SMTP_HOST'], (int)$_ENV['MAIL_SMTP_PORT'],
-                $_ENV['MAIL_SMTP_SECURITY'], ($_ENV['MAIL_SMTP_AUTH'] ?? 'true') === 'true'
+                $_ENV['MAIL_SMTP_HOST'],
+                (int)$_ENV['MAIL_SMTP_PORT'],
+                $_ENV['MAIL_SMTP_SECURITY'],
+                ($_ENV['MAIL_SMTP_AUTH'] ?? 'true') === 'true'
             );
             $smtpClient->setAuth($credentials['username'], $credentials['password']);
             $smtpClient->sendMail($mailData);
             $sent = true;
             try {
                 $imapClient = new \Freddy\Webmail\IMAPClient(
-                    $_ENV['MAIL_IMAP_HOST'], (int)$_ENV['MAIL_IMAP_PORT'], $_ENV['MAIL_IMAP_SECURITY']
+                    $_ENV['MAIL_IMAP_HOST'],
+                    (int)$_ENV['MAIL_IMAP_PORT'],
+                    $_ENV['MAIL_IMAP_SECURITY']
                 );
                 $imapClient->connect($credentials['username'], $credentials['password']);
                 $imapClient->saveSentMessage((string)$smtpClient->getLastMimeMessage());
@@ -238,8 +243,10 @@ class ComposeController extends BaseController
         if (!$uid || !is_array($parts) || $parts === []) {
             return [];
         }
-        $parts = array_values(array_unique(array_filter(array_map('strval', $parts),
-            fn($part) => preg_match('/^[1-9][0-9]*(?:\.[1-9][0-9]*)*$/D', $part) === 1)));
+        $parts = array_values(array_unique(array_filter(
+            array_map('strval', $parts),
+            fn($part) => preg_match('/^[1-9][0-9]*(?:\.[1-9][0-9]*)*$/D', $part) === 1
+        )));
         if (count($parts) > 20) {
             throw new \Exception('Trop de pièces jointes transférées');
         }
@@ -253,7 +260,9 @@ class ComposeController extends BaseController
             throw new \Exception('Stockage temporaire indisponible');
         }
         $imapClient = new \Freddy\Webmail\IMAPClient(
-            $_ENV['MAIL_IMAP_HOST'], (int)$_ENV['MAIL_IMAP_PORT'], $_ENV['MAIL_IMAP_SECURITY']
+            $_ENV['MAIL_IMAP_HOST'],
+            (int)$_ENV['MAIL_IMAP_PORT'],
+            $_ENV['MAIL_IMAP_SECURITY']
         );
         $imapClient->connect($credentials['username'], $credentials['password']);
         $result = [];
@@ -331,9 +340,11 @@ class ComposeController extends BaseController
                 $name = basename(str_replace('\\', '/', (string)$name));
                 $name = preg_replace('/[\x00-\x1f\x7f]/', '_', $name);
                 $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
-                if ($name === '' || $size < 1 || $size > (int)($_ENV['UPLOAD_MAX_SIZE'] ?? 10485760)
+                if (
+                    $name === '' || $size < 1 || $size > (int)($_ENV['UPLOAD_MAX_SIZE'] ?? 10485760)
                     || !in_array($extension, $allowed, true) || !isset($mimeTypes[$extension])
-                    || !is_uploaded_file($path)) {
+                    || !is_uploaded_file($path)
+                ) {
                     throw new \Exception('Pièce jointe invalide');
                 }
                 $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($path);

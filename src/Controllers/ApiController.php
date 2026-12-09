@@ -15,7 +15,7 @@ class ApiController extends BaseController
     public function __construct()
     {
         parent::__construct();
-        
+
         // Récupérer les credentials IMAP depuis la session
         $credentials = Session::getImapCredentials();
         if (!$credentials) {
@@ -58,7 +58,7 @@ class ApiController extends BaseController
             if ($folder !== 'INBOX') {
                 $this->imapClient->selectFolder($folder);
             }
-            
+
             $page = (int)($_GET['page'] ?? 1);
             $limit = (int)($_GET['limit'] ?? 25);
             $offset = ($page - 1) * $limit;
@@ -82,7 +82,7 @@ class ApiController extends BaseController
         try {
             $query = $_GET['q'] ?? '';
             $type = $_GET['type'] ?? 'all';
-            
+
             if (empty($query)) {
                 $this->json(['error' => 'Paramètre de recherche manquant'], 400);
                 return;
@@ -91,7 +91,7 @@ class ApiController extends BaseController
             $folder = (string)($_GET['folder'] ?? 'INBOX');
             $this->imapClient->selectFolder($folder);
             $messages = $this->imapClient->searchMessages($query, $type);
-            
+
             $this->json([
                 'success' => true,
                 'messages' => $messages,
@@ -166,14 +166,14 @@ class ApiController extends BaseController
     {
         try {
             $data = json_decode(file_get_contents('php://input'), true);
-            
+
             if (empty($data)) {
                 $this->json(['error' => 'Données manquantes'], 400);
                 return;
             }
 
             $result = $this->imapClient->saveDraft($data);
-            
+
             if ($result) {
                 $this->json(['success' => true, 'message' => 'Brouillon sauvegardé', 'draft_uid' => $result['uid'], 'draft_id' => $result['id']]);
             } else {

@@ -42,7 +42,7 @@ class IMAPClient
 
         // Construction de la chaîne de connexion
         $connectionString = $this->buildConnectionString();
-        
+
         // Tentative de connexion
         // Une seule tentative : c-client réessaie sinon trois fois un mot de passe faux.
         $this->connection = @imap_open($connectionString, $username, $password, 0, 1);
@@ -148,16 +148,16 @@ class IMAPClient
         }
 
         $messageCount = imap_num_msg($this->connection);
-        
+
         if ($messageCount === 0) {
             return [];
         }
 
         $start = max(1, $messageCount - $offset - $limit + 1);
         $end = $messageCount - $offset;
-        
+
         $messages = [];
-        
+
         for ($i = $end; $i >= $start; $i--) {
             $header = imap_headerinfo($this->connection, $i);
             $overview = imap_fetch_overview($this->connection, $i);
@@ -605,7 +605,7 @@ class IMAPClient
     {
         $decoded = imap_mime_header_decode($header);
         $result = '';
-        
+
         foreach ($decoded as $part) {
             $charset = $part->charset ?? 'default';
             if ($charset === 'default') {
@@ -614,7 +614,7 @@ class IMAPClient
                 $result .= mb_convert_encoding($part->text, 'UTF-8', $charset);
             }
         }
-        
+
         return $result;
     }
 
@@ -708,13 +708,13 @@ class IMAPClient
     private function getMimeType($part): string
     {
         $primaryType = ['TEXT', 'MULTIPART', 'MESSAGE', 'APPLICATION', 'AUDIO', 'IMAGE', 'VIDEO', 'OTHER'];
-        
+
         $type = $primaryType[$part->type] ?? 'TEXT';
         $subtype = $part->subtype ?? 'PLAIN';
-        
+
         return strtolower($type . '/' . $subtype);
     }
-    
+
     /**
      * Convertir HTML simple en texte
      */
@@ -765,13 +765,13 @@ class IMAPClient
         // Remplacer les <br> par des retours à la ligne
         $html = preg_replace('/<br\s*\/?>/i', "\n", $html);
         $html = preg_replace('/<\/p>/i', "\n\n", $html);
-        
+
         // Supprimer les balises HTML
         $text = strip_tags($html);
-        
+
         // Décoder les entités HTML
         $text = html_entity_decode($text, ENT_QUOTES, 'UTF-8');
-        
+
         return trim($text);
     }
 
@@ -853,7 +853,7 @@ class IMAPClient
         }
 
         $results = imap_search($this->connection, $criteria, SE_UID);
-        
+
         if (!$results) {
             return [];
         }
@@ -876,7 +876,7 @@ class IMAPClient
         }
 
         $currentFolder = $this->currentFolder;
-        
+
         if ($folderName && $folderName !== $this->currentFolder) {
             $this->selectFolder($folderName);
         }
@@ -899,7 +899,7 @@ class IMAPClient
     {
         $counts = [];
         $folders = ['INBOX', 'Sent', 'Trash', 'Drafts'];
-        
+
         foreach ($folders as $folder) {
             try {
                 $counts[$folder] = $this->getMessageCount($folder);
@@ -908,13 +908,13 @@ class IMAPClient
                 $counts[$folder] = 0;
             }
         }
-        
+
         return $counts;
     }
 
     /**
      * Recherche avancée d'emails
-     * 
+     *
      * @param string $query Terme de recherche
      * @param string $type Type de recherche (all, subject, from, to, body)
      * @return array Liste des messages trouvés

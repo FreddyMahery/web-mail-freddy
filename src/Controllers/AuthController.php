@@ -83,7 +83,7 @@ class AuthController extends BaseController
                 } catch (\Throwable $e) {
                     error_log('Dossiers spéciaux non créés : ' . $e->getMessage());
                 }
-                
+
                 Session::setFlash('success', 'Connexion réussie');
                 $this->redirect('/mailbox');
             } else {
