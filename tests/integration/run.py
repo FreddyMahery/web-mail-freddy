@@ -414,6 +414,15 @@ def main() -> int:
             check("Paramètres refusés sans CSRF", status == 200 and status_no_csrf == 403, str(status_no_csrf))
             check("Paramètres enregistrés", 'value="Carol Lab"' in saved.decode() and 'value="framboise" checked' in prefs_page.decode()
                   and b"#be123c" in request(carol, base, "/mailbox")[2] and b"Laboratoire" in request(carol, base, "/compose")[2])
+            # Apparence : posée par le serveur sur <html data-theme>, refusée si inconnue.
+            _, _, dark_page = request(carol, base, "/settings", {"csrf_token": token(settings), "section": "preferences",
+                                                                  "theme": "framboise", "appearance": "dark", "per_page": "50",
+                                                                  "show_preview": "1"})
+            _, _, bad_page = request(carol, base, "/settings", {"csrf_token": token(settings), "section": "preferences",
+                                                                 "theme": "framboise", "appearance": "fluo", "per_page": "50"})
+            check("Apparence sombre enregistrée et appliquée à toutes les pages",
+                  'value="dark" checked' in dark_page.decode() and b'data-theme="dark"' in request(carol, base, "/mailbox")[2]
+                  and b'data-theme="dark"' in request(carol, base, "/compose")[2] and "Apparence inconnue".encode() in bad_page)
             _, _, compose = request(carol, base, "/compose")
             settings_subject = "Parametres-" + SUFFIX
             post_form(carol, [("csrf_token", token(compose)), ("to", "bob@lab.test"), ("subject", settings_subject), ("body", "<p>Nom affiché</p>")])

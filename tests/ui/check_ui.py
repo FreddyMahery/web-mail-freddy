@@ -2,12 +2,18 @@
 """Contrôle visuel automatique du webmail dans Chrome sans interface.
 
 Pour chaque page (connexion, boîte de réception, lecture, composition, les
-trois onglets des Paramètres, message en pleine page et page d’erreur)
-et chaque largeur (360, 768, 1280 px) :
+trois onglets des Paramètres, message en pleine page et page d’erreur),
+chaque largeur (360, 768, 1280 px) et chaque apparence (claire, sombre) :
   - aucun débordement horizontal (scrollWidth <= innerWidth) ;
   - tout texte visible a un contraste WCAG AA (4,5:1, ou 3:1 pour les grands
-    textes), et sur les Paramètres avec chacun des 6 thèmes.
+    textes).
+Puis, pour chacun des 6 thèmes dans les deux apparences, le contraste de la
+boîte de réception, de la lecture et des Paramètres à 360 et 1280 px, et
+l’apparence « automatique » avec un système réglé en sombre.
 Les captures sont enregistrées si --screenshots DIR est donné.
+
+Contraste : https://www.w3.org/TR/WCAG22/#contrast-minimum
+Protocole Chrome DevTools : https://chromedevtools.github.io/devtools-protocol/
 
 Prévu pour la démo : docker compose -f compose.demo.yaml up --build
     python3 tests/ui/check_ui.py [--base http://127.0.0.1:8001] [--screenshots DIR]
@@ -30,6 +36,7 @@ import websocket
 WIDTHS = (360, 768, 1280)
 THEMES = ("indigo", "bleu", "sarcelle", "vert", "framboise", "ardoise")
 SETTINGS = ("profil", "preferences", "securite")
+APPEARANCES = ("light", "dark")
 
 CONTRAST_JS = r"""
 (() => {
@@ -110,6 +117,10 @@ class Browser:
                  deviceScaleFactor=1, mobile=mobile)
         self.cdp("Emulation.setTouchEmulationEnabled", enabled=mobile)
 
+    def color_scheme(self, scheme):
+        """Simule le réglage clair ou sombre du système (prefers-color-scheme)."""
+        self.cdp("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": scheme}])
+
     def screenshot(self, path):
         data = self.cdp("Page.captureScreenshot", format="png")["data"]
         with open(path, "wb") as handle:
@@ -138,23 +149,36 @@ def main():
         results.append(ok)
         print(("PASS" if ok else "FAIL"), name, detail, flush=True)
 
+    def contrast(name):
+        failures = json.loads(browser.js(CONTRAST_JS))
+        record(f"{name} contraste AA", not failures, "; ".join(failures))
+
     def overflow(name, width):
         m = json.loads(browser.js("JSON.stringify({sw: document.documentElement.scrollWidth, iw: window.innerWidth})"))
         record(f"{name} {width}px sans débordement", m["sw"] <= m["iw"], f"({m['sw']}/{m['iw']})")
         if args.screenshots:
             browser.screenshot(os.path.join(args.screenshots, f"{name}-{width}.png"))
-        failures = json.loads(browser.js(CONTRAST_JS))
-        record(f"{name} {width}px contraste AA", not failures, "; ".join(failures))
+        contrast(f"{name} {width}px")
 
     def submit_login():
         browser.js("(() => { const f = document.querySelector('form[action=\"/login\"]');"
                    f" f.username.value = {json.dumps(user)}; f.password.value = {json.dumps(password)}; f.submit(); }})()")
         browser.wait_load(1.5)
 
-    def set_theme(theme):
+    def set_preferences(theme, appearance):
+        """Enregistre la couleur et l'apparence par le formulaire, comme un utilisateur."""
         browser.goto(args.base + "/settings?section=preferences")
-        browser.js(f"(() => {{ const r = document.querySelector('input[name=theme][value={theme}]'); r.checked = true; r.form.submit(); }})()")
+        browser.js("(() => { const f = document.querySelector('input[name=theme]').form;"
+                   f" f.querySelector('input[name=theme][value={theme}]').checked = true;"
+                   f" f.querySelector('input[name=appearance][value={appearance}]').checked = true; f.submit(); }})()")
         browser.wait_load()
+        shown = browser.js("document.documentElement.dataset.theme")
+        record(f"apparence {appearance} et couleur {theme} enregistrées", shown == appearance, f"(data-theme={shown})")
+
+    def open_first_message():
+        browser.goto(args.base + "/mailbox", settle=1.2)
+        browser.js("(() => { const e = document.querySelector('.email-item'); if (e) e.click(); })()")
+        time.sleep(2)
 
     try:
         for width in WIDTHS:
@@ -170,47 +194,63 @@ def main():
                   " docker compose -f compose.demo.yaml restart mail).")
             return 1
         pages = {"boite": "/mailbox", "composition": "/compose"}
-        for width in WIDTHS:
-            browser.size(width)
-            for name, path in pages.items():
-                browser.goto(args.base + path, settle=1.2)
-                overflow(name, width)
-            browser.goto(args.base + "/mailbox", settle=1.2)
-            browser.js("(() => { const e = document.querySelector('.email-item'); if (e) e.click(); })()")
-            time.sleep(2)
-            overflow("lecture", width)
-            # Tiroir des dossiers : visible après le bouton menu sous 992 px
-            if width < 992:
-                browser.js("document.getElementById('menuButton').click()")
-                time.sleep(0.4)
-                visible = browser.js("getComputedStyle(document.getElementById('foldersSidebar')).visibility")
-                record(f"tiroir des dossiers {width}px", visible == "visible")
-                browser.js("toggleDrawer(false)")
-            for section in SETTINGS:
-                browser.goto(args.base + f"/settings?section={section}")
-                overflow(f"parametres-{section}", width)
-            uid = browser.js("(document.querySelector('.email-item[data-uid]') || {dataset: {}}).dataset.uid || ''")
-            browser.goto(args.base + "/mailbox", settle=0.5)
-            uid = uid or browser.js("(document.querySelector('.email-item[data-uid]') || {dataset: {}}).dataset.uid || ''")
-            if uid:
-                browser.goto(args.base + f"/message/{uid}?folder=INBOX")
-                overflow("message-pleine-page", width)
-            else:
-                record(f"message-pleine-page {width}px", False, "(aucun message dans la boîte)")
-            browser.goto(args.base + "/page-inexistante")
-            overflow("page-erreur", width)
-
-        browser.size(1280)
-        for theme in THEMES:
-            set_theme(theme)
-            for width in (360, 1280):
+        for appearance in APPEARANCES:
+            set_preferences("indigo", appearance)
+            suffix = "" if appearance == "light" else "-sombre"
+            for width in WIDTHS:
                 browser.size(width)
+                for name, path in pages.items():
+                    browser.goto(args.base + path, settle=1.2)
+                    overflow(name + suffix, width)
+                open_first_message()
+                overflow("lecture" + suffix, width)
+                # Tiroir des dossiers : visible après le bouton menu sous 992 px
+                if width < 992:
+                    browser.js("document.getElementById('menuButton').click()")
+                    time.sleep(0.4)
+                    visible = browser.js("getComputedStyle(document.getElementById('foldersSidebar')).visibility")
+                    record(f"tiroir des dossiers{suffix} {width}px", visible == "visible")
+                    browser.js("toggleDrawer(false)")
                 for section in SETTINGS:
                     browser.goto(args.base + f"/settings?section={section}")
-                    failures = json.loads(browser.js(CONTRAST_JS))
-                    record(f"contraste AA {theme} {section} {width}px", not failures, "; ".join(failures))
+                    overflow(f"parametres-{section}{suffix}", width)
+                browser.goto(args.base + "/mailbox", settle=0.5)
+                uid = browser.js("(document.querySelector('.email-item[data-uid]') || {dataset: {}}).dataset.uid || ''")
+                if uid:
+                    browser.goto(args.base + f"/message/{uid}?folder=INBOX")
+                    overflow("message-pleine-page" + suffix, width)
+                else:
+                    record(f"message-pleine-page{suffix} {width}px", False, "(aucun message dans la boîte)")
+                browser.goto(args.base + "/page-inexistante")
+                overflow("page-erreur" + suffix, width)
             browser.size(1280)
-        set_theme("indigo")
+
+        for appearance in APPEARANCES:
+            for theme in THEMES:
+                set_preferences(theme, appearance)
+                for width in (360, 1280):
+                    browser.size(width)
+                    browser.goto(args.base + "/mailbox", settle=1.2)
+                    contrast(f"{theme} {appearance} boite {width}px")
+                    open_first_message()
+                    contrast(f"{theme} {appearance} lecture {width}px")
+                    for section in SETTINGS:
+                        browser.goto(args.base + f"/settings?section={section}")
+                        contrast(f"{theme} {appearance} {section} {width}px")
+                browser.size(1280)
+
+        # « Automatique » : le système simulé en sombre doit donner des surfaces sombres.
+        set_preferences("indigo", "auto")
+        browser.color_scheme("dark")
+        browser.goto(args.base + "/mailbox", settle=1.2)
+        surface = browser.js("getComputedStyle(document.body).backgroundColor")
+        record("apparence automatique suit le système sombre", surface == "rgb(30, 41, 59)", f"({surface})")
+        contrast("automatique sombre boite 1280px")
+        browser.color_scheme("light")
+        browser.goto(args.base + "/mailbox", settle=1.2)
+        surface = browser.js("getComputedStyle(document.body).backgroundColor")
+        record("apparence automatique suit le système clair", surface == "rgb(255, 255, 255)", f"({surface})")
+        set_preferences("indigo", "light")
     finally:
         browser.close()
 

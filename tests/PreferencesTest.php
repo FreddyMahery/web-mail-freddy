@@ -60,8 +60,36 @@ final class PreferencesTest extends TestCase
             'nom trop long' => [['display_name' => str_repeat('a', 81)]],
             'signature trop longue' => [['signature' => str_repeat('a', 1001)]],
             'thème inconnu' => [['theme' => 'arc-en-ciel']],
+            'apparence inconnue' => [['appearance' => 'fluo']],
             'pagination libre' => [['per_page' => '1000']],
         ];
+    }
+
+    public function testAppearanceIsSavedAndLightByDefault(): void
+    {
+        $this->assertSame('light', $this->store->get('alice@demo.test')['appearance']);
+        $this->store->save('alice@demo.test', ['appearance' => 'dark']);
+        $this->assertSame('dark', $this->store->get('alice@demo.test')['appearance']);
+        $this->store->save('alice@demo.test', ['theme' => 'vert']);
+        $this->assertSame('dark', $this->store->get('alice@demo.test')['appearance'], 'les autres champs sont conservés');
+    }
+
+    public function testDatabaseFromVersionOneIsMigrated(): void
+    {
+        // Base de la version 1.0 : pas de colonne appearance.
+        $path = $this->directory . '/ancienne.sqlite';
+        $pdo = new \PDO('sqlite:' . $path);
+        $pdo->exec("CREATE TABLE preferences (email TEXT PRIMARY KEY, display_name TEXT NOT NULL DEFAULT '',
+            signature TEXT NOT NULL DEFAULT '', theme TEXT NOT NULL DEFAULT 'indigo', per_page INTEGER NOT NULL DEFAULT 25,
+            show_preview INTEGER NOT NULL DEFAULT 1, updated_at TEXT NOT NULL)");
+        $pdo->exec("INSERT INTO preferences (email, theme, updated_at) VALUES ('bob@demo.test', 'bleu', '2026-10-17')");
+        $pdo = null;
+
+        $store = new Preferences($path);
+        $prefs = $store->get('bob@demo.test');
+        $this->assertSame('bleu', $prefs['theme']);
+        $this->assertSame('light', $prefs['appearance']);
+        $this->assertSame('auto', $store->save('bob@demo.test', ['appearance' => 'auto'])['appearance']);
     }
 
     public function testThemeCssContainsOnlyPaletteColours(): void
@@ -70,6 +98,7 @@ final class PreferencesTest extends TestCase
         $this->assertStringContainsString('--color-primary:#be123c', $css);
         $this->assertStringContainsString('--color-primary-rgb:190, 18, 60', $css);
         $this->assertStringNotContainsString('gradient', $css);
+        $this->assertStringContainsString('--color-link:light-dark(#be123c, #fda4af)', $css);
         $this->assertSame(Preferences::themeCss('indigo'), Preferences::themeCss('inconnu'));
     }
 }
