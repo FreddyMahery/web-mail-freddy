@@ -24,6 +24,7 @@ RUN set -eux; \
         php -m | grep -qix "$ext" || { echo "Extension manquante : $ext" >&2; exit 1; }; \
     done
 
+COPY docker/php/webmail-dev.ini /usr/local/etc/php/conf.d/zz-webmail-dev.ini
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 # Cache Composer accessible quel que soit l'UID utilisé à l'exécution.
