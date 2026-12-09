@@ -14,3 +14,6 @@
 # Artefacts locaux des tests Python
 __pycache__/
 *.pyc
+
+# Réglages Docker propres à la machine (voir compose.override.example.yaml)
+/compose.override.yaml

@@ -1,0 +1,14 @@
+# Exemple de réglages propres à une machine, à copier en compose.override.yaml
+# (fichier ignoré par Git, chargé automatiquement par `docker compose`).
+#
+# Cas couvert : le serveur mail (Dovecot/Postfix) tourne sur l'hôte lui-même,
+# avec un certificat auto-signé. Le conteneur doit :
+#   - résoudre le nom du serveur vers l'hôte (passerelle Docker) ;
+#   - lire le certificat pour le déclarer comme autorité de confiance.
+# Dans .env : MAIL_IMAP_HOST / MAIL_SMTP_HOST = ce nom, MAIL_TLS_CA_FILE=/certs/mail-ca.crt
+services:
+  app:
+    extra_hosts:
+      - "mail.example.test:host-gateway"
+    volumes:
+      - /etc/ssl/mail/mail.example.test.crt:/certs/mail-ca.crt:ro

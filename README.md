@@ -204,6 +204,21 @@ Ouvrir `http://127.0.0.1:8080`. Arrêter avec `Ctrl+C`. L’écoute sur `127.0.0
 
 Le login doit s’afficher même si aucun serveur mail n’est joignable. Une connexion réussie demande ensuite un vrai compte Dovecot. Les contrôles de syntaxe ne se connectent pas à ce compte.
 
+### Variante Docker
+
+`compose.yaml` fournit PHP 8.2 avec les extensions requises et Composer ; seul Docker est nécessaire sur l’hôte.
+
+```bash
+test -f .env || cp .env.example .env
+docker compose up -d --build
+docker compose run --rm app composer install
+docker compose run --rm app composer check
+```
+
+Ouvrir `http://127.0.0.1:8000` (port modifiable : `APP_PORT=8081 docker compose up -d`). Les commandes Composer (`composer test`, `composer audit`, `composer check-mail`…) se lancent de la même façon. Arrêter avec `docker compose down`.
+
+Si le serveur mail tourne sur l’hôte lui-même avec une CA privée, copier `compose.override.example.yaml` en `compose.override.yaml` (ignoré par Git), y remplacer le nom du serveur et le chemin du certificat, puis mettre `MAIL_TLS_CA_FILE=/certs/mail-ca.crt` dans `.env`. Docker charge ce fichier automatiquement ; vérifier avec `docker compose exec app composer check-mail`.
+
 ## 5. Publier dans Apache sur un réseau de laboratoire
 
 Le modèle fourni utilise `/var/www/web-mail-freddy`. Adapter `DocumentRoot` et le bloc `Directory` au chemin choisi pour le clone. Si le projet est placé sous un dossier personnel, vérifier les droits de traversée avec `namei -l /chemin/du/projet/public/index.php` sans ouvrir globalement les permissions de ce dossier.
