@@ -22,7 +22,6 @@ Ne publiez pas de ticket public. Utilisez le signalement privé de GitHub : ongl
 ## Limites connues
 
 - **Relais Postfix** : un `mynetworks` trop large (plusieurs sous-réseaux locaux) permet un relais sans authentification depuis ces réseaux. Le limiter à `127.0.0.0/8` et vérifier le refus du relais depuis un autre poste (voir `docs/serveur-mail.md`).
-- La politique CSP autorise encore `unsafe-inline` et `unsafe-eval` (scripts intégrés, éditeur Quill).
-- Quill, Bootstrap et Font Awesome sont chargés par CDN.
+- Les ressources tierces de `public/assets` sont mises à jour à la main (procédure dans `docs/installation.md`) ; `composer audit` ne les couvre pas.
 - Pas d’authentification à deux facteurs ; la limitation des tentatives se fait par adresse IP.
 - Le pilote `dovecot-passwdfile` impose que PHP puisse écrire le fichier des comptes : réserver ce dossier au webmail.

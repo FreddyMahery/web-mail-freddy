@@ -48,7 +48,7 @@ The interface and the detailed documentation are in French.
 | Area | Tools |
 |---|---|
 | Back end | PHP 8.2 / 8.3, IMAP extension, FastRoute, Twig 3, PHPMailer 7, Symfony Mime 6.4, phpdotenv, SQLite (PDO) for preferences |
-| Front end | Twig, Bootstrap 5, Font Awesome, Quill editor, central CSS palette (`public/css/theme.css`) |
+| Front end | Twig, Bootstrap 5.3, Font Awesome 6, Quill 2 editor (served locally), dependency-free JavaScript in `public/js`, central CSS palette (`public/css/theme.css`) |
 | Mail server | Postfix (SMTP 587 + STARTTLS), Dovecot (IMAPS 993), Linux accounts and Maildir |
 | Quality | PHPUnit 10, PHP_CodeSniffer (PSR-12), Python + Docker integration suite, GitHub Actions |
 | Development | Docker Compose (PHP 8.2 CLI + Composer), disposable Postfix/Dovecot demo |
@@ -56,6 +56,8 @@ The interface and the detailed documentation are in French.
 ## Security
 
 - **CSRF**: a token is checked on every authenticated action that changes data.
+- **Strict CSP** (`script-src 'self'`, `style-src 'self'`, no `unsafe-inline` or `unsafe-eval`): no inline script, style or event handler in the pages, and a test fails if a template brings one back; `Referrer-Policy`, `Permissions-Policy`, `X-Content-Type-Options` and `Cross-Origin-Opener-Policy` headers.
+- **Works offline**: Bootstrap 5.3.9, Font Awesome 6.7.2 and Quill 2.0.3 served from `public/assets`, with licences and checked hashes (`assets.lock.json`); Quill 2 replaces Quill 1.3.6, which has an XSS advisory.
 - **Encrypted session**: the IMAP password is encrypted (AES-256-GCM) with a local `0600` key; the session is regenerated at sign-in and expires when idle.
 - **Strict TLS**: certificate chain and server name are verified for IMAP and SMTP; a private CA can be declared explicitly.
 - **HTML sanitising** of incoming mail with an allowlist: scripts, styles, iframes, forms and images removed, links limited to `http(s)` and `mailto`.
@@ -99,7 +101,7 @@ python3 tests/integration/run.py             # disposable Postfix/Dovecot suite 
 python3 tests/ui/check_ui.py                  # with the demo running: overflow and AA contrast, light and dark, 360/768/1280 px
 ```
 
-The integration suite starts a throwaway Postfix/Dovecot and the webmail in the project's PHP image, with fictitious accounts and a temporary CA, and runs **50 checks**: TLS and rejected CA, sign-in and throttling, HTML mail and attachments, copy to Sent, drafts, reply threading headers, forward with attachments, preview without marking as read, UIDs and folders, trash and targeted delete, CSRF, hostile HTML, no PHP notice, settings, dark appearance, address book (CSRF, escaping, import, API, isolation between accounts), conversations and password change. Everything is cleaned up afterwards. It does not validate another mail server, Apache HTTPS in production or Internet deliverability.
+The integration suite starts a throwaway Postfix/Dovecot and the webmail in the project's PHP image, with fictitious accounts and a temporary CA, and runs **51 checks**: TLS and rejected CA, sign-in and throttling, HTML mail and attachments, copy to Sent, drafts, reply threading headers, forward with attachments, preview without marking as read, UIDs and folders, trash and targeted delete, CSRF, hostile HTML, no PHP notice, settings, dark appearance, address book (CSRF, escaping, import, API, isolation between accounts), conversations, CSP and security headers, and password change. Everything is cleaned up afterwards. It does not validate another mail server, Apache HTTPS in production or Internet deliverability.
 
 ## Architecture
 
@@ -136,7 +138,7 @@ The project keeps evolving. These are the next steps under consideration: ideas 
 | **Invitation-only sign-up**: single-use expiring codes, only for servers with virtual accounts (like the demo), disabled with Linux/PAM accounts | Planned |
 | Grouped **conversation** view (`References`/`In-Reply-To`) | Done (1.3) |
 | Replace PHP's `imap` extension (removed from PHP 8.4 core) with a pure-PHP IMAP library, to keep up with recent versions | Under consideration |
-| Bootstrap, Font Awesome and Quill served locally instead of from CDNs, and a CSP without `unsafe-inline` | Under consideration |
+| Bootstrap, Font Awesome and Quill served locally instead of from CDNs, and a CSP without `unsafe-inline` | Done (1.4) |
 | Two-factor authentication | Under consideration |
 | Message filters and rules, advanced search | Under consideration |
 | User interface in French and English | Under consideration |

@@ -4,7 +4,7 @@
 
 ## Validation reproductible
 
-La recette reproductible `python3 tests/integration/run.py` exécute **50 contrôles**, dont la création des dossiers spéciaux absents, l’absence de notice PHP, la page Paramètres (CSRF, préférences, nom affiché, changement de mot de passe par le pilote `dovecot-passwdfile` sur un compte virtuel), l’aperçu sans marquage lu, le transfert des pièces jointes et les en-têtes de réponse. Elle réussit entièrement sous PHP 8.2 avec Postfix 3.7.11 et Dovecot 2.3.19.1. Le script construit un conteneur temporaire, exécute le webmail dans l’image PHP du projet, des comptes Alice/Bob fictifs, un certificat/CA temporaires et une copie de l'application. Les noms des dossiers IMAP sont `Outgoing` et `Unfinished`, annoncés comme `\Sent` et `\Drafts` ; la corbeille `Trash` (`\Trash`) n'est pas créée par Dovecot, comme dans la configuration Debian par défaut, et le webmail doit la créer à la connexion. Le relais externe est désactivé et le test vérifie le refus SMTP sans AUTH. Tous les conteneurs, données et secrets de test sont nettoyés.
+La recette reproductible `python3 tests/integration/run.py` exécute **51 contrôles**, dont la création des dossiers spéciaux absents, l’absence de notice PHP, la page Paramètres (CSRF, préférences, nom affiché, changement de mot de passe par le pilote `dovecot-passwdfile` sur un compte virtuel), l’aperçu sans marquage lu, le transfert des pièces jointes et les en-têtes de réponse. Elle réussit entièrement sous PHP 8.2 avec Postfix 3.7.11 et Dovecot 2.3.19.1. Le script construit un conteneur temporaire, exécute le webmail dans l’image PHP du projet, des comptes Alice/Bob fictifs, un certificat/CA temporaires et une copie de l'application. Les noms des dossiers IMAP sont `Outgoing` et `Unfinished`, annoncés comme `\Sent` et `\Drafts` ; la corbeille `Trash` (`\Trash`) n'est pas créée par Dovecot, comme dans la configuration Debian par défaut, et le webmail doit la créer à la connexion. Le relais externe est désactivé et le test vérifie le refus SMTP sans AUTH. Tous les conteneurs, données et secrets de test sont nettoyés.
 
 ```mermaid
 flowchart LR
@@ -85,7 +85,7 @@ flowchart TD
 | Erreur Twig uniquement en mode production | `cache/twig` existe et est accessible au compte PHP |
 | Routes 404 avec Apache | `DocumentRoot` sur `public/`, `FallbackResource /index.php`, bon VirtualHost |
 | Envoi échoue malgré login réussi | Identité complète valide comme adresse, AUTH SMTP activée, port et chiffrement cohérents |
-| Éditeur/icônes absents | Accès aux CDN, console du navigateur et CSP |
+| Éditeur/icônes absents | Présence de `public/assets` (copié dans l’image ?), `composer test` (empreintes de `assets.lock.json`), console du navigateur : une violation CSP signale un script ou style intégré |
 | Message incorrect après suppression | Vérifier le dossier et l’UID IMAP transmis ; reproduire le cas avec des comptes jetables |
 | Connexion refusée « Identifiants incorrects » | `sudo doveadm auth test alice@lab.test` sur le serveur ; avec PAM, vérifier `auth_username_format = %Ln` et le shell du compte ; avec des comptes virtuels, la ligne du fichier `passwd-file` et `auth_default_realm` ; après 5 échecs, attendre 15 minutes (limitation par IP) |
 | Certificat refusé (`certificate verify failed`, nom incorrect) | `composer check-mail` ; le nom de `MAIL_IMAP_HOST`/`MAIL_SMTP_HOST` doit figurer dans le certificat ; CA privée installée sur la machine PHP ou indiquée par `MAIL_TLS_CA_FILE` (chemin lisible dans le conteneur) ; ne jamais désactiver la vérification |

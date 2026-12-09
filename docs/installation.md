@@ -41,7 +41,7 @@ Ces versions sont celles du laboratoire de développement et de `composer.lock`.
 | Symfony Mime | 6.4.51 verrouillé | Construction MIME des brouillons |
 | Egulias Email Validator | 4.0.4 verrouillé | Validation des adresses dans Symfony Mime |
 | PHPUnit / PHP_CodeSniffer | 10.5.66 / 3.13.6 | Outils de développement |
-| Bootstrap / Font Awesome / Quill | 5.3.0 / 6.4.0 / 1.3.6 | Ressources chargées par CDN ; l’éditeur dispose d’un mode de saisie de secours |
+| Bootstrap / Font Awesome / Quill | 5.3.9 / 6.7.2 / 2.0.3 | Servis depuis `public/assets` (aucun CDN, fonctionne hors ligne) ; l’éditeur dispose d’un mode de saisie de secours |
 
 `composer.json` déclare PHP >= 8.1, mais le parcours vérifié ici utilise PHP 8.2. Les extensions obligatoires sont `imap`, `mbstring`, `openssl`, `fileinfo` et `pdo_sqlite` (préférences). Les versions ultérieures de PHP nécessitent une validation propre. À partir de PHP 8.4, IMAP est distribué via PECL plutôt qu’inclus dans PHP : voir le [manuel PHP](https://www.php.net/manual/en/imap.installation.php). Vérifier aussi l’extension dans le PHP d’Apache, pas seulement dans le PHP en ligne de commande.
 
@@ -85,7 +85,9 @@ flowchart TD
 | `templates/contacts/index.html.twig` | Page Contacts : ajout, import, recherche, modification, suppression |
 | `templates/partials/` | En-tête et tiroir des dossiers partagés (boîte, composition, Paramètres) |
 | `templates/base.html.twig`, `login.html.twig`, `error.html.twig`, `message/show.html.twig` | Autres vues réellement utilisées |
-| `public/js/address-autocomplete.js`, `add-contact.js`, `conversations.js` | Saisie automatique des destinataires (combobox WAI-ARIA), bouton « Ajouter aux contacts », fil de conversation à la lecture |
+| `public/js/` | Scripts des pages, sans dépendance : `app.js` (actions `data-action`, déconnexion, tiroir), `inbox.js`, `compose.js` (Quill 2), `settings.js`, `login.js`, saisie automatique, contacts, conversations |
+| `public/assets/`, `assets.lock.json` | Bootstrap, Font Awesome et Quill servis en local, avec leurs licences ; versions, intégrité npm et empreintes de chaque fichier |
+| `src/SecurityHeaders.php`, `src/Controllers/ThemeController.php` | CSP stricte et en-têtes de sécurité ; feuille `/theme/{nom}.css` des couleurs du thème |
 | `public/css/theme.css`, `common.css`, `webmail.css`, `settings.css`, `contacts.css` | Palette centrale (apparences claire et sombre par `light-dark()`, couleurs unies), styles communs, interface mail responsive et page Paramètres |
 | `docker/php/`, `compose.yaml` | Image PHP 8.2 de développement (cible `dev`) et de démo (cible `demo`) |
 | `docker/mail-demo/`, `compose.demo.yaml` | Serveur mail jetable de la démo et assemblage en une commande |
@@ -206,7 +208,7 @@ composer check
 php -S 127.0.0.1:8080 -t public bin/dev-router.php
 ```
 
-Ouvrir `http://127.0.0.1:8080`. Arrêter avec `Ctrl+C`. L’écoute sur `127.0.0.1` limite cet outil de développement à la machine locale. Les CDN de l’interface demandent un accès Internet ; sans cet accès, les icônes, certains styles ou l’éditeur peuvent manquer.
+Ouvrir `http://127.0.0.1:8080`. Arrêter avec `Ctrl+C`. L’écoute sur `127.0.0.1` limite cet outil de développement à la machine locale. L’interface ne charge rien depuis Internet : Bootstrap, Font Awesome et Quill sont dans `public/assets`.
 
 Le login doit s’afficher même si aucun serveur mail n’est joignable. Une connexion réussie demande ensuite un vrai compte Dovecot. Les contrôles de syntaxe ne se connectent pas à ce compte.
 
@@ -307,6 +309,17 @@ python3 tests/ui/check_ui.py     # démo lancée, Chrome : débordement et contr
 ```
 
 `composer audit --locked` consulte les avis en ligne. Pour rejouer la recette isolée sur Debian, installer au besoin `python3` et `docker.io`, démarrer le service Docker et vérifier que `docker info` fonctionne avec le compte qui lance le test. Si Docker est déjà installé, conserver son installation existante. `tests/integration/run.py` utilise aussi OpenSSL ; il exécute le webmail dans l’image PHP du projet (`docker/php/Dockerfile`, cible `dev`), installe les dépendances dans ce conteneur et nettoie ses comptes, conteneurs et images temporaires. PHP n’est donc pas nécessaire sur l’hôte pour cette recette. Le groupe donnant accès au démon Docker possède des privilèges élevés : appliquer la politique d’accès de la machine avant de l’utiliser. Refaire `composer audit --locked` régulièrement : de nouveaux avis peuvent paraître sur des versions déjà installées. La recette Docker ne contacte pas les boîtes personnelles.
+
+### Ressources locales (Bootstrap, Font Awesome, Quill)
+
+Les bibliothèques de l’interface sont copiées dans `public/assets/` et suivies par Git : aucune installation ni accès Internet n’est nécessaire pour les servir. `assets.lock.json` note pour chacune la version, l’archive npm d’origine, son intégrité `sha512` et l’empreinte `sha384` de chaque fichier copié ; `composer test` (`FrontendSecurityTest`) échoue si un fichier a changé ou si un modèle référence un CDN, un script ou un style intégré.
+
+Pour mettre à jour une bibliothèque :
+
+1. récupérer l’archive avec `npm pack <paquet>@<version>` dans un dossier vide (npm vérifie l’intégrité publiée par le registre) ;
+2. comparer `sha512-…` affiché avec `npm view <paquet>@<version> dist.integrity` ;
+3. copier les mêmes fichiers (CSS, JS, polices, licence) dans un nouveau dossier `public/assets/<nom>-<version>/`, mettre à jour les chemins des modèles et les empreintes de `assets.lock.json` ;
+4. relancer `composer test`, la recette et le contrôle visuel.
 
 Le dépôt suit le code, les modèles et la documentation. `.env`, `vendor/`, `cache/`, `uploads/`, `storage/`, `logs/` et `compose.override.yaml` sont exclus. Git ne sauvegarde pas les boîtes Maildir, les clés privées TLS ou les comptes du serveur.
 

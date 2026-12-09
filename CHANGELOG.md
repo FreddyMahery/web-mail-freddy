@@ -5,6 +5,30 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
+## [1.4.0] - 2026-12-09
+
+### Sécurité
+
+- **CSP stricte** : `script-src 'self'` et `style-src 'self'`, sans `unsafe-inline`, `unsafe-eval` ni origine externe ; `object-src 'none'`, `base-uri`, `form-action` et `frame-ancestors` limités au site.
+- En-têtes `Referrer-Policy: no-referrer`, `Permissions-Policy` (caméra, micro, géolocalisation… refusés), `Cross-Origin-Opener-Policy: same-origin` ; `X-XSS-Protection: 0` comme le recommande l’OWASP (`SecurityHeaders`).
+- **Quill 2.0.3** remplace Quill 1.3.6, visé par l’alerte XSS CVE-2021-3163.
+- Retour de la page d’erreur sans lien `javascript:`.
+
+### Modifié
+
+- Bootstrap 5.3.9, Font Awesome 6.7.2 et Quill 2.0.3 servis depuis `public/assets`, avec licences ; intégrité npm et empreinte de chaque fichier dans `assets.lock.json`. L’interface fonctionne hors ligne (police Inter de Google Fonts retirée au profit des polices du système).
+- Scripts et styles intégrés déplacés dans `public/js` (`app.js`, `inbox.js`, `compose.js`, `settings.js`, `login.js`, `message-page.js`) et `public/css/compose.css` ; gestionnaires `onclick` remplacés par `data-action`.
+- Couleurs du thème servies par `/theme/{nom}.css` au lieu d’un bloc `<style>`.
+
+### Corrigé
+
+- Rédaction : plusieurs destinataires séparés par des virgules sont acceptés ; les fichiers déposés par glisser-déposer sont bien joints à l’envoi.
+- La page message plein écran avait un bloc de script non fermé.
+
+### Tests
+
+- `FrontendSecurityTest` : aucun CDN, script, style ou gestionnaire intégré dans les modèles, aucun `eval` dans les scripts, CSP et en-têtes, empreintes des ressources locales (112 tests) ; recette à 51 contrôles (CSP, en-têtes, ressources servies).
+
 ## [1.3.0] - 2026-12-09
 
 ### Ajouté
@@ -82,7 +106,8 @@ Première version publiée, issue de la reprise complète du projet.
 
 - Jetons CSRF sur toutes les mutations, session chiffrée, cookie `HttpOnly`/`SameSite`, limitation des connexions (5 échecs par IP sur 15 minutes), HTML reçu assaini.
 
-[Non publié]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.3.0...main
+[Non publié]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.4.0...main
+[1.4.0]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.0.0...v1.1.0

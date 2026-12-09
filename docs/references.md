@@ -73,6 +73,8 @@ Documentation de référence utilisée pour concevoir et vérifier WebMail Fredd
 | Variables CSS | <https://developer.mozilla.org/fr/docs/Web/CSS/Using_CSS_custom_properties> |
 | Bootstrap 5.3 : variables CSS | <https://getbootstrap.com/docs/5.3/customize/css-variables/> |
 | Quill : thèmes | <https://quilljs.com/docs/customization/themes> |
+| Quill 2 : API et migration | <https://quilljs.com/docs/api> · <https://quilljs.com/docs/upgrading-to-2-0> |
+| npm : `pack` et intégrité | <https://docs.npmjs.com/cli/commands/npm-pack> · <https://docs.npmjs.com/cli/configuring-npm/package-lock-json#packages> |
 | Chrome DevTools Protocol (contrôle visuel) | <https://chromedevtools.github.io/devtools-protocol/> |
 
 ## Sécurité
@@ -87,4 +89,7 @@ Documentation de référence utilisée pour concevoir et vérifier WebMail Fredd
 | Gestion des sessions | <https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html> |
 | Stockage des mots de passe | <https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html> |
 | Content Security Policy | <https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html> · <https://developer.mozilla.org/fr/docs/Web/HTTP/CSP> |
+| `Referrer-Policy` | <https://developer.mozilla.org/fr/docs/Web/HTTP/Headers/Referrer-Policy> |
+| `Permissions-Policy` | <https://developer.mozilla.org/fr/docs/Web/HTTP/Headers/Permissions-Policy> |
+| Quill 1.x : alerte XSS CVE-2021-3163 | <https://nvd.nist.gov/vuln/detail/CVE-2021-3163> |
 | En-têtes HTTP de sécurité | <https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html> |

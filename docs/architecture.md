@@ -32,7 +32,8 @@ flowchart LR
 | `src/IMAPClient.php` | UID réels avec contexte de dossier, lecture MIME, dossiers SPECIAL-USE, brouillons, copies Sent et suppression UIDPLUS ciblée |
 | `src/SMTPClient.php` | TLS strict, envoi multipart/alternative, pièces jointes et conservation du MIME envoyé |
 | `src/HtmlSanitizer.php`, `templates/` | Nettoyage du HTML reçu et rendu des vues Twig ; en-tête et tiroir des dossiers partagés dans `templates/partials/` |
-| `public/js/` | Saisie automatique des destinataires (combobox WAI-ARIA) et bouton « Ajouter aux contacts », sans `innerHTML` |
+| `src/SecurityHeaders.php` | CSP stricte (`'self'` seulement) et en-têtes de sécurité envoyés avec chaque réponse |
+| `public/js/` | Actions par `data-action` (`app.js`), boîte, rédaction Quill 2, Paramètres, saisie automatique des destinataires (combobox WAI-ARIA) et bouton « Ajouter aux contacts », sans `innerHTML` |
 | `public/css/` | Palette unique en couleurs unies (`theme.css`, apparences claire et sombre), interface responsive (`webmail.css`, `settings.css`) |
 | `docker/`, `compose*.yaml` | Image PHP (cibles `dev` et `demo`) et démo autonome avec Postfix/Dovecot jetable |
 | `tests/`, `.github/workflows/ci.yml` | Tests unitaires, laboratoire Postfix/Dovecot éphémère, contrôle visuel Chrome (`tests/ui/`) et CI PHP 8.2/8.3 |
@@ -60,7 +61,7 @@ sequenceDiagram
 
 Les identifiants SMTP/IMAP saisis au login sont chiffrés dans la session à l'aide de `storage/session.key` (permissions `0600`). Une installation neuve crée cette clé localement ; elle n'est pas dans Git. `uploads/temp/` contient les pièces jointes pendant l'envoi, puis elles sont supprimées. Les appels à la suppression IMAP requièrent UIDPLUS pour `UID EXPUNGE` ; si le serveur ne l'annonce pas, l'application refuse la suppression ciblée. La configuration du DNS, des utilisateurs et du serveur mail est indépendante de l'interface : suivre [le guide serveur](serveur-mail.md).
 
-Le HTML reçu passe par une liste d'éléments et attributs autorisés. Les images distantes et les liens `javascript:` sont retirés ; la CSP actuelle autorise encore `unsafe-inline` et `unsafe-eval` pour les vues et Quill ; sa réduction demande une refonte des scripts intégrés. Les ressources Quill, Bootstrap et Font Awesome sont actuellement chargées par CDN : prévoir leur hébergement local pour un fonctionnement hors réseau.
+Le HTML reçu passe par une liste d'éléments et attributs autorisés. Les images distantes et les liens `javascript:` sont retirés ; la CSP n'autorise que des fichiers du site (voir « Ressources locales et CSP stricte »).
 
 ## Apparence claire, sombre ou automatique
 
@@ -85,6 +86,26 @@ flowchart LR
 Références : [docs/references.md](references.md).
 
 
+
+## Ressources locales et CSP stricte
+
+Depuis la 1.4, le navigateur ne charge que des fichiers du site : la politique `Content-Security-Policy` est `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`, sans `unsafe-inline`, `unsafe-eval` ni nonce.
+
+```mermaid
+flowchart LR
+    T["Modèles Twig : HTML seul"] -->|"data-action, data-uid"| A["app.js : délégation d'événements"]
+    A --> P["inbox.js, compose.js, settings.js…"]
+    T --> C["/css/*.css et /theme/{nom}.css"]
+    T --> V["/assets : Bootstrap, Font Awesome, Quill 2"]
+    H["SecurityHeaders"] -->|"CSP, Referrer-Policy, Permissions-Policy"| N["Navigateur"]
+```
+
+- Plus de `onclick` : chaque bouton déclare `data-action="nom"` ; `app.js` écoute les clics une seule fois et n'exécute que les actions enregistrées par les scripts de page (`WebMail.on()`).
+- Plus de `<style>` : les couleurs du thème viennent de `/theme/{nom}.css` (`ThemeController`), qui ne dépend que du nom de thème et se met en cache ; les styles de la rédaction sont dans `compose.css`.
+- Les données dont un script a besoin passent par des attributs `data-*` ou par un bloc `<script type="application/json">`, jamais exécuté.
+- Les styles posés par JavaScript via le CSSOM (`element.style.width = …`) restent permis ; un attribut `style="…"` ne l'est pas.
+- [Quill 2](https://quilljs.com/docs/upgrading-to-2-0) remplace Quill 1.3.6 (alerte [CVE-2021-3163](https://nvd.nist.gov/vuln/detail/CVE-2021-3163)) ; le HTML envoyé vient de `getSemanticHTML()`.
+- `FrontendSecurityTest` échoue si un modèle référence un CDN, un script ou un style intégré, un gestionnaire `on…` ou un lien `javascript:`, et vérifie les empreintes des fichiers de `public/assets`.
 ## Conversations
 
 Avec la préférence `conversations` (bouton de la liste ou Paramètres › Préférences), la liste affiche une ligne par conversation : le message le plus récent, le nombre de messages et l'état non lu du fil.

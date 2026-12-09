@@ -46,7 +46,7 @@
 | Domaine | Outils |
 |---|---|
 | Back-end | PHP 8.2 / 8.3, extension IMAP, FastRoute, Twig 3, PHPMailer 7, Symfony Mime 6.4, phpdotenv, SQLite (PDO) pour les préférences |
-| Interface | Twig, Bootstrap 5, Font Awesome, éditeur Quill, palette CSS centralisée (`public/css/theme.css`) |
+| Interface | Twig, Bootstrap 5.3, Font Awesome 6, éditeur Quill 2 (servis en local), JavaScript sans dépendance dans `public/js`, palette CSS centralisée (`public/css/theme.css`) |
 | Serveur mail | Postfix (SMTP 587 + STARTTLS), Dovecot (IMAPS 993), comptes Linux et Maildir |
 | Qualité | PHPUnit 10, PHP_CodeSniffer (PSR-12), recette Python + Docker, GitHub Actions |
 | Développement | Docker Compose (PHP 8.2 CLI + Composer), démo Postfix/Dovecot jetable |
@@ -54,6 +54,8 @@
 ## Sécurité
 
 - **CSRF** : jeton vérifié sur toutes les actions authentifiées qui modifient des données.
+- **CSP stricte** (`script-src 'self'`, `style-src 'self'`, sans `unsafe-inline` ni `unsafe-eval`) : aucun script, style ou gestionnaire intégré aux pages, test qui échoue si un modèle en réintroduit un ; en-têtes `Referrer-Policy`, `Permissions-Policy`, `X-Content-Type-Options`, `Cross-Origin-Opener-Policy`.
+- **Fonctionne hors ligne** : Bootstrap 5.3.9, Font Awesome 6.7.2 et Quill 2.0.3 servis depuis `public/assets`, avec licences et empreintes vérifiées (`assets.lock.json`) ; Quill 2 remplace Quill 1.3.6, visé par une alerte XSS.
 - **Session chiffrée** : le mot de passe IMAP est chiffré (AES-256-GCM) avec une clé locale en `0600` ; session régénérée à la connexion et expirée après inactivité.
 - **TLS strict** : chaîne de certificats et nom du serveur vérifiés pour IMAP et SMTP ; une CA privée peut être déclarée explicitement.
 - **Nettoyage HTML** des messages reçus par liste blanche : scripts, styles, iframes, formulaires et images retirés, liens limités à `http(s)` et `mailto`.
@@ -97,7 +99,7 @@ python3 tests/integration/run.py             # recette Postfix/Dovecot jetable (
 python3 tests/ui/check_ui.py                  # démo lancée : débordement et contraste AA, clair et sombre, 360/768/1280 px
 ```
 
-La recette d’intégration démarre un Postfix/Dovecot éphémère et le webmail dans l’image PHP du projet, avec des comptes fictifs et une CA temporaire, puis exécute **50 contrôles** : TLS et CA refusée, connexion et limitation, envoi HTML et pièces jointes, copie dans Envoyés, brouillons, réponse avec en-têtes de fil, transfert avec pièces jointes, aperçu sans marquage lu, UID et dossiers, corbeille et suppression ciblée, CSRF, HTML hostile, aucune notice PHP, paramètres, apparence sombre, carnet d’adresses (CSRF, échappement, import, API, isolement entre comptes), conversations et changement de mot de passe. Tout est nettoyé à la fin. Elle ne valide ni un autre serveur mail, ni Apache HTTPS en production, ni la délivrabilité sur Internet.
+La recette d’intégration démarre un Postfix/Dovecot éphémère et le webmail dans l’image PHP du projet, avec des comptes fictifs et une CA temporaire, puis exécute **51 contrôles** : TLS et CA refusée, connexion et limitation, envoi HTML et pièces jointes, copie dans Envoyés, brouillons, réponse avec en-têtes de fil, transfert avec pièces jointes, aperçu sans marquage lu, UID et dossiers, corbeille et suppression ciblée, CSRF, HTML hostile, aucune notice PHP, paramètres, apparence sombre, carnet d’adresses (CSRF, échappement, import, API, isolement entre comptes), conversations, CSP et en-têtes de sécurité, et changement de mot de passe. Tout est nettoyé à la fin. Elle ne valide ni un autre serveur mail, ni Apache HTTPS en production, ni la délivrabilité sur Internet.
 
 ## Architecture
 
@@ -134,7 +136,7 @@ Le projet continue d’évoluer. Voici les prochaines étapes envisagées : ce s
 | **Inscription sur invitation** : codes à usage unique avec expiration, réservée aux serveurs à comptes virtuels (comme la démo), désactivée avec des comptes Linux/PAM | Prévu |
 | Vue en **conversations** groupées (`References`/`In-Reply-To`) | Fait (1.3) |
 | Remplacer l’extension `imap` de PHP (retirée du cœur de PHP 8.4) par une bibliothèque IMAP en PHP, pour suivre les versions récentes | À l’étude |
-| Bootstrap, Font Awesome et Quill servis en local plutôt que par CDN, et CSP sans `unsafe-inline` | À l’étude |
+| Bootstrap, Font Awesome et Quill servis en local plutôt que par CDN, et CSP sans `unsafe-inline` | Fait (1.4) |
 | Authentification à deux facteurs | À l’étude |
 | Filtres et règles de messages, recherche avancée | À l’étude |
 | Interface en français et en anglais | À l’étude |
