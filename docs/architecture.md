@@ -25,6 +25,7 @@ flowchart LR
 | `src/Session.php`, `src/LoginThrottle.php` | Cookie sécurisé, expiration d'inactivité, secret IMAP chiffré et limitation des essais |
 | `src/Controllers/` | Login, boîte, lecture, composition, recherche, Contacts, Paramètres et actions API |
 | `src/Database.php` | Ouverture unique de la base SQLite (`0600`, exceptions PDO, attente sur verrou) partagée par les préférences et le carnet |
+| `src/ThreadGrouper.php` | Regroupement en conversations (union-find sur `Message-ID`, `References`, `In-Reply-To`, repli sur le sujet de base) |
 | `src/AddressBook.php` | Carnet d'adresses par compte : validation stricte, recherche `LIKE` échappée, suggestions, import sans doublon, limites de taille |
 | `src/Preferences.php` | Préférences par utilisateur en SQLite (PDO, requêtes préparées), validation et 6 thèmes de couleur au contraste AA |
 | `src/Password/` | Interface `PasswordChanger`, pilotes `none` et `dovecot-passwdfile` (SHA512-CRYPT, écriture atomique sous verrou), politique de mot de passe |
@@ -83,6 +84,24 @@ flowchart LR
 
 Références : [docs/references.md](references.md).
 
+
+## Conversations
+
+Avec la préférence `conversations` (bouton de la liste ou Paramètres › Préférences), la liste affiche une ligne par conversation : le message le plus récent, le nombre de messages et l'état non lu du fil.
+
+```mermaid
+flowchart LR
+    L["IMAPClient::getMessages()"] -->|"Message-ID, In-Reply-To, References"| G["ThreadGrouper::group()"]
+    G --> R["Une ligne par fil (data-thread-uids)"]
+    G --> J["Bloc JSON #threadData"]
+    J --> V["conversations.js : fil dépliable à la lecture"]
+```
+
+- Regroupement : deux messages sont liés s'ils partagent un identifiant (`Message-ID` de l'un cité dans `References` ou `In-Reply-To` de l'autre, ou un ancêtre commun absent de la page) ; c'est une version simplifiée de l'[algorithme de Jamie Zawinski](https://www.jwz.org/doc/threading.html), sans arbre parent/enfant puisque le fil est affiché à plat.
+- Repli : à défaut d'en-têtes, le [sujet de base](https://www.rfc-editor.org/rfc/rfc5256#section-2.1) (sans `Re:`, `TR:`, `Fwd:`…) regroupe les messages, seulement si l'un d'eux est une réponse ; deux messages « Réunion » sans lien restent séparés.
+- Coût : les en-têtes de fil sont déjà lus par `imap_headerinfo()` ; aucune requête IMAP supplémentaire, calcul négligeable pour 25 à 100 messages (test à moins de 50 ms pour 100).
+- Actions : la sélection et la suppression rapide d'une ligne s'appliquent à tous les messages du fil présents sur la page.
+- Limites : le regroupement porte sur la page affichée et le dossier courant ; un fil coupé entre deux pages apparaît sur chacune, et une réponse rangée dans Envoyés n'apparaît pas dans le fil de la boîte de réception.
 ## Carnet d'adresses
 
 Chaque compte a ses contacts dans la table `contacts` de `storage/preferences.sqlite` ; toutes les requêtes filtrent sur le propriétaire (l'adresse de session), donc un compte ne lit ni ne modifie le carnet d'un autre.

@@ -33,6 +33,8 @@ Documentation de référence utilisée pour concevoir et vérifier WebMail Fredd
 | Soumission SMTP (port 587) | [RFC 6409](https://www.rfc-editor.org/rfc/rfc6409) · [RFC 5321](https://www.rfc-editor.org/rfc/rfc5321) |
 | STARTTLS et TLS implicite | [RFC 3207](https://www.rfc-editor.org/rfc/rfc3207) · [RFC 8314](https://www.rfc-editor.org/rfc/rfc8314) |
 | Fils de discussion (`In-Reply-To`, `References`) | [RFC 5322, section 3.6.4](https://www.rfc-editor.org/rfc/rfc5322#section-3.6.4) |
+| Sujet de base et `THREAD=REFERENCES` (IMAP) | [RFC 5256](https://www.rfc-editor.org/rfc/rfc5256) |
+| Algorithme de regroupement des messages | <https://www.jwz.org/doc/threading.html> |
 
 ## Serveur mail
 
@@ -80,6 +82,7 @@ Documentation de référence utilisée pour concevoir et vérifier WebMail Fredd
 | OWASP Cheat Sheet Series | <https://cheatsheetseries.owasp.org/> |
 | Prévention CSRF | <https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html> |
 | Requêtes préparées (injection SQL) | <https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html> |
+| Redirections non validées | <https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html> |
 | Prévention XSS | <https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html> |
 | Gestion des sessions | <https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html> |
 | Stockage des mots de passe | <https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html> |

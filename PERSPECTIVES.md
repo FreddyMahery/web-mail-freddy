@@ -2,7 +2,7 @@
 
 [README](README.md) · [Installation](docs/installation.md) · [Architecture](docs/architecture.md) · [Recette](docs/maintenance.md) · [Serveur mail](docs/serveur-mail.md)
 
-La recette isolée Postfix/Dovecot réussit ses **48 contrôles**, les 65 tests unitaires, le contrôle visuel (261 contrôles : débordement et contraste à 360, 768 et 1280 px, en apparence claire et sombre) et le style PSR-12 passent, et `composer audit` ne signale aucune faille. Ces résultats ne valident pas un autre serveur mail ni une exploitation publique.
+La recette isolée Postfix/Dovecot réussit ses **50 contrôles**, les 77 tests unitaires, le contrôle visuel (263 contrôles : débordement et contraste à 360, 768 et 1280 px, en apparence claire et sombre) et le style PSR-12 passent, et `composer audit` ne signale aucune faille. Ces résultats ne valident pas un autre serveur mail ni une exploitation publique.
 
 ## 1. Reprise depuis le dépôt
 
@@ -53,12 +53,13 @@ La recette isolée Postfix/Dovecot réussit ses **48 contrôles**, les 65 tests 
 - [x] Recette exécutée dans l’image PHP du projet ; aucune notice c-client en fin de requête.
 - [x] Apparence claire, sombre ou automatique (1.1) et interface responsive (tiroir des dossiers, vues séparées sur mobile), contrôle visuel automatique du débordement et du contraste AA.
 - [x] Carnet d’adresses (1.2) : contacts par compte en SQLite, import depuis Envoyés, API JSON protégée par session et CSRF, saisie automatique en combobox WAI-ARIA, bouton « Ajouter aux contacts ».
+- [x] Conversations (1.3) : regroupement par `References`/`In-Reply-To` puis par sujet de base, préférence et bouton de bascule, compteur, fil dépliable à la lecture.
 
 ## 4. Limites connues et pistes
 
 | Limite | Piste |
 |---|---|
-| Pas de vue en conversations : seulement une icône sur les réponses | Regrouper les messages par `References`/`In-Reply-To` |
+| Conversations regroupées sur la page affichée et dans le dossier courant (une réponse rangée dans Envoyés n’apparaît pas dans le fil de la boîte de réception) | Utiliser IMAP `THREAD=REFERENCES` quand le serveur le propose, et chercher les messages liés dans Envoyés |
 | Aperçus recalculés à chaque affichage, parties de plus de 256 Ko ignorées | Cache court par UID si les boîtes deviennent volumineuses |
 | Pièces jointes transférées non filtrées par `UPLOAD_ALLOWED_TYPES` (elles viennent de la boîte de l’utilisateur) | Appliquer le même filtre si la politique l’exige |
 | 26 avertissements PHP_CodeSniffer de lignes trop longues | Découper ces lignes progressivement |
@@ -79,7 +80,7 @@ Idées et priorités susceptibles d’évoluer ; rien de ce qui suit n’est enc
 | Mode sombre au choix (clair, sombre, automatique) | Fait (1.1) | Choix dans les Paramètres ; contraste AA vérifié par `ThemeContrastTest` et `check_ui.py` comme pour le thème clair |
 | Carnet d’adresses par utilisateur | Fait (1.2) | Contacts, import depuis Envoyés, saisie automatique dans la rédaction ; tables dans la base SQLite existante |
 | Inscription sur invitation | Prévu | Codes à usage unique avec expiration ; seulement avec le pilote `dovecot-passwdfile` (comptes virtuels), désactivée avec PAM |
-| Vue en conversations groupées | À l’étude | Regroupement par `References`/`In-Reply-To` |
+| Vue en conversations groupées | Fait (1.3) | Regroupement par `References`/`In-Reply-To` |
 | Remplacer l’extension `imap` de PHP | À l’étude | Retirée du cœur de PHP 8.4 (PECL) ; bibliothèque IMAP en PHP pour suivre les versions récentes |
 | Ressources front locales et CSP stricte | À l’étude | Bootstrap, Font Awesome, Quill sans CDN ; supprimer `unsafe-inline`/`unsafe-eval` |
 | Authentification à deux facteurs | À l’étude | TOTP, en plus du mot de passe IMAP |

@@ -5,6 +5,15 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
+## [1.3.0] - 2026-12-09
+
+### Ajouté
+
+- **Conversations** : préférence « Afficher en conversations » (Paramètres et bouton de la liste). Une ligne par fil avec le nombre de messages, regroupement par `References`/`In-Reply-To` puis par sujet de base (`ThreadGrouper`), sans requête IMAP supplémentaire.
+- Fil dépliable dans le volet de lecture (`conversations.js`), accessible au clavier ; actions groupées et suppression rapide appliquées à toute la conversation.
+- Deux fils d’exemple dans la démo (Budget, Réunion).
+- Tests : `ThreadGrouperTest` (en-têtes, ancêtre absent, repli sur le sujet, sujets de base, 100 messages en moins de 50 ms), migration de la préférence ; recette à 50 contrôles (dont l’échappement des données du fil et le refus d’un retour externe) ; contrôle visuel à 263 contrôles.
+
 ## [1.2.0] - 2026-12-09
 
 ### Ajouté
@@ -73,7 +82,8 @@ Première version publiée, issue de la reprise complète du projet.
 
 - Jetons CSRF sur toutes les mutations, session chiffrée, cookie `HttpOnly`/`SameSite`, limitation des connexions (5 échecs par IP sur 15 minutes), HTML reçu assaini.
 
-[Non publié]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.2.0...main
+[Non publié]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.3.0...main
+[1.3.0]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.0.0...v1.1.0
 [1.0.1]: https://github.com/FreddyMahery/web-mail-freddy/compare/v1.0.0...main

@@ -19,7 +19,7 @@ flowchart LR
     App -.->|"Résolution du nom mail"| DNS["DNS / BIND9"]
 ```
 
-Les mails restent sur le serveur IMAP. Le webmail les relit lors des requêtes ; il ne copie pas toute la boîte dans une base locale. Le dossier `uploads/temp/` contient des fichiers temporaires d’envoi, pas les boîtes Maildir. Seule une petite base SQLite locale (`storage/preferences.sqlite`, hors Git) garde les préférences de chaque adresse (nom affiché, signature, thème, apparence, pagination, aperçu) et son carnet d’adresses (table `contacts` : nom, adresse, notes, dates) ; jamais de mot de passe. Les tables sont créées au premier accès, sans commande de migration.
+Les mails restent sur le serveur IMAP. Le webmail les relit lors des requêtes ; il ne copie pas toute la boîte dans une base locale. Le dossier `uploads/temp/` contient des fichiers temporaires d’envoi, pas les boîtes Maildir. Seule une petite base SQLite locale (`storage/preferences.sqlite`, hors Git) garde les préférences de chaque adresse (nom affiché, signature, thème, apparence, pagination, aperçu, conversations) et son carnet d’adresses (table `contacts` : nom, adresse, notes, dates) ; jamais de mot de passe. Les tables sont créées au premier accès, sans commande de migration.
 
 ## Versions et prérequis
 
@@ -85,7 +85,7 @@ flowchart TD
 | `templates/contacts/index.html.twig` | Page Contacts : ajout, import, recherche, modification, suppression |
 | `templates/partials/` | En-tête et tiroir des dossiers partagés (boîte, composition, Paramètres) |
 | `templates/base.html.twig`, `login.html.twig`, `error.html.twig`, `message/show.html.twig` | Autres vues réellement utilisées |
-| `public/js/address-autocomplete.js`, `add-contact.js` | Saisie automatique des destinataires (combobox WAI-ARIA) et bouton « Ajouter aux contacts » |
+| `public/js/address-autocomplete.js`, `add-contact.js`, `conversations.js` | Saisie automatique des destinataires (combobox WAI-ARIA), bouton « Ajouter aux contacts », fil de conversation à la lecture |
 | `public/css/theme.css`, `common.css`, `webmail.css`, `settings.css`, `contacts.css` | Palette centrale (apparences claire et sombre par `light-dark()`, couleurs unies), styles communs, interface mail responsive et page Paramètres |
 | `docker/php/`, `compose.yaml` | Image PHP 8.2 de développement (cible `dev`) et de démo (cible `demo`) |
 | `docker/mail-demo/`, `compose.demo.yaml` | Serveur mail jetable de la démo et assemblage en une commande |

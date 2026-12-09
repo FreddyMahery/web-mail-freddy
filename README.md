@@ -22,6 +22,8 @@
 |---|---|
 | [![Page Contacts](docs/screenshots/10-contacts.png)](docs/screenshots/10-contacts.png) | [![Saisie automatique dans le champ À](docs/screenshots/11-saisie-auto.png)](docs/screenshots/11-saisie-auto.png) |
 
+[![Conversations groupées et fil dépliable](docs/screenshots/12-conversations.png)](docs/screenshots/12-conversations.png)
+
 ## Fonctionnalités
 
 - **Connexion IMAP** (IMAPS 993 ou STARTTLS) avec les comptes du serveur ; identifiant court complété par un domaine par défaut.
@@ -34,6 +36,7 @@
 - **Brouillons** enregistrés sur le serveur IMAP, repris et mis à jour sans doublon.
 - **Répondre, Répondre à tous, Transférer** : en-têtes `In-Reply-To`/`References`, pièces jointes d’origine relues sur le serveur lors d’un transfert.
 - **Recherche** dans le sujet, l’expéditeur, le destinataire et le corps.
+- **Conversations** au choix (bouton de la liste ou Paramètres) : un message et ses réponses sur une ligne avec leur nombre, regroupés par `References`/`In-Reply-To` puis par sujet ; fil dépliable à la lecture, actions groupées sur toute la conversation.
 - **Carnet d’adresses** par compte : ajout, modification, recherche, suppression, import des destinataires des messages envoyés sans doublon, bouton « Ajouter aux contacts » à la lecture et saisie automatique accessible au clavier dans À, Cc et Cci.
 - **Lu / non lu, corbeille, suppression définitive** ciblée par UID, et actions groupées.
 - **Paramètres** : nom affiché et signature, apparence, couleur principale (6 couleurs unies au contraste AA), 25/50/100 messages par page, aperçu affiché ou masqué, changement de mot de passe quand le serveur le permet.
@@ -94,7 +97,7 @@ python3 tests/integration/run.py             # recette Postfix/Dovecot jetable (
 python3 tests/ui/check_ui.py                  # démo lancée : débordement et contraste AA, clair et sombre, 360/768/1280 px
 ```
 
-La recette d’intégration démarre un Postfix/Dovecot éphémère et le webmail dans l’image PHP du projet, avec des comptes fictifs et une CA temporaire, puis exécute **48 contrôles** : TLS et CA refusée, connexion et limitation, envoi HTML et pièces jointes, copie dans Envoyés, brouillons, réponse avec en-têtes de fil, transfert avec pièces jointes, aperçu sans marquage lu, UID et dossiers, corbeille et suppression ciblée, CSRF, HTML hostile, aucune notice PHP, paramètres, apparence sombre, carnet d’adresses (CSRF, échappement, import, API, isolement entre comptes) et changement de mot de passe. Tout est nettoyé à la fin. Elle ne valide ni un autre serveur mail, ni Apache HTTPS en production, ni la délivrabilité sur Internet.
+La recette d’intégration démarre un Postfix/Dovecot éphémère et le webmail dans l’image PHP du projet, avec des comptes fictifs et une CA temporaire, puis exécute **50 contrôles** : TLS et CA refusée, connexion et limitation, envoi HTML et pièces jointes, copie dans Envoyés, brouillons, réponse avec en-têtes de fil, transfert avec pièces jointes, aperçu sans marquage lu, UID et dossiers, corbeille et suppression ciblée, CSRF, HTML hostile, aucune notice PHP, paramètres, apparence sombre, carnet d’adresses (CSRF, échappement, import, API, isolement entre comptes), conversations et changement de mot de passe. Tout est nettoyé à la fin. Elle ne valide ni un autre serveur mail, ni Apache HTTPS en production, ni la délivrabilité sur Internet.
 
 ## Architecture
 
@@ -129,7 +132,7 @@ Le projet continue d’évoluer. Voici les prochaines étapes envisagées : ce s
 | **Mode sombre au choix** (clair, sombre, automatique) dans les Paramètres, avec le même contrôle de contraste AA que le thème clair | Fait (1.1) |
 | **Carnet d’adresses** par utilisateur : contacts, import depuis les messages envoyés, saisie automatique à la rédaction, stocké dans la base SQLite existante | Fait (1.2) |
 | **Inscription sur invitation** : codes à usage unique avec expiration, réservée aux serveurs à comptes virtuels (comme la démo), désactivée avec des comptes Linux/PAM | Prévu |
-| Vue en **conversations** groupées (`References`/`In-Reply-To`) | À l’étude |
+| Vue en **conversations** groupées (`References`/`In-Reply-To`) | Fait (1.3) |
 | Remplacer l’extension `imap` de PHP (retirée du cœur de PHP 8.4) par une bibliothèque IMAP en PHP, pour suivre les versions récentes | À l’étude |
 | Bootstrap, Font Awesome et Quill servis en local plutôt que par CDN, et CSP sans `unsafe-inline` | À l’étude |
 | Authentification à deux facteurs | À l’étude |

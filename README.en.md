@@ -24,6 +24,8 @@ The interface and the detailed documentation are in French.
 |---|---|
 | [![Contacts page](docs/screenshots/10-contacts.png)](docs/screenshots/10-contacts.png) | [![Autocomplete in the To field](docs/screenshots/11-saisie-auto.png)](docs/screenshots/11-saisie-auto.png) |
 
+[![Grouped conversations and expandable thread](docs/screenshots/12-conversations.png)](docs/screenshots/12-conversations.png)
+
 ## Features
 
 - **IMAP sign-in** (IMAPS 993 or STARTTLS) with the server's own accounts; a short login is completed with a default domain.
@@ -36,6 +38,7 @@ The interface and the detailed documentation are in French.
 - **Drafts** stored on the IMAP server, resumed and updated without duplicates.
 - **Reply, Reply all, Forward**: `In-Reply-To`/`References` headers; when forwarding, the original attachments are re-read from the server.
 - **Search** in subject, sender, recipient and body.
+- **Conversations** on demand (list button or Settings): a message and its replies on one row with their count, grouped by `References`/`In-Reply-To` then by subject; expandable thread while reading, bulk actions apply to the whole conversation.
 - **Address book** per account: add, edit, search, delete, import recipients of sent messages without duplicates, an “Add to contacts” button while reading, and keyboard-accessible autocomplete in To, Cc and Bcc.
 - **Read / unread, trash, permanent delete** targeted by UID, plus bulk actions.
 - **Settings**: display name and signature, appearance, accent colour (6 solid colours with AA contrast), 25/50/100 messages per page, preview on or off, password change when the server allows it.
@@ -96,7 +99,7 @@ python3 tests/integration/run.py             # disposable Postfix/Dovecot suite 
 python3 tests/ui/check_ui.py                  # with the demo running: overflow and AA contrast, light and dark, 360/768/1280 px
 ```
 
-The integration suite starts a throwaway Postfix/Dovecot and the webmail in the project's PHP image, with fictitious accounts and a temporary CA, and runs **48 checks**: TLS and rejected CA, sign-in and throttling, HTML mail and attachments, copy to Sent, drafts, reply threading headers, forward with attachments, preview without marking as read, UIDs and folders, trash and targeted delete, CSRF, hostile HTML, no PHP notice, settings, dark appearance, address book (CSRF, escaping, import, API, isolation between accounts) and password change. Everything is cleaned up afterwards. It does not validate another mail server, Apache HTTPS in production or Internet deliverability.
+The integration suite starts a throwaway Postfix/Dovecot and the webmail in the project's PHP image, with fictitious accounts and a temporary CA, and runs **50 checks**: TLS and rejected CA, sign-in and throttling, HTML mail and attachments, copy to Sent, drafts, reply threading headers, forward with attachments, preview without marking as read, UIDs and folders, trash and targeted delete, CSRF, hostile HTML, no PHP notice, settings, dark appearance, address book (CSRF, escaping, import, API, isolation between accounts), conversations and password change. Everything is cleaned up afterwards. It does not validate another mail server, Apache HTTPS in production or Internet deliverability.
 
 ## Architecture
 
@@ -131,7 +134,7 @@ The project keeps evolving. These are the next steps under consideration: ideas 
 | **Selectable dark mode** (light, dark, automatic) in Settings, with the same AA contrast check as the light theme | Done (1.1) |
 | **Address book** per user: contacts, import from sent messages, autocomplete while composing, stored in the existing SQLite database | Done (1.2) |
 | **Invitation-only sign-up**: single-use expiring codes, only for servers with virtual accounts (like the demo), disabled with Linux/PAM accounts | Planned |
-| Grouped **conversation** view (`References`/`In-Reply-To`) | Under consideration |
+| Grouped **conversation** view (`References`/`In-Reply-To`) | Done (1.3) |
 | Replace PHP's `imap` extension (removed from PHP 8.4 core) with a pure-PHP IMAP library, to keep up with recent versions | Under consideration |
 | Bootstrap, Font Awesome and Quill served locally instead of from CDNs, and a CSP without `unsafe-inline` | Under consideration |
 | Two-factor authentication | Under consideration |
