@@ -26,6 +26,7 @@
      * Crée l'éditeur et y place le corps initial (réponse, transfert, brouillon).
      */
     function setupEditor() {
+        const LIST_FORMATS = ['blockquote', 'indent', 'list'];
         if (typeof window.Quill === 'undefined') {
             document.getElementById('editor').hidden = true;
             bodyField.hidden = false;
@@ -46,6 +47,17 @@
                     ['link', 'image'],
                     ['clean'],
                 ],
+                // Par défaut, Tab insère une tabulation : le focus resterait piégé dans
+                // l'éditeur (WCAG 2.1.2). Un gestionnaire qui renvoie true laisse le
+                // navigateur passer au champ suivant ; même nom = remplace la liaison par défaut.
+                // https://quilljs.com/docs/modules/keyboard
+                keyboard: {
+                    bindings: {
+                        tab: { key: 'Tab', handler: () => true },
+                        indent: { key: 'Tab', format: LIST_FORMATS, handler: () => true },
+                        outdent: { key: 'Tab', shiftKey: true, format: LIST_FORMATS, handler: () => true },
+                    },
+                },
             },
         });
         if (initial.value) {
@@ -56,7 +68,9 @@
                 quill.setText(initial.value);
             }
         }
-        window.setTimeout(() => quill.focus(), 100);
+        // Nouveau message ou transfert : commencer par le destinataire ; réponse : par le texte.
+        const toField = document.getElementById('toField');
+        window.setTimeout(() => (toField.value.trim() === '' ? toField.focus() : quill.focus()), 100);
     }
 
     /**

@@ -83,6 +83,12 @@
     border-radius: 4px;
 }
 
+/* Le seul changement de fond est trop discret pour la navigation au clavier (WCAG 2.4.7). */
+.form-input input:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+}
+
 .toggle-cc-bcc {
     /* Bouton (et non lien « # ») : il agit sur la page sans naviguer. */
     background: none;
@@ -128,6 +134,8 @@
 .ql-snow .ql-picker { color: var(--color-text-secondary); }
 .ql-snow .ql-picker-options { background: var(--color-surface); }
 .ql-editor.ql-blank::before { color: var(--color-text-muted); }
+/* Focus visible dans la zone de texte (le contenteditable n'a pas d'anneau propre). */
+.ql-container.ql-snow:focus-within { outline: 3px solid var(--color-primary); outline-offset: -1px; }
 
 .ql-container {
     border-bottom-left-radius: 4px;
