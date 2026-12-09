@@ -167,6 +167,42 @@
             font-size: 13px;
         }
         
+        .forwarded-attachments {
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin: 0 0 16px 0;
+            background: var(--color-surface-alt);
+        }
+
+        .forwarded-attachments legend {
+            float: none;
+            width: auto;
+            padding: 0 6px;
+            margin: 0;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        .forwarded-hint {
+            margin: 4px 0 8px 0;
+            font-size: 0.85rem;
+            color: var(--color-text-secondary);
+        }
+
+        .forwarded-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .forwarded-size {
+            color: var(--color-text-muted);
+            font-size: 0.85rem;
+        }
+
         .attachment-item .remove {
             color: var(--color-danger);
             cursor: pointer;
@@ -316,6 +352,21 @@
                 <textarea name="body" id="bodyField" style="display: none;" aria-label="Contenu du message"></textarea>
                 <textarea id="initialBody" hidden>{{ body|default('') }}</textarea>
             </div>
+
+            {% if forward_attachments %}
+            <fieldset class="forwarded-attachments">
+                <legend><i class="fas fa-share"></i> Pièces jointes du message d'origine</legend>
+                <p class="forwarded-hint">Décochez une pièce jointe pour ne pas la transférer.</p>
+                {% for attachment in forward_attachments %}
+                <label class="attachment-item forwarded-item">
+                    <input type="checkbox" name="forward_parts[]" value="{{ attachment.part }}" checked>
+                    <i class="fas fa-file" aria-hidden="true"></i>
+                    <span>{{ attachment.filename }}</span>
+                    <span class="forwarded-size">({{ attachment.size > 1048576 ? ((attachment.size / 1048576)|round(1) ~ ' Mo') : (attachment.size > 1024 ? ((attachment.size / 1024)|round(1) ~ ' Ko') : (attachment.size ~ ' o')) }})</span>
+                </label>
+                {% endfor %}
+            </fieldset>
+            {% endif %}
 
             <div class="attachments-area" id="dropZone" onclick="document.getElementById('fileInput').click()">
                 <i class="fas fa-paperclip" style="font-size: 24px; color: var(--color-primary);"></i>

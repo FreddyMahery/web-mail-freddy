@@ -97,7 +97,13 @@ class ComposeController extends BaseController
                     $uid = (int)$_GET['forward'];
                     $original = $imapClient->getMessage($uid);
                     
-                    $messageData['subject'] = 'Fwd: ' . $original['subject'];
+                    $messageData['subject'] = preg_match('/^(fwd?|tr)\s*:/i', $original['subject'])
+                        ? $original['subject'] : 'Fwd: ' . $original['subject'];
+                    // Les pièces jointes restent sur le serveur IMAP : seul leur
+                    // numéro de partie transite par le formulaire.
+                    $messageData['forward_uid'] = $uid;
+                    $messageData['forward_folder'] = $imapClient->getCurrentFolder();
+                    $messageData['forward_attachments'] = $original['attachments'];
                     $messageData['body'] = "\n\n--- Message transféré ---\n"
                         . "De: " . $original['from'] . "\n"
                         . "Date: " . $original['date'] . "\n"
@@ -158,6 +164,7 @@ class ComposeController extends BaseController
                 throw new \Exception('Destinataire ou sujet invalide');
             }
             $attachments = $this->handleAttachments();
+            $attachments = array_merge($attachments, $this->forwardedAttachments($credentials, $attachments));
             $mailData = [
                 'from' => ['email' => Session::getEmailAddress() ?? $credentials['username'], 'name' => Session::getUsername()],
                 'to' => $to, 'cc' => $cc, 'bcc' => $bcc,
@@ -217,6 +224,74 @@ class ComposeController extends BaseController
             $result[] = $email;
         }
         return array_values(array_unique($result));
+    }
+
+    /**
+     * Pièces jointes du message transféré, relues sur le serveur IMAP de
+     * l'utilisateur connecté (ses identifiants de session) : le navigateur
+     * n'envoie que l'UID, le dossier et les numéros de partie conservés.
+     */
+    private function forwardedAttachments(array $credentials, array $uploaded): array
+    {
+        $uid = filter_var($_POST['forward_uid'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $parts = $_POST['forward_parts'] ?? [];
+        if (!$uid || !is_array($parts) || $parts === []) {
+            return [];
+        }
+        $parts = array_values(array_unique(array_filter(array_map('strval', $parts),
+            fn($part) => preg_match('/^[1-9][0-9]*(?:\.[1-9][0-9]*)*$/D', $part) === 1)));
+        if (count($parts) > 20) {
+            throw new \Exception('Trop de pièces jointes transférées');
+        }
+        $maxSize = (int)($_ENV['UPLOAD_MAX_SIZE'] ?? 10485760);
+        $total = 0;
+        foreach ($uploaded as $attachment) {
+            $total += (int)@filesize($attachment['path']);
+        }
+        $directory = dirname(__DIR__, 2) . '/uploads/temp';
+        if (!is_dir($directory) && !mkdir($directory, 0700, true) && !is_dir($directory)) {
+            throw new \Exception('Stockage temporaire indisponible');
+        }
+        $imapClient = new \Freddy\Webmail\IMAPClient(
+            $_ENV['MAIL_IMAP_HOST'], (int)$_ENV['MAIL_IMAP_PORT'], $_ENV['MAIL_IMAP_SECURITY']
+        );
+        $imapClient->connect($credentials['username'], $credentials['password']);
+        $result = [];
+        try {
+            $imapClient->selectFolder((string)($_POST['forward_folder'] ?? 'INBOX'));
+            $types = [];
+            foreach ($imapClient->getMessage((int)$uid)['attachments'] as $known) {
+                $types[$known['part']] = $known['type'];
+            }
+            foreach ($parts as $part) {
+                if (!isset($types[$part])) {
+                    throw new \Exception('Pièce jointe transférée introuvable');
+                }
+                $attachment = $imapClient->getAttachment((int)$uid, $part);
+                $size = strlen($attachment['bytes']);
+                $total += $size;
+                if ($size > $maxSize || $total > 25 * 1024 * 1024) {
+                    throw new \Exception('Pièces jointes transférées trop volumineuses');
+                }
+                $stored = $directory . '/' . bin2hex(random_bytes(16));
+                if (file_put_contents($stored, $attachment['bytes'], LOCK_EX) !== $size) {
+                    @unlink($stored);
+                    throw new \Exception('Impossible de préparer la pièce jointe transférée');
+                }
+                chmod($stored, 0600);
+                $name = preg_replace('/[\x00-\x1f\x7f]/', '_', basename(str_replace('\\', '/', $attachment['filename'])));
+                $type = preg_match('#^[a-z0-9.+-]+/[a-z0-9.+-]+$#i', $types[$part]) ? $types[$part] : 'application/octet-stream';
+                $result[] = ['path' => $stored, 'name' => $name !== '' ? $name : 'piece-jointe', 'type' => $type];
+            }
+            return $result;
+        } catch (\Throwable $e) {
+            foreach ($result as $attachment) {
+                @unlink($attachment['path']);
+            }
+            throw $e;
+        } finally {
+            $imapClient->disconnect();
+        }
     }
 
     /**
