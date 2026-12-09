@@ -269,7 +269,8 @@
         <div class="user-menu">
             <div class="user-info">
                 {% set shown_name = user_prefs.display_name ?: username|default('Utilisateur') %}
-                <span class="user-avatar">{{ shown_name|slice(0, 2)|upper }}</span>
+                {% set name_parts = shown_name|split(' ')|filter(w => w != '') %}
+                <span class="user-avatar">{{ (name_parts|length > 1 ? name_parts[0]|first ~ name_parts[1]|first : shown_name|slice(0, 2))|upper }}</span>
                 <span class="user-name" title="{{ username|default('') }}">{{ shown_name }}</span>
             </div>
             <button class="btn-icon" title="Retour à la boîte de réception" onclick="window.location.href='/mailbox'">
