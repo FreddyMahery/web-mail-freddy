@@ -414,7 +414,8 @@ def main() -> int:
                                                                    "theme": "framboise", "per_page": "50", "show_preview": "1"})
             check("Paramètres refusés sans CSRF", status == 200 and status_no_csrf == 403, str(status_no_csrf))
             check("Paramètres enregistrés", 'value="Carol Lab"' in saved.decode() and 'value="framboise" checked' in prefs_page.decode()
-                  and b"#be123c" in request(carol, base, "/mailbox")[2] and b"Laboratoire" in request(carol, base, "/compose")[2])
+                  and b"/theme/framboise.css" in request(carol, base, "/mailbox")[2]
+                  and b"#be123c" in request(carol, base, "/theme/framboise.css")[2] and b"Laboratoire" in request(carol, base, "/compose")[2])
             # Apparence : posée par le serveur sur <html data-theme>, refusée si inconnue.
             _, _, dark_page = request(carol, base, "/settings", {"csrf_token": token(settings), "section": "preferences",
                                                                   "theme": "framboise", "appearance": "dark", "per_page": "50",
@@ -504,6 +505,16 @@ def main() -> int:
                   and b"</script><b>x" not in grouped, f"{landed} {len(members)}")
             request(carol, base, "/settings/conversations", {"csrf_token": toggle_token, "return": "/mailbox"})
             _, _, flat = request(carol, base, "/mailbox")
+            # CSP stricte : aucune source externe ni 'unsafe-inline', ressources locales servies.
+            csp_page = urllib.request.urlopen(base + "/", timeout=30)
+            csp_value = csp_page.headers.get("Content-Security-Policy", "")
+            assets_ok = all(request(carol, base, path)[0] == 200 for path in (
+                "/assets/bootstrap-5.3.9/css/bootstrap.min.css", "/assets/fontawesome-6.7.2/webfonts/fa-solid-900.woff2",
+                "/assets/quill-2.0.3/quill.js", "/js/app.js", "/js/compose.js"))
+            check("CSP stricte, en-têtes de sécurité et ressources locales",
+                  "script-src 'self';" in csp_value and "unsafe" not in csp_value and "http" not in csp_value
+                  and csp_page.headers.get("Referrer-Policy") == "no-referrer"
+                  and "camera=()" in csp_page.headers.get("Permissions-Policy", "") and assets_ok, csp_value[:120])
             check("Conversations : retour à la liste message par message", b'id="threadData"' not in flat and b'aria-pressed="false"' in flat)
             # The network/TLS diagnostic must accept the explicitly trusted lab CA.
             diagnostic = subprocess.run(["docker", "exec", APP_CONTAINER, "php", "bin/check-mail.php"], capture_output=True, text=True)
