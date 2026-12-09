@@ -73,7 +73,16 @@ The interface and the detailed documentation are in French.
 docker compose -f compose.demo.yaml up --build
 ```
 
-Open <http://127.0.0.1:8001> and sign in as `alice@demo.test` or `bob@demo.test`, password `demo` — **a demonstration password only**. The demo ships a throwaway Postfix/Dovecot (virtual accounts, certificate generated at start-up, a few sample messages); `docker compose -f compose.demo.yaml down -v` wipes everything.
+Open <http://127.0.0.1:8001> and sign in with one of the accounts below. The demo ships a throwaway Postfix/Dovecot (virtual accounts, certificate generated at start-up, a few sample messages); `docker compose -f compose.demo.yaml down -v` wipes everything.
+
+### Test accounts
+
+| Account | Password | Contents |
+|---|---|---|
+| `alice@demo.test` (or `alice`) | `demo` | Sample messages, a conversation thread in Sent, 3 contacts |
+| `bob@demo.test` (or `bob`) | `demo` | Sample messages, 3 contacts; exchanges with alice to try sending and replying |
+
+> These accounts are **throwaway and specific to the Docker demo**: they only exist in the Postfix/Dovecot of `compose.demo.yaml` and are recreated on every `down -v`. The `demo` password protects nothing else; never reuse it. With a real server, the webmail uses that server's own accounts, configured in `.env` (and `compose.override.yaml` for a private CA): see below and the [installation guide](docs/installation.md) (French).
 
 ## Quick start with your own mail server (Docker)
 

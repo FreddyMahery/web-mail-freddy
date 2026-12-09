@@ -71,7 +71,16 @@
 docker compose -f compose.demo.yaml up --build
 ```
 
-Ouvrir <http://127.0.0.1:8001> et se connecter avec `alice@demo.test` ou `bob@demo.test`, mot de passe `demo` — **mot de passe de démonstration uniquement**. La démo embarque un Postfix/Dovecot jetable (comptes virtuels, certificat généré au démarrage, quelques échanges d’exemple) ; `docker compose -f compose.demo.yaml down -v` efface tout.
+Ouvrir <http://127.0.0.1:8001> et se connecter avec un des comptes ci-dessous. La démo embarque un Postfix/Dovecot jetable (comptes virtuels, certificat généré au démarrage, quelques échanges d’exemple) ; `docker compose -f compose.demo.yaml down -v` efface tout.
+
+### Comptes de test
+
+| Compte | Mot de passe | Contenu |
+|---|---|---|
+| `alice@demo.test` (ou `alice`) | `demo` | Messages d’exemple, fil de conversation dans Envoyés, 3 contacts |
+| `bob@demo.test` (ou `bob`) | `demo` | Messages d’exemple, 3 contacts ; échange avec alice pour tester l’envoi et la réponse |
+
+> Ces comptes sont **jetables et propres à la démo Docker** : ils n’existent que dans le Postfix/Dovecot de `compose.demo.yaml` et sont recréés à chaque `down -v`. Le mot de passe `demo` ne protège rien d’autre ; ne le réutilisez nulle part. Pour un vrai serveur, le webmail utilise les comptes de ce serveur, configurés dans `.env` (et `compose.override.yaml` pour une CA privée) : voir ci-dessous et le [guide d’installation](docs/installation.md).
 
 ## Démarrage avec votre serveur mail (Docker)
 

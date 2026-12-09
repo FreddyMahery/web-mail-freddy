@@ -5,6 +5,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [
 
 ## [Non publié]
 
+### Documentation
+
+- Encadré des comptes de démonstration dans les README (alice et bob, mot de passe `demo`, propres à la démo Docker).
+
 ## [1.4.1] - 2026-12-09
 
 Version de clôture : vérification complète sur un clone neuf, correctifs d’accessibilité et de connexion.
