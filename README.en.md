@@ -129,21 +129,23 @@ Messages stay on the IMAP server: no local copy of the mailboxes. A small SQLite
 
 ## Roadmap
 
-The project keeps evolving. These are the next steps under consideration: ideas and priorities, **not features that already exist**, and they may change.
+**Already shipped**: dark appearance (1.1), address book (1.2), grouped conversations (1.3), local assets and strict CSP (1.4); see the [changelog](CHANGELOG.md) (French) for details.
+
+What is still being considered: ideas and priorities, **not available features**, and they may change.
 
 | Item | Status |
 |---|---|
-| **Selectable dark mode** (light, dark, automatic) in Settings, with the same AA contrast check as the light theme | Done (1.1) |
-| **Address book** per user: contacts, import from sent messages, autocomplete while composing, stored in the existing SQLite database | Done (1.2) |
-| **Invitation-only sign-up**: single-use expiring codes, only for servers with virtual accounts (like the demo), disabled with Linux/PAM accounts | Planned |
-| Grouped **conversation** view (`References`/`In-Reply-To`) | Done (1.3) |
-| Replace PHP's `imap` extension (removed from PHP 8.4 core) with a pure-PHP IMAP library, to keep up with recent versions | Under consideration |
-| Bootstrap, Font Awesome and Quill served locally instead of from CDNs, and a CSP without `unsafe-inline` | Done (1.4) |
-| Two-factor authentication | Under consideration |
-| Message filters and rules, advanced search | Under consideration |
+| Two-factor authentication (TOTP) | Under consideration |
 | User interface in French and English | Under consideration |
-| End-to-end tests (demo and visual check) in CI | Under consideration |
+| Replace PHP's `imap` extension (removed from PHP 8.4 core) with a pure-PHP IMAP library | Under consideration |
+| End-to-end tests (Docker demo and visual check) in CI | Under consideration |
+| Message filters and rules (Sieve), advanced search | Under consideration |
+| Conversations through IMAP `THREAD=REFERENCES`, including replies stored in Sent | Under consideration |
+| Contact groups, vCard import and export | Under consideration |
 | Preview cache, filtering of forwarded attachments | Under consideration |
+| Automated updates of the files in `public/assets` (script or Dependabot) | Under consideration |
+| Dark appearance on the sign-in page (before any saved preference) | Under consideration |
+| Invitation-only sign-up: single-use codes, only with virtual accounts (`dovecot-passwdfile` driver) | Low priority |
 
 Details and known limitations are in [PERSPECTIVES.md](PERSPECTIVES.md) (French). Have an idea or a need? [Open an issue](https://github.com/FreddyMahery/web-mail-freddy/issues).
 

@@ -2,7 +2,7 @@
 
 [README](README.md) · [Installation](docs/installation.md) · [Architecture](docs/architecture.md) · [Recette](docs/maintenance.md) · [Serveur mail](docs/serveur-mail.md)
 
-La recette isolée Postfix/Dovecot réussit ses **51 contrôles**, les 112 tests unitaires, le contrôle visuel (263 contrôles : débordement et contraste à 360, 768 et 1280 px, en apparence claire et sombre) et le style PSR-12 passent, et `composer audit` ne signale aucune faille. Ces résultats ne valident pas un autre serveur mail ni une exploitation publique.
+La recette isolée Postfix/Dovecot réussit ses **51 contrôles**, les 114 tests unitaires, le contrôle visuel (263 contrôles : débordement et contraste à 360, 768 et 1280 px, en apparence claire et sombre) et le style PSR-12 passent, et `composer audit` ne signale aucune faille. Ces résultats ne valident pas un autre serveur mail ni une exploitation publique.
 
 ## 1. Reprise depuis le dépôt
 
@@ -63,8 +63,10 @@ La recette isolée Postfix/Dovecot réussit ses **51 contrôles**, les 112 tests
 | Conversations regroupées sur la page affichée et dans le dossier courant (une réponse rangée dans Envoyés n’apparaît pas dans le fil de la boîte de réception) | Utiliser IMAP `THREAD=REFERENCES` quand le serveur le propose, et chercher les messages liés dans Envoyés |
 | Aperçus recalculés à chaque affichage, parties de plus de 256 Ko ignorées | Cache court par UID si les boîtes deviennent volumineuses |
 | Pièces jointes transférées non filtrées par `UPLOAD_ALLOWED_TYPES` (elles viennent de la boîte de l’utilisateur) | Appliquer le même filtre si la politique l’exige |
-| 26 avertissements PHP_CodeSniffer de lignes trop longues | Découper ces lignes progressivement |
+| 34 avertissements PHP_CodeSniffer de lignes trop longues (aucune erreur) | Découper ces lignes progressivement |
 | Pas de gestion des dossiers personnels ; carnet sans groupes ni import vCard | Fonctionnalités à concevoir |
+| Page de connexion toujours en apparence claire | Suivre `prefers-color-scheme` avant la connexion |
+| Ressources de `public/assets` mises à jour à la main ; `composer audit` ne les couvre pas | Procédure dans `docs/installation.md` ; automatisation envisagée |
 | Le contrôle visuel `tests/ui/check_ui.py` demande Chrome et ne tourne pas en CI | L’ajouter à la CI avec la démo Docker |
 | Mot de passe non modifiable depuis le webmail avec des comptes système PAM (pilote `none`) | Passer le serveur en utilisateurs virtuels, ou ajouter un pilote dédié (par exemple via un service d’administration) |
 | Pas d’inscription publique (risque de spam sur un serveur mail) | Inscription sur invitation, seulement avec des utilisateurs virtuels |
@@ -73,21 +75,23 @@ La recette isolée Postfix/Dovecot réussit ses **51 contrôles**, les 112 tests
 
 ## 5. Prochaines étapes
 
-Idées et priorités susceptibles d’évoluer ; rien de ce qui suit n’est encore disponible. Même liste que la section [Perspectives du README](README.md#perspectives).
+Déjà livré, et donc retiré de cette liste : apparence sombre (1.1), carnet d’adresses (1.2), conversations groupées (1.3), ressources locales et CSP stricte (1.4) — voir la section 3 et le [CHANGELOG](CHANGELOG.md).
+
+Ce qui suit n’est **pas encore disponible** ; les priorités peuvent évoluer. Même liste que la section [Perspectives du README](README.md#perspectives).
 
 | Piste | Statut | Notes |
 |---|---|---|
-| Mode sombre au choix (clair, sombre, automatique) | Fait (1.1) | Choix dans les Paramètres ; contraste AA vérifié par `ThemeContrastTest` et `check_ui.py` comme pour le thème clair |
-| Carnet d’adresses par utilisateur | Fait (1.2) | Contacts, import depuis Envoyés, saisie automatique dans la rédaction ; tables dans la base SQLite existante |
-| Inscription sur invitation | Prévu | Codes à usage unique avec expiration ; seulement avec le pilote `dovecot-passwdfile` (comptes virtuels), désactivée avec PAM |
-| Vue en conversations groupées | Fait (1.3) | Regroupement par `References`/`In-Reply-To` |
-| Remplacer l’extension `imap` de PHP | À l’étude | Retirée du cœur de PHP 8.4 (PECL) ; bibliothèque IMAP en PHP pour suivre les versions récentes |
-| Ressources front locales et CSP stricte | Fait (1.4) | Bootstrap, Font Awesome, Quill sans CDN ; supprimer `unsafe-inline`/`unsafe-eval` |
 | Authentification à deux facteurs | À l’étude | TOTP, en plus du mot de passe IMAP |
-| Filtres, règles et recherche avancée | À l’étude | Côté serveur (Sieve) si disponible |
 | Interface en français et en anglais | À l’étude | Traductions Twig |
-| Tests de bout en bout dans la CI | À l’étude | Démo Docker + `tests/ui/check_ui.py` |
+| Remplacer l’extension `imap` de PHP | À l’étude | Retirée du cœur de PHP 8.4 (PECL) ; bibliothèque IMAP en PHP |
+| Tests de bout en bout dans la CI | À l’étude | Démo Docker + `tests/ui/check_ui.py` (Chrome) |
+| Filtres, règles et recherche avancée | À l’étude | Côté serveur (Sieve) si disponible ; critères combinés, dates |
+| Conversations par `THREAD=REFERENCES` | À l’étude | Fil complet, réponses rangées dans Envoyés comprises |
+| Groupes de contacts et vCard | À l’étude | Import/export RFC 6350 |
 | Cache des aperçus, filtrage des pièces jointes transférées | À l’étude | Voir les limites ci-dessus |
+| Mise à jour automatisée de `public/assets` | À l’étude | Script `npm pack` + `assets.lock.json`, ou Dependabot |
+| Apparence sombre sur la page de connexion | À l’étude | Aucune préférence n’est connue avant la connexion : suivre le réglage de l’appareil |
+| Inscription sur invitation | Basse priorité | Codes à usage unique avec expiration ; seulement avec le pilote `dovecot-passwdfile` (comptes virtuels), désactivée avec PAM |
 
 Pour proposer une idée : [ouvrir une issue](https://github.com/FreddyMahery/web-mail-freddy/issues).
 
@@ -95,7 +99,7 @@ Pour proposer une idée : [ouvrir une issue](https://github.com/FreddyMahery/web
 
 ```mermaid
 flowchart TD
-    A["Code corrigé et recette 43/43 sur comptes fictifs"] --> B["Clone neuf et contrôles locaux"]
+    A["Code corrigé et recette 51/51 sur comptes fictifs"] --> B["Clone neuf et contrôles locaux"]
     B --> C["Serveur cible : DNS, TLS, Dovecot, Postfix, UIDPLUS"]
     C --> D["Apache HTTPS et droits de stockage"]
     D --> E["Parcours navigateur Alice/Bob et pannes contrôlées"]
