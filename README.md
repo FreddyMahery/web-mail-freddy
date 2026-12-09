@@ -2,7 +2,7 @@
 
 Webmail personnel en PHP, développé pour consulter un serveur Dovecot et envoyer des messages par Postfix. Le navigateur affiche une interface Twig ; PHP communique avec IMAP et SMTP. Le projet n’installe pas les services mail et ne crée pas de comptes. LDAP n’intervient pas dans cette architecture.
 
-**État du projet : en développement.** La recette isolée Postfix/Dovecot du 17 octobre 2026 a réussi **28 contrôles sur 28** (30 sur 30 depuis le 9 décembre 2026, avec la création des dossiers spéciaux absents), dont UID et dossiers, MIME, brouillons, CSRF, TLS et suppression ciblée. Cette recette ne valide pas automatiquement un autre serveur mail, Apache/HTTPS en production ou la délivrabilité Internet. Voir la [validation](docs/maintenance.md#validation-après-corrections--17-octobre-2026) et les [travaux restants](PERSPECTIVES.md).
+**État du projet : en développement.** La recette isolée Postfix/Dovecot du 17 octobre 2026 a réussi **28 contrôles sur 28** (33 sur 33 depuis le 9 décembre 2026 : création des dossiers spéciaux absents, aperçu sans marquage lu, transfert des pièces jointes, en-têtes de réponse), dont UID et dossiers, MIME, brouillons, CSRF, TLS et suppression ciblée. Cette recette ne valide pas automatiquement un autre serveur mail, Apache/HTTPS en production ou la délivrabilité Internet. Voir la [validation](docs/maintenance.md#validation-après-corrections--17-octobre-2026) et les [travaux restants](PERSPECTIVES.md).
 
 ## Parcours de lecture
 
@@ -219,6 +219,8 @@ docker compose run --rm app composer check
 Ouvrir `http://127.0.0.1:8000` (port modifiable : `APP_PORT=8081 docker compose up -d`). Les commandes Composer (`composer test`, `composer audit`, `composer check-mail`…) se lancent de la même façon. Arrêter avec `docker compose down`.
 
 Si le serveur mail tourne sur l’hôte lui-même avec une CA privée, copier `compose.override.example.yaml` en `compose.override.yaml` (ignoré par Git), y remplacer le nom du serveur et le chemin du certificat, puis mettre `MAIL_TLS_CA_FILE=/certs/mail-ca.crt` dans `.env`. Docker charge ce fichier automatiquement ; vérifier avec `docker compose exec app composer check-mail`.
+
+Style du code : `docker compose run --rm app composer cs` (PSR-12 sur `src/`, voir `phpcs.xml`). Les captures de l’interface sont dans [docs/screenshots](docs/screenshots/).
 
 ## 5. Publier dans Apache sur un réseau de laboratoire
 
