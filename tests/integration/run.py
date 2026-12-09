@@ -5,6 +5,7 @@ Le webmail tourne dans l'image PHP du projet (docker/php/Dockerfile, cible dev)
 pour disposer des mêmes extensions qu'en développement (imap, pdo_sqlite…)."""
 from __future__ import annotations
 import email
+import email.utils
 import html
 from email.message import EmailMessage
 from email import policy
@@ -485,6 +486,25 @@ def main() -> int:
             check("Contacts : carnets isolés entre comptes, suppression par le propriétaire",
                   json.loads(other)["contacts"] == [] and b"obrien@lab.test" in after_attack
                   and "Contact supprimé".encode() in deleted_page and b"obrien@lab.test" not in deleted_page)
+            # Conversations : réponse reliée par References, sujet hostile, retour de redirection contrôlé.
+            thread_subject = "Fil-" + SUFFIX + " </script><b>x"
+            store = imap("carol")
+            for number, extra in ((1, ""), (2, f"In-Reply-To: <fil1-{SUFFIX}@lab.test>\r\nReferences: <fil1-{SUFFIX}@lab.test>\r\n")):
+                raw = (f"From: Alice <alice@lab.test>\r\nTo: carol@lab.test\r\nSubject: {'Re: ' if number == 2 else ''}{thread_subject}\r\n"
+                       f"Message-ID: <fil{number}-{SUFFIX}@lab.test>\r\n{extra}Date: {email.utils.formatdate()}\r\n\r\nMessage {number}\r\n")
+                store.append("INBOX", None, None, raw.encode())
+            store.logout()
+            toggle_token = token(request(carol, base, "/mailbox")[2])
+            _, landed, grouped = request(carol, base, "/settings/conversations", {"csrf_token": toggle_token, "return": "//evil.test/x"})
+            data = re.search(rb'id="threadData">(.*?)</script>', grouped, re.S)
+            threads = json.loads(data.group(1)) if data else {}
+            members = [m for t in threads.values() for m in t if thread_subject in m["subject"]]
+            check("Conversations : réponse regroupée avec son message, compteur et données échappées",
+                  landed.endswith("/mailbox") and b'aria-pressed="true"' in grouped and len(members) == 2
+                  and b"</script><b>x" not in grouped, f"{landed} {len(members)}")
+            request(carol, base, "/settings/conversations", {"csrf_token": toggle_token, "return": "/mailbox"})
+            _, _, flat = request(carol, base, "/mailbox")
+            check("Conversations : retour à la liste message par message", b'id="threadData"' not in flat and b'aria-pressed="false"' in flat)
             # The network/TLS diagnostic must accept the explicitly trusted lab CA.
             diagnostic = subprocess.run(["docker", "exec", APP_CONTAINER, "php", "bin/check-mail.php"], capture_output=True, text=True)
             check("Diagnostic TLS IMAP/SMTP validé", diagnostic.returncode == 0, diagnostic.stderr[-200:])

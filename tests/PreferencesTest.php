@@ -74,6 +74,15 @@ final class PreferencesTest extends TestCase
         $this->assertSame('dark', $this->store->get('alice@demo.test')['appearance'], 'les autres champs sont conservés');
     }
 
+    public function testConversationsAreOffByDefaultAndSaved(): void
+    {
+        $this->assertFalse($this->store->get('alice@demo.test')['conversations']);
+        $this->store->save('alice@demo.test', ['conversations' => '1']);
+        $this->assertTrue($this->store->get('alice@demo.test')['conversations']);
+        $this->store->save('alice@demo.test', ['conversations' => '0', 'theme' => 'vert']);
+        $this->assertFalse($this->store->get('alice@demo.test')['conversations']);
+    }
+
     public function testDatabaseFromVersionOneIsMigrated(): void
     {
         // Base de la version 1.0 : pas de colonne appearance.
@@ -90,6 +99,8 @@ final class PreferencesTest extends TestCase
         $this->assertSame('bleu', $prefs['theme']);
         $this->assertSame('light', $prefs['appearance']);
         $this->assertSame('auto', $store->save('bob@demo.test', ['appearance' => 'auto'])['appearance']);
+        $this->assertFalse($prefs['conversations'], 'colonne conversations ajoutée en 1.3, désactivée');
+        $this->assertTrue($store->save('bob@demo.test', ['conversations' => '1'])['conversations']);
     }
 
     public function testThemeCssContainsOnlyPaletteColours(): void

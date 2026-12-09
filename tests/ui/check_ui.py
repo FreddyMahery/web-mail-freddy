@@ -10,8 +10,9 @@ chaque largeur (360, 768, 1280 px) et chaque apparence (claire, sombre) :
     textes).
 Puis, pour chacun des 6 thèmes dans les deux apparences, le contraste de la
 boîte de réception, de la lecture et des Paramètres à 360 et 1280 px, et
-l’apparence « automatique » avec un système réglé en sombre, et la saisie
-automatique des destinataires au clavier (motif combobox WAI-ARIA).
+l’apparence « automatique » avec un système réglé en sombre, la saisie
+automatique des destinataires au clavier (motif combobox WAI-ARIA) et le fil
+d’une conversation dans le volet de lecture.
 Les captures sont enregistrées si --screenshots DIR est donné.
 
 Contraste : https://www.w3.org/TR/WCAG22/#contrast-minimum
@@ -240,6 +241,25 @@ def main():
                         browser.goto(args.base + f"/settings?section={section}")
                         contrast(f"{theme} {appearance} {section} {width}px")
                 browser.size(1280)
+
+        # Conversations : bascule depuis la liste, fil dépliable dans le volet de lecture.
+        # Le dossier Envoyés d'alice contient deux fils de la démo (Budget, Réunion).
+        browser.goto(args.base + "/mailbox/folder/Sent", settle=1.2)
+        browser.js("document.querySelector('.conversations-toggle').submit()")
+        browser.wait_load(1.5)
+        browser.js("document.querySelector('.email-item[data-thread-uids]')?.click()")
+        time.sleep(1.5)
+        browser.js("(() => { const d = document.querySelector('details.conversation'); if (d) d.open = true; })()")
+        state = json.loads(browser.js(
+            "JSON.stringify({rows: document.querySelectorAll('.email-item[data-thread-uids]').length,"
+            " entries: document.querySelectorAll('.conversation-entry').length,"
+            " current: document.querySelectorAll('.conversation-entry[aria-current=true]').length})"))
+        record("conversations : fil regroupé et dépliable à la lecture",
+               state["rows"] > 0 and state["entries"] >= 2 and state["current"] == 1, str(state))
+        failures = json.loads(browser.js(CONTRAST_JS))
+        record("conversations : contraste AA", not failures, "; ".join(failures))
+        browser.js("document.querySelector('.conversations-toggle').submit()")
+        browser.wait_load(1.5)
 
         # Saisie automatique : « bo » propose un contact de la démo, ↓ puis Entrée l'insère.
         browser.goto(args.base + "/compose", settle=1.2)
