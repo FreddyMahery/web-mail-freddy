@@ -19,6 +19,15 @@ class SMTPClient
     private $authRequired;
     private ?string $lastMimeMessage = null;
 
+    /**
+     * Prépare l'envoi SMTP (aucune connexion réseau ici).
+     *
+     * @param string $host         Serveur SMTP.
+     * @param int    $port         587 (STARTTLS) ou 465 (TLS implicite).
+     * @param string $security     « starttls »/« tls » ou « ssl » ; tout autre transport est refusé à l'envoi.
+     * @param bool   $authRequired Authentification SMTP obligatoire.
+     * @see https://github.com/PHPMailer/PHPMailer PHPMailer
+     */
     public function __construct(
         string $host,
         int $port = 587,
@@ -205,6 +214,11 @@ class SMTPClient
         return implode(' ', array_slice($ids, -$max));
     }
 
+    /**
+     * MIME complet du dernier message envoyé, pour la copie dans Envoyés.
+     *
+     * @return string|null null si rien n'a encore été envoyé.
+     */
     public function getLastMimeMessage(): ?string
     {
         return $this->lastMimeMessage;

@@ -12,6 +12,16 @@ final class HtmlSanitizer
     private const TAGS = ['p', 'div', 'span', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'ul', 'ol', 'li', 'blockquote', 'pre', 'code', 'a', 'h1', 'h2', 'h3', 'h4', 'hr', 'table', 'thead', 'tbody', 'tr', 'th', 'td'];
     private const DROP_CONTENT = ['script', 'style', 'iframe', 'object', 'embed', 'form', 'input', 'button', 'svg', 'math', 'video', 'audio', 'meta', 'link', 'base'];
 
+    /**
+     * Nettoie le HTML d'un message reçu par liste blanche d'éléments et d'attributs.
+     *
+     * Scripts, styles, formulaires, médias et images distantes sont retirés ; les liens
+     * ne gardent que http(s) et mailto.
+     *
+     * @param string $html HTML brut du message.
+     * @return string HTML sûr à insérer dans la page.
+     * @see https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html
+     */
     public static function clean(string $html): string
     {
         $document = new DOMDocument('1.0', 'UTF-8');

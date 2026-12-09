@@ -14,6 +14,12 @@ abstract class BaseController
 {
     protected $twig;
 
+    /**
+     * Prépare Twig (cache en production) et ses variables globales : nom de l'application,
+     * mode démo, préférences et feuille du thème de l'utilisateur.
+     *
+     * @see https://twig.symfony.com/doc/3.x/api.html Environnement Twig
+     */
     public function __construct()
     {
         // Initialiser Twig

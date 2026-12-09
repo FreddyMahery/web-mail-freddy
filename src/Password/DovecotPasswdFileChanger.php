@@ -12,21 +12,37 @@ namespace Freddy\Webmail\Password;
  */
 class DovecotPasswdFileChanger implements PasswordChanger
 {
+    /**
+     * @param string $path Fichier passwd-file de Dovecot (PASSWORD_PASSWDFILE_PATH).
+     * @see https://doc.dovecot.org/configuration_manual/authentication/passwd_file/
+     */
     public function __construct(private string $path)
     {
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function isAvailable(): bool
     {
         return $this->path !== '' && is_file($this->path) && is_readable($this->path)
             && is_writable(dirname($this->path));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function unavailableReason(): string
     {
         return 'Le fichier des comptes du serveur mail est inaccessible : changement de mot de passe indisponible.';
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * L'ancien mot de passe est vérifié, le nouveau haché en SHA512-CRYPT, puis le
+     * fichier réécrit de façon atomique sous verrou.
+     */
     public function change(string $email, string $oldPassword, string $newPassword): void
     {
         if (!$this->isAvailable()) {

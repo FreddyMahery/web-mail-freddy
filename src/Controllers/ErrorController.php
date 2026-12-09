@@ -7,6 +7,9 @@ namespace Freddy\Webmail\Controllers;
  */
 class ErrorController extends BaseController
 {
+    /**
+     * Page 404 : adresse sans route correspondante.
+     */
     public function pageNotFound(): void
     {
         http_response_code(404);

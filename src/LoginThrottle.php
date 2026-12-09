@@ -8,16 +8,32 @@ final class LoginThrottle
     private const WINDOW = 900;
     private const LIMIT = 5;
 
+    /**
+     * Vrai si l'adresse IP a atteint la limite d'échecs sur la fenêtre en cours.
+     *
+     * @param string $ip Adresse du client.
+     * @see https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#protect-against-automated-attacks
+     */
     public static function blocked(string $ip): bool
     {
         return self::readUpdate($ip, false, false);
     }
 
+    /**
+     * Compte un échec de connexion (ou d'ancien mot de passe) pour l'adresse IP.
+     *
+     * @param string $ip Adresse du client.
+     */
     public static function failure(string $ip): void
     {
         self::readUpdate($ip, true, false);
     }
 
+    /**
+     * Remet à zéro le compteur de l'adresse IP après une connexion réussie.
+     *
+     * @param string $ip Adresse du client.
+     */
     public static function success(string $ip): void
     {
         self::readUpdate($ip, false, true);

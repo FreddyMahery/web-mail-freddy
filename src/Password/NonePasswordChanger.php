@@ -10,17 +10,26 @@ namespace Freddy\Webmail\Password;
  */
 class NonePasswordChanger implements PasswordChanger
 {
+    /**
+     * {@inheritDoc}
+     */
     public function isAvailable(): bool
     {
         return false;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function unavailableReason(): string
     {
         return 'Le mot de passe de votre boîte est géré par le serveur mail. '
             . 'Pour le modifier, adressez-vous à l\'administrateur du serveur.';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public function change(string $email, string $oldPassword, string $newPassword): void
     {
         throw new PasswordChangeException($this->unavailableReason());

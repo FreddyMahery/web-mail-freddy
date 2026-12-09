@@ -13,21 +13,46 @@ class Router
     private $routes = [];
     private $middleware = [];
 
+    /**
+     * Déclare une route GET.
+     *
+     * @param string $route   Motif FastRoute, par exemple /message/{uid}.
+     * @param string $handler « Contrôleur@méthode ».
+     * @see https://github.com/nikic/FastRoute FastRoute
+     */
     public function get(string $route, string $handler): void
     {
         $this->addRoute('GET', $route, $handler);
     }
 
+    /**
+     * Déclare une route POST (jeton CSRF vérifié par dispatch()).
+     *
+     * @param string $route   Motif FastRoute.
+     * @param string $handler « Contrôleur@méthode ».
+     */
     public function post(string $route, string $handler): void
     {
         $this->addRoute('POST', $route, $handler);
     }
 
+    /**
+     * Déclare une route PUT (jeton CSRF vérifié par dispatch()).
+     *
+     * @param string $route   Motif FastRoute.
+     * @param string $handler « Contrôleur@méthode ».
+     */
     public function put(string $route, string $handler): void
     {
         $this->addRoute('PUT', $route, $handler);
     }
 
+    /**
+     * Déclare une route DELETE (jeton CSRF vérifié par dispatch()).
+     *
+     * @param string $route   Motif FastRoute.
+     * @param string $handler « Contrôleur@méthode ».
+     */
     public function delete(string $route, string $handler): void
     {
         $this->addRoute('DELETE', $route, $handler);
@@ -38,6 +63,15 @@ class Router
         $this->routes[] = [$method, $route, $handler];
     }
 
+    /**
+     * Trouve la route, vérifie la session et le jeton CSRF, puis appelle le contrôleur.
+     *
+     * Route inconnue : 404 ; méthode non permise : 405 ; route privée sans session :
+     * redirection vers la connexion ; mutation sans jeton valide : 403.
+     *
+     * @param string $method Méthode HTTP.
+     * @param string $uri    URI demandée (la chaîne de requête est ignorée).
+     */
     public function dispatch(string $method, string $uri): void
     {
         // Nettoyer l'URI

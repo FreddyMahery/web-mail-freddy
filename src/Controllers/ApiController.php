@@ -12,6 +12,11 @@ class ApiController extends BaseController
 {
     private $imapClient;
 
+    /**
+     * Ouvre la connexion IMAP de l'utilisateur connecté pour les actions JSON.
+     *
+     * Sans session mail valide, redirige vers la page de connexion.
+     */
     public function __construct()
     {
         parent::__construct();

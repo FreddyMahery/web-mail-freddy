@@ -6,10 +6,20 @@ use Freddy\Webmail\HtmlSanitizer;
 use Freddy\Webmail\IMAPClient;
 use Freddy\Webmail\Session;
 
+/**
+ * Lecture d'un message : pleine page, JSON du volet de lecture, pièces jointes,
+ * marquage lu/non lu et suppression. Le dossier vient du paramètre ?folder=.
+ */
 class MessageController extends BaseController
 {
     private IMAPClient $imapClient;
 
+    /**
+     * Ouvre la connexion IMAP de l'utilisateur connecté.
+     *
+     * @throws \RuntimeException si la session mail a expiré
+     * @throws \Exception si la connexion IMAP échoue
+     */
     public function __construct()
     {
         parent::__construct();
@@ -28,6 +38,13 @@ class MessageController extends BaseController
         return $this->imapClient->getCurrentFolder();
     }
 
+    /**
+     * GET /message/{uid} : message en pleine page, marqué comme lu.
+     *
+     * Le HTML reçu passe par HtmlSanitizer avant l'affichage.
+     *
+     * @param int $uid UID IMAP dans le dossier ?folder= (INBOX par défaut).
+     */
     public function show(int $uid): void
     {
         try {
@@ -45,6 +62,13 @@ class MessageController extends BaseController
         }
     }
 
+    /**
+     * GET /api/message/{uid} : message en JSON pour le volet de lecture, marqué comme lu.
+     *
+     * Le corps HTML est assaini ; un corps texte est échappé puis ses retours à la ligne convertis.
+     *
+     * @param int $uid UID IMAP dans le dossier ?folder=.
+     */
     public function getJson(int $uid): void
     {
         try {
@@ -66,6 +90,16 @@ class MessageController extends BaseController
         }
     }
 
+    /**
+     * GET /message/{uid}/attachment/{part} : télécharge une pièce jointe.
+     *
+     * La partie doit appartenir aux pièces jointes du message ; le nom de fichier est
+     * nettoyé et le contenu toujours servi en application/octet-stream.
+     *
+     * @param int    $uid  UID IMAP dans le dossier ?folder=.
+     * @param string $part Numéro de partie MIME (1, 2.1…).
+     * @see https://www.rfc-editor.org/rfc/rfc6266 Content-Disposition
+     */
     public function downloadAttachment(int $uid, string $part): void
     {
         try {
@@ -86,11 +120,21 @@ class MessageController extends BaseController
         }
     }
 
+    /**
+     * POST /message/{uid}/read : marque le message comme lu (\Seen).
+     *
+     * @param int $uid UID IMAP dans le dossier demandé.
+     */
     public function markRead(int $uid): void
     {
         $this->changeFlag($uid, true);
     }
 
+    /**
+     * POST /api/message/{uid}/unread : retire le drapeau \Seen.
+     *
+     * @param int $uid UID IMAP dans le dossier demandé.
+     */
     public function markUnread(int $uid): void
     {
         $this->changeFlag($uid, false);
@@ -109,6 +153,11 @@ class MessageController extends BaseController
         }
     }
 
+    /**
+     * DELETE /message/{uid} : déplace le message vers la corbeille (ou le supprime s'il y est déjà).
+     *
+     * @param int $uid UID IMAP dans le dossier demandé.
+     */
     public function delete(int $uid): void
     {
         try {

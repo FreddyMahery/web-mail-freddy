@@ -13,6 +13,11 @@ class MailboxController extends BaseController
 {
     private $imapClient;
 
+    /**
+     * Ouvre la connexion IMAP de l'utilisateur connecté.
+     *
+     * Un échec n'interrompt pas la requête : inbox() affiche alors la vue de secours.
+     */
     public function __construct()
     {
         parent::__construct();

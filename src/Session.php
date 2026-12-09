@@ -115,6 +115,12 @@ class Session
         unset($_SESSION['imap_password']);
     }
 
+    /**
+     * Identifiants IMAP de la session, déchiffrés (AES-256-GCM, clé storage/session.key).
+     *
+     * @return array{username: string, password: string}|null null sans session valide ou si le déchiffrement échoue.
+     * @see https://www.php.net/manual/fr/function.openssl-decrypt.php openssl_decrypt()
+     */
     public static function getImapCredentials(): ?array
     {
         if (!self::isAuthenticated() || !isset($_SESSION['imap_username'], $_SESSION['imap_credential'])) {

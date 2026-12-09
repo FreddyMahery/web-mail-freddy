@@ -18,6 +18,14 @@ class IMAPClient
     private $currentFolder = 'INBOX';
     private ?array $specialFolders = null;
 
+    /**
+     * Prépare la connexion IMAP (aucune connexion réseau ici).
+     *
+     * @param string $host     Serveur IMAP.
+     * @param int    $port     993 (IMAPS) ou 143 (STARTTLS).
+     * @param string $security « ssl » (TLS implicite) ou « tls »/« starttls » ; tout autre transport est refusé à la connexion.
+     * @see https://www.php.net/manual/fr/function.imap-open.php imap_open()
+     */
     public function __construct(string $host, int $port = 143, string $security = 'tls')
     {
         $this->host = $host;
@@ -334,6 +342,12 @@ class IMAPClient
         }
     }
 
+    /**
+     * Alias de deleteMessage() : déplacement vers la corbeille.
+     *
+     * @param int $uid UID dans le dossier courant.
+     * @return bool Vrai si le message a quitté le dossier.
+     */
     public function moveToTrash(int $uid): bool
     {
         return $this->deleteMessage($uid);
@@ -551,6 +565,12 @@ class IMAPClient
         return ['uid' => $newUid, 'id' => $id];
     }
 
+    /**
+     * Identifiant X-Draft-ID d'un brouillon, pour le remplacer sans doublon.
+     *
+     * @param int $uid UID dans le dossier Brouillons.
+     * @return string|null Identifiant, ou null si le message est absent ou sans identifiant.
+     */
     public function getDraftId(int $uid): ?string
     {
         if ($this->currentFolder !== $this->getSpecialFolders()['Drafts']) {
@@ -563,6 +583,13 @@ class IMAPClient
         return preg_match('/^X-Webmail-Draft-ID:\s*([a-f0-9]{32})\s*$/mi', $headers, $match) ? $match[1] : null;
     }
 
+    /**
+     * Copie le MIME réellement envoyé dans le dossier Envoyés, marqué comme lu.
+     *
+     * @param string $mime Message complet produit par PHPMailer.
+     * @return bool Vrai si l'ajout IMAP a réussi.
+     * @throws Exception si la connexion ou le message manque
+     */
     public function saveSentMessage(string $mime): bool
     {
         if (!$this->connection || $mime === '') {
@@ -848,6 +875,14 @@ class IMAPClient
         return $attachments;
     }
 
+    /**
+     * Contenu décodé d'une pièce jointe du message.
+     *
+     * @param int    $uid        UID dans le dossier courant.
+     * @param string $partNumber Numéro de partie MIME, vérifié (1, 2.1…).
+     * @return array{filename: string, bytes: string}
+     * @throws Exception si la partie est invalide, introuvable ou dépasse 25 Mo
+     */
     public function getAttachment(int $uid, string $partNumber): array
     {
         if (!preg_match('/^[1-9][0-9]*(?:\.[1-9][0-9]*)*$/D', $partNumber)) {
