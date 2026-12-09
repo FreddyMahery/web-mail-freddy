@@ -17,3 +17,8 @@ __pycache__/
 
 # Réglages Docker propres à la machine (voir compose.override.example.yaml)
 /compose.override.yaml
+
+# Dossiers d’outils locaux (extensions d’éditeur)
+/.github/modernize/
+/.vscode/
+/.idea/

@@ -1,0 +1,39 @@
+# Journal des modifications
+
+Toutes les évolutions notables de WebMail Freddy sont notées ici.
+Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; versions : [SemVer](https://semver.org/lang/fr/).
+
+## [1.0.0] - 2026-12-09
+
+Première version publiée, issue de la reprise complète du projet.
+
+### Ajouté
+
+- Page **Paramètres** : nom affiché, signature, couleur principale (6 couleurs unies au contraste AA), 25/50/100 messages par page, aperçu affiché ou masqué.
+- Changement de mot de passe par **pilotes** : `none` (comptes PAM, par défaut) et `dovecot-passwdfile` (utilisateurs virtuels, SHA512-CRYPT, écriture atomique), avec politique de mot de passe et limitation des tentatives.
+- Préférences par utilisateur stockées en **SQLite** (`storage/`), sans mot de passe.
+- **Démo Docker** en une commande (`compose.demo.yaml`) avec Postfix/Dovecot jetable et comptes `alice@demo.test` / `bob@demo.test`.
+- Interface **responsive** de 360 px au grand écran : dossiers en tiroir, liste et lecture séparées sur mobile, zones tactiles de 44 px.
+- Transfert avec pièces jointes d’origine, réponse à tous, fils de réponse (`In-Reply-To`/`References`), aperçu sans marquage lu.
+- Découverte et création des dossiers spéciaux (SPECIAL-USE), brouillons IMAP sans doublon.
+- Environnement Docker de développement, CI GitHub Actions (PHP 8.2 et 8.3).
+- Tests : 38 tests unitaires, recette Postfix/Dovecot de 42 contrôles, contrôle visuel automatique (débordement et contraste, 80 contrôles).
+- Documentation : installation, architecture, serveur mail (comptes PAM et virtuels), maintenance, README français et anglais.
+
+### Modifié
+
+- Thème clair unique en couleurs unies, sans dégradé ; plus de bascule automatique en mode sombre.
+- PHPMailer 7, dépendances à jour, `composer audit` sans faille connue.
+- Validation TLS stricte vers IMAP et SMTP, CA privée possible par `MAIL_TLS_CA_FILE`.
+
+### Corrigé
+
+- Notices c-client « Mailbox doesn’t exist » en fin de requête.
+- UID IMAP réels avec contexte de dossier ; suppression ciblée par `UID EXPUNGE`.
+- Copie dans Envoyés : avertissement visible si elle échoue après l’envoi, sans double livraison.
+
+### Sécurité
+
+- Jetons CSRF sur toutes les mutations, session chiffrée, cookie `HttpOnly`/`SameSite`, limitation des connexions (5 échecs par IP sur 15 minutes), HTML reçu assaini.
+
+[1.0.0]: https://github.com/FreddyMahery/web-mail-freddy/releases/tag/v1.0.0
