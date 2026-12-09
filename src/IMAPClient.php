@@ -49,7 +49,7 @@ class IMAPClient
 
         if (!$this->connection) {
             $lastErr = imap_last_error();
-            $this->flushImapErrors();
+            self::flushImapErrors();
 
             throw new Exception('Impossible de se connecter au serveur IMAP: ' . ($lastErr ?? 'erreur inconnue'));
         }
@@ -121,6 +121,10 @@ class IMAPClient
             throw new Exception('Pas de connexion IMAP active');
         }
         $requested = $folder;
+        if (in_array($folder, ['Sent', 'Drafts', 'Trash'], true)) {
+            // Créer d'abord un dossier spécial disparu plutôt que sonder un nom absent.
+            $this->ensureSpecialFolders();
+        }
         $mapping = $this->getSpecialFolders();
         $candidates = isset($mapping[$folder]) ? [$mapping[$folder], $folder] : [$folder];
         $special = [
@@ -129,12 +133,17 @@ class IMAPClient
             'Trash' => ['Deleted', 'Deleted Items', 'Corbeille'],
         ];
         $candidates = array_unique(array_merge($candidates, $special[$folder] ?? []));
+        // Ne sonder que des noms présents sur le serveur : un imap_reopen vers un
+        // dossier absent laisse une erreur c-client et peut fermer le flux.
+        $known = $this->getFolders();
+        $candidates = array_filter($candidates, fn($name) => strtoupper($name) === 'INBOX' || in_array($name, $known, true));
         foreach ($candidates as $candidate) {
             if (@imap_reopen($this->connection, $this->buildConnectionString($candidate))) {
                 $this->currentFolder = $candidate;
                 return true;
             }
         }
+        self::flushImapErrors();
         throw new Exception("Dossier IMAP introuvable : $requested");
     }
 
@@ -170,8 +179,9 @@ class IMAPClient
                 'has_attachments' => $structure ? $this->getAttachments($uid, $structure) !== [] : false,
                 'is_reply' => trim((string)($header->in_reply_to ?? '')) !== '',
                 'message_id' => $header->message_id ?? '',
-                'date' => $header->date,
-                'from' => $this->decodeHeader($header->from[0]->mailbox . '@' . $header->from[0]->host),
+                'date' => (string)($header->date ?? ($header->MailDate ?? '')),
+                'from' => isset($header->from[0]->mailbox, $header->from[0]->host)
+                ? $this->decodeHeader($header->from[0]->mailbox . '@' . $header->from[0]->host) : '',
                 'from_name' => $this->decodeHeader($header->from[0]->personal ?? ''),
                 'to' => isset($header->to[0]) ? $this->decodeHeader($header->to[0]->mailbox . '@' . $header->to[0]->host) : '',
                 'subject' => $this->decodeHeader($header->subject ?? '(Pas de sujet)'),
@@ -206,8 +216,9 @@ class IMAPClient
             'message_id' => $header->message_id ?? '',
             'in_reply_to' => SMTPClient::messageIdList((string)($header->in_reply_to ?? ''), 1),
             'references' => SMTPClient::messageIdList((string)($header->references ?? '')),
-            'date' => $header->date,
-            'from' => $this->decodeHeader($header->from[0]->mailbox . '@' . $header->from[0]->host),
+            'date' => (string)($header->date ?? ($header->MailDate ?? '')),
+            'from' => isset($header->from[0]->mailbox, $header->from[0]->host)
+                ? $this->decodeHeader($header->from[0]->mailbox . '@' . $header->from[0]->host) : '',
             'from_name' => $this->decodeHeader($header->from[0]->personal ?? ''),
             'to' => [],
             'cc' => [],
@@ -557,7 +568,7 @@ class IMAPClient
             $name = $this->getSpecialFolders()[$kind];
             $mailbox = $this->buildConnectionString(mb_convert_encoding($name, 'UTF7-IMAP', 'UTF-8'));
             if (!@imap_createmailbox($this->connection, $mailbox)) {
-                $this->flushImapErrors();
+                self::flushImapErrors();
                 throw new Exception("Création du dossier IMAP impossible : $name");
             }
             @imap_subscribe($this->connection, $mailbox);
@@ -573,7 +584,7 @@ class IMAPClient
      * getFolderCounts sondent un dossier absent, ce qui casse aussi les
      * réponses JSON.
      */
-    private function flushImapErrors(): void
+    public static function flushImapErrors(): void
     {
         foreach ((imap_errors() ?: []) as $message) {
             error_log('IMAP : ' . $message);
@@ -938,7 +949,7 @@ class IMAPClient
                 $results[(int)$uid] = (int)$uid;
             }
         }
-        $this->flushImapErrors();
+        self::flushImapErrors();
         if (!$results) {
             return [];
         }
@@ -967,7 +978,7 @@ class IMAPClient
     public function disconnect(): void
     {
         if ($this->connection) {
-            $this->flushImapErrors();
+            self::flushImapErrors();
             try {
                 // use silence operator to avoid warnings on invalid connections
                 @imap_close($this->connection);

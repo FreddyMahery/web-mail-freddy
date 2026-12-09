@@ -13,6 +13,11 @@ use Freddy\Webmail\Session;
 $dotenv = Dotenv::createImmutable(__DIR__ . '/..');
 $dotenv->load();
 
+// Dernier filet : c-client affiche en fin de requête toute erreur restée dans
+// sa pile (« PHP Request Shutdown: Mailbox doesn't exist… »). Les fonctions
+// d'arrêt passent avant cette étape : on vide et on journalise.
+register_shutdown_function([\Freddy\Webmail\IMAPClient::class, 'flushImapErrors']);
+
 // Démarrer la session
 Session::start();
 

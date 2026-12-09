@@ -354,6 +354,19 @@ def main() -> int:
                     _, flags = mailbox.uid("fetch", str(sent_uid), "(FLAGS)")
                     check("Action groupée respecte Sent et UID", status == 200 and b"\\Seen" not in b" ".join(item for item in flags if isinstance(item, bytes)))
                     mailbox.logout()
+                # Session ouverte avant la disparition d'un dossier spécial (cas d'une
+                # session antérieure au correctif) : aucune notice c-client ni page en double.
+                mailbox = imap("bob")
+                mailbox.delete("Trash")
+                mailbox.logout()
+                pages = [request(bob, base, path)[2] for path in ("/mailbox", "/mailbox/folder/Trash", "/mailbox/folder/Sent", "/api/folders", "/api/messages/Trash", "/compose")]
+                time.sleep(.3)
+                php_output = (temp / "php.log").read_text(errors="replace")
+                check("Aucune notice PHP dans les pages ni les journaux",
+                      all(b"Notice" not in page and b"Request Shutdown" not in page for page in pages)
+                      and "Request Shutdown" not in php_output and "PHP Notice" not in php_output and "PHP Warning" not in php_output,
+                      "; ".join(line for line in php_output.splitlines() if "Notice" in line or "Warning" in line)[:300])
+                check("Accueil rendu une seule fois", pages[0].count(b"<html") == 1 and pages[0].count(b"</body>") == 1)
                 # The network/TLS diagnostic must accept the explicitly trusted lab CA.
                 diagnostic = subprocess.run(["php", "bin/check-mail.php"], cwd=app, env=php_env, capture_output=True, text=True)
                 check("Diagnostic TLS IMAP/SMTP validé", diagnostic.returncode == 0)
