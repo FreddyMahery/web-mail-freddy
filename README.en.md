@@ -2,7 +2,6 @@
 
 [Français](README.md) · **English**
 
-<!-- CI badge: replace "FreddyMahery" with the new owner once the repository has been transferred. -->
 [![CI](https://github.com/FreddyMahery/web-mail-freddy/actions/workflows/ci.yml/badge.svg)](https://github.com/FreddyMahery/web-mail-freddy/actions/workflows/ci.yml)
 [![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![PHP 8.2 | 8.3](https://img.shields.io/badge/PHP-8.2%20%7C%208.3-777BB4.svg?logo=php&logoColor=white)](composer.json)
@@ -108,10 +107,11 @@ Messages stay on the IMAP server: no local copy of the mailboxes. A small SQLite
 ## Documentation (French)
 
 - [Detailed installation and configuration](docs/installation.md): requirements, `.env`, Apache HTTPS, checks.
-- [Building the lab mail server](docs/serveur-mail.md): DNS, certificates, Postfix, Dovecot.
+- [Building the lab mail server](docs/serveur-mail.md): DNS, certificates, Postfix, Dovecot, Linux or virtual accounts.
 - [Code architecture](docs/architecture.md)
 - [Test plan and troubleshooting](docs/maintenance.md)
 - [Roadmap and limitations](PERSPECTIVES.md)
+- [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
 ## Author and license
 

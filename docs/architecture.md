@@ -2,7 +2,7 @@
 
 [Retour au README](../README.md) · [Validation](maintenance.md) · [Serveur mail](serveur-mail.md)
 
-L'application PHP lit le courrier sur Dovecot par IMAP chiffré et l'envoie à Postfix par SMTP authentifié. Les boîtes Maildir restent sur le serveur mail. Il n'y a ni base SQL ni stockage local permanent des courriels.
+L'application PHP lit le courrier sur Dovecot par IMAP chiffré et l'envoie à Postfix par SMTP authentifié. Les boîtes Maildir restent sur le serveur mail : aucun courriel n'est stocké localement. Seules les préférences d'affichage (nom affiché, signature, couleur, pagination) sont gardées dans une petite base SQLite locale, sans aucun mot de passe.
 
 ```mermaid
 flowchart LR
@@ -15,17 +15,23 @@ flowchart LR
     S --> P["Postfix"]
     P --> D
     C --> K["Session chiffrée, cache et fichiers temporaires hors public/"]
+    C --> Q["Préférences SQLite (storage/)"]
+    C --> W["Pilote de mot de passe : none ou passwd-file Dovecot"]
 ```
 
 | Élément | Responsabilité |
 |---|---|
 | `public/index.php`, `src/Router.php` | Routes, contrôle de session, CSRF sur toutes les mutations authentifiées |
 | `src/Session.php`, `src/LoginThrottle.php` | Cookie sécurisé, expiration d'inactivité, secret IMAP chiffré et limitation des essais |
-| `src/Controllers/` | Login, boîte, lecture, composition, recherche et actions API |
+| `src/Controllers/` | Login, boîte, lecture, composition, recherche, Paramètres et actions API |
+| `src/Preferences.php` | Préférences par utilisateur en SQLite (PDO, requêtes préparées), validation et 6 thèmes de couleur au contraste AA |
+| `src/Password/` | Interface `PasswordChanger`, pilotes `none` et `dovecot-passwdfile` (SHA512-CRYPT, écriture atomique sous verrou), politique de mot de passe |
 | `src/IMAPClient.php` | UID réels avec contexte de dossier, lecture MIME, dossiers SPECIAL-USE, brouillons, copies Sent et suppression UIDPLUS ciblée |
 | `src/SMTPClient.php` | TLS strict, envoi multipart/alternative, pièces jointes et conservation du MIME envoyé |
-| `src/HtmlSanitizer.php`, `templates/` | Nettoyage du HTML reçu et rendu des vues Twig |
-| `tests/`, `.github/workflows/ci.yml` | Tests unitaires, laboratoire Postfix/Dovecot éphémère et CI PHP 8.2/8.3 |
+| `src/HtmlSanitizer.php`, `templates/` | Nettoyage du HTML reçu et rendu des vues Twig ; en-tête et tiroir des dossiers partagés dans `templates/partials/` |
+| `public/css/` | Palette unique en couleurs unies (`theme.css`), interface responsive (`webmail.css`, `settings.css`) |
+| `docker/`, `compose*.yaml` | Image PHP (cibles `dev` et `demo`) et démo autonome avec Postfix/Dovecot jetable |
+| `tests/`, `.github/workflows/ci.yml` | Tests unitaires, laboratoire Postfix/Dovecot éphémère, contrôle visuel Chrome (`tests/ui/`) et CI PHP 8.2/8.3 |
 
 ```mermaid
 sequenceDiagram

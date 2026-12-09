@@ -8,7 +8,7 @@ Le parcours de base utilise Debian 12 et Dovecot 2.3. Une variante 2.4 est décr
 flowchart TD
     A["VM et réseau stable"] --> B["BIND9 : noms et MX"]
     B --> C["Certificats et confiance"]
-    C --> D["Comptes Linux et Maildir"]
+    C --> D["Comptes : Linux (PAM) ou virtuels"]
     D --> E["Postfix : livraison et soumission 587"]
     E --> F["Dovecot : IMAPS 993 et authentification"]
     F --> G["Tests DNS, TLS, envoi et réception"]
@@ -450,6 +450,106 @@ abuse: alice
 ```
 
 Puis `sudo newaliases`. Ne pas supprimer les alias système utiles déjà présents. Les alias redirigent des destinataires ; ils ne créent pas de compte authentifiable.
+
+## Option : comptes virtuels Dovecot (mot de passe modifiable depuis le webmail)
+
+Avec des comptes Linux, le webmail ne peut pas changer un mot de passe : PAM appartient au système et seul l’administrateur le modifie (`PASSWORD_DRIVER=none`, valeur par défaut). Pour que chaque utilisateur change son mot de passe dans **Paramètres › Sécurité**, les boîtes doivent être des **utilisateurs virtuels** décrits dans un fichier `passwd-file` de Dovecot. C’est la configuration de la démo Docker (`docker/mail-demo/`), vérifiée de bout en bout par la recette.
+
+À ne faire que sur un serveur de TP où l’on accepte de migrer les boîtes : les comptes virtuels remplacent l’authentification PAM pour le domaine concerné.
+
+1. Un seul utilisateur système possède toutes les boîtes :
+
+```bash
+sudo groupadd --system --gid 5000 vmail
+sudo useradd --system --uid 5000 --gid vmail --home-dir /var/mail/vhosts --shell /usr/sbin/nologin vmail
+sudo install -d -m 750 -o vmail -g vmail /var/mail/vhosts
+```
+
+2. Le fichier des comptes contient une ligne par adresse, avec un hachage SHA512-CRYPT produit par `doveadm pw` (le mot de passe est demandé, il n’apparaît pas dans l’historique) :
+
+```bash
+sudo install -d -m 750 -o root -g www-data /etc/dovecot/webmail
+echo "alice@lab.test:$(doveadm pw -s SHA512-CRYPT)::::::" | sudo tee /etc/dovecot/webmail/users >/dev/null
+echo "bob@lab.test:$(doveadm pw -s SHA512-CRYPT)::::::" | sudo tee -a /etc/dovecot/webmail/users >/dev/null
+sudo chown www-data:www-data /etc/dovecot/webmail/users
+sudo chmod 600 /etc/dovecot/webmail/users
+sudo chmod 770 /etc/dovecot/webmail
+sudo chown www-data:www-data /etc/dovecot/webmail
+```
+
+Le compte qui exécute PHP (ici `www-data`) doit pouvoir **écrire dans le dossier** : le webmail écrit un fichier temporaire puis le renomme, sous verrou, pour qu’un changement interrompu ne corrompe jamais le fichier. Ce dossier ne contient que ce fichier ; il ne doit pas être sous le DocumentRoot.
+
+3. Dans Dovecot (2.3), remplacer les blocs `passdb` et `userdb` PAM du chapitre 8 et ajouter LMTP :
+
+```conf
+protocols = imap lmtp
+auth_default_realm = lab.test
+first_valid_uid = 5000
+passdb {
+    driver = passwd-file
+    args = scheme=SHA512-CRYPT username_format=%Lu /etc/dovecot/webmail/users
+}
+userdb {
+    driver = static
+    args = uid=vmail gid=vmail home=/var/mail/vhosts/%Ld/%Ln
+}
+service auth {
+    # root lit le fichier des comptes, quel que soit son propriétaire
+    user = root
+    unix_listener /var/spool/postfix/private/auth {
+        mode = 0660
+        user = postfix
+        group = postfix
+    }
+}
+service lmtp {
+    unix_listener /var/spool/postfix/private/dovecot-lmtp {
+        mode = 0600
+        user = postfix
+        group = postfix
+    }
+}
+```
+
+`auth_default_realm` permet de se connecter avec « alice » seul, et `auth_username_format = %Ln` du chapitre 8 doit être retiré : avec des comptes virtuels, l’identifiant est l’adresse complète.
+
+4. Dans Postfix, le domaine devient un domaine virtuel livré à Dovecot par LMTP, et il sort de `mydestination` :
+
+```bash
+sudo postconf -e 'mydestination = localhost'
+sudo postconf -e 'virtual_mailbox_domains = lab.test'
+sudo postconf -e 'virtual_transport = lmtp:unix:private/dovecot-lmtp'
+sudo systemctl restart dovecot postfix
+sudo doveadm auth test alice@lab.test
+```
+
+5. Dans le `.env` du webmail :
+
+```dotenv
+PASSWORD_DRIVER=dovecot-passwdfile
+PASSWORD_PASSWDFILE_PATH=/etc/dovecot/webmail/users
+MAIL_DEFAULT_DOMAIN=lab.test
+```
+
+Le webmail vérifie l’ancien mot de passe dans le fichier, applique la politique (10 caractères au moins, trois types de caractères, sans l’identifiant ni « : »), compte les échecs dans la limitation des tentatives, puis garde la session ouverte avec le nouveau mot de passe. Les messages déjà présents dans `~/Maildir` des comptes Linux ne sont pas déplacés automatiquement : les copier avec `doveadm sync` ou un client IMAP avant de basculer.
+
+## Réglages du webmail liés aux comptes
+
+| Situation | Réglage du webmail | Effet dans Paramètres › Sécurité |
+|---|---|---|
+| Comptes Linux (PAM), cas par défaut | `PASSWORD_DRIVER=none` | Formulaire remplacé par un message : le mot de passe se change sur le serveur (`sudo passwd alice`) |
+| Utilisateurs virtuels `passwd-file` | `PASSWORD_DRIVER=dovecot-passwdfile` et `PASSWORD_PASSWDFILE_PATH` | Changement par l’utilisateur, ancien mot de passe exigé |
+
+- **Domaine par défaut** : `MAIL_DEFAULT_DOMAIN=lab.test` complète un identifiant court ; « alice » devient `alice@lab.test` pour l’adresse d’expédition. Avec PAM et `%Ln`, Dovecot accepte « alice » comme « alice@lab.test ».
+- **Dossiers spéciaux** : le webmail découvre Envoyés, Brouillons et Corbeille par les attributs IMAP SPECIAL-USE et crée ceux qui manquent. Sur un Dovecot Debian qui garde ses fichiers `conf.d`, déclarer ces dossiers dans `/etc/dovecot/conf.d/15-mailboxes.conf` (blocs `mailbox Sent { special_use = \Sent ; auto = subscribe }`, de même pour `Drafts` et `Trash`), puis `sudo doveadm reload`. Si le serveur ne les annonce pas, renseigner `MAIL_FOLDER_SENT`, `MAIL_FOLDER_DRAFTS` et `MAIL_FOLDER_TRASH` dans `.env`.
+- **Certificat de laboratoire** : le webmail valide toujours la chaîne TLS et le nom du serveur. Avec la CA du chapitre 5, soit l’installer dans le magasin du système qui exécute PHP (`update-ca-certificates`), soit indiquer `MAIL_TLS_CA_FILE=/chemin/vers/ca.crt`. Ne jamais désactiver la vérification. Dans le conteneur Docker, monter le fichier et indiquer son chemin dans le conteneur (voir `compose.override.example.yaml`).
+- **Contrôle** : `composer check-mail` vérifie DNS, ports et certificats avec ces réglages avant la première connexion.
+
+## Pourquoi il n’y a pas d’inscription publique
+
+Le webmail ne crée pas de comptes. Sur un serveur mail, une inscription ouverte permet à n’importe qui d’obtenir une adresse qui envoie au nom du domaine : spam, hameçonnage et mise sur liste noire de l’adresse IP. La création de comptes reste donc une tâche d’administration (`adduser` pour PAM, une ligne `doveadm pw` pour les utilisateurs virtuels).
+
+Une inscription **sur invitation** serait envisageable seulement avec des utilisateurs virtuels : jeton à usage unique créé par l’administrateur, durée de validité courte, domaine imposé, politique de mot de passe, limitation des tentatives et quota d’envoi Postfix par compte. Elle n’est pas implémentée ; voir `PERSPECTIVES.md`.
 
 # 7 Configurer Postfix
 

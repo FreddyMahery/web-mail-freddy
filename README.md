@@ -2,7 +2,6 @@
 
 **Français** · [English](README.en.md)
 
-<!-- Badge CI : remplacer « FreddyMahery » par le nouveau propriétaire après le transfert du dépôt. -->
 [![CI](https://github.com/FreddyMahery/web-mail-freddy/actions/workflows/ci.yml/badge.svg)](https://github.com/FreddyMahery/web-mail-freddy/actions/workflows/ci.yml)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-green.svg)](LICENSE)
 [![PHP 8.2 | 8.3](https://img.shields.io/badge/PHP-8.2%20%7C%208.3-777BB4.svg?logo=php&logoColor=white)](composer.json)
@@ -106,10 +105,11 @@ Les messages restent sur le serveur IMAP : pas de copie locale des boîtes. Une 
 ## Documentation
 
 - [Installation et configuration détaillées](docs/installation.md) : prérequis, `.env`, Apache HTTPS, vérifications.
-- [Construire le serveur mail du laboratoire](docs/serveur-mail.md) : DNS, certificats, Postfix, Dovecot.
+- [Construire le serveur mail du laboratoire](docs/serveur-mail.md) : DNS, certificats, Postfix, Dovecot, comptes Linux ou virtuels.
 - [Architecture du code](docs/architecture.md)
 - [Recette et dépannage](docs/maintenance.md)
 - [Perspectives et limites](PERSPECTIVES.md)
+- [Journal des modifications](CHANGELOG.md) · [Sécurité](SECURITY.md) · [Contribuer](CONTRIBUTING.md)
 
 ## Auteur et licence
 

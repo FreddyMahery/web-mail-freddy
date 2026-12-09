@@ -60,9 +60,9 @@ flowchart TD
     Root --> Deploy["deploy/ : exemples Apache et PHP"]
     Root --> Docker["docker/, compose*.yaml : développement et démo"]
     Root --> Docs["docs/ : architecture, serveur mail, maintenance"]
-    Root --> Tests["tests/ : sécurité HTML et laboratoire isolé"]
+    Root --> Tests["tests/ : unitaires, laboratoire isolé, contrôle visuel"]
     Root --> CI[".github/workflows/ : contrôles CI"]
-    Root --> Roadmap["PERSPECTIVES.md et LICENSE"]
+    Root --> Roadmap["PERSPECTIVES.md, CHANGELOG.md, SECURITY.md, CONTRIBUTING.md, LICENSE"]
     Root --> Composer["composer.json et composer.lock"]
     Root --> Env[".env.example : modèle partagé"]
     Root -.-> Private[".env, vendor/, cache/, uploads/, storage/, logs/ : hors Git"]
@@ -77,13 +77,14 @@ flowchart TD
 | `src/IMAPClient.php`, `src/SMTPClient.php` | Connexions mail et opérations sur le serveur |
 | `src/Router.php`, `src/Session.php` | Aiguillage HTTP, contrôle CSRF et session chiffrée |
 | `src/HtmlSanitizer.php`, `src/LoginThrottle.php` | Nettoyage HTML reçu et limitation des connexions |
-| `tests/`, `.github/workflows/ci.yml` | Tests unitaires, recette mail isolée et contrôles CI |
+| `tests/`, `.github/workflows/ci.yml` | Tests unitaires, recette mail isolée (`tests/integration/`), contrôle visuel Chrome (`tests/ui/`) et CI |
 | `templates/mailbox/inbox.html.twig` | Interface principale de lecture |
 | `templates/mailbox/fallback.html.twig` | Vue de secours encore utilisée en cas d’erreur |
 | `templates/compose/form.html.twig` | Formulaire actif de composition |
 | `templates/settings/index.html.twig` | Page Paramètres : profil, préférences, sécurité |
+| `templates/partials/` | En-tête et tiroir des dossiers partagés (boîte, composition, Paramètres) |
 | `templates/base.html.twig`, `login.html.twig`, `error.html.twig`, `message/show.html.twig` | Autres vues réellement utilisées |
-| `public/css/theme.css`, `common.css`, `webmail.css` | Palette centrale, styles communs et interface mail |
+| `public/css/theme.css`, `common.css`, `webmail.css`, `settings.css` | Palette centrale (thème clair, couleurs unies), styles communs, interface mail responsive et page Paramètres |
 | `docker/php/`, `compose.yaml` | Image PHP 8.2 de développement (cible `dev`) et de démo (cible `demo`) |
 | `docker/mail-demo/`, `compose.demo.yaml` | Serveur mail jetable de la démo et assemblage en une commande |
 | `bin/check.php` | Vérifie extensions, syntaxe PHP et chargement Twig |
@@ -129,7 +130,7 @@ Si le serveur existe déjà, relever les informations suivantes auprès de son a
 | Identité de connexion | `alice@lab.test`, mot de passe du compte mail |
 | Dossiers | `INBOX` et dossiers marqués `\Sent`, `\Drafts`, `\Trash` par IMAP, ou noms définis dans `.env` |
 
-L’identité saisie sert aussi d’adresse d’expéditeur. Un identifiant court (`alice`) est complété par `MAIL_DEFAULT_DOMAIN` ; si cette clé est vide, l’adresse complète est exigée à la connexion. Pour des comptes système Dovecot, le guide explique comment associer `alice@lab.test` au compte Linux `alice`, pour **un seul domaine**.
+L’identité saisie sert aussi d’adresse d’expéditeur. Un identifiant court (`alice`) est complété par `MAIL_DEFAULT_DOMAIN` ; si cette clé est vide, l’adresse complète est exigée à la connexion. Pour des comptes système Dovecot, le guide explique comment associer `alice@lab.test` au compte Linux `alice`, pour **un seul domaine**. Pour que les utilisateurs changent eux-mêmes leur mot de passe dans Paramètres, le serveur doit utiliser des [utilisateurs virtuels Dovecot](serveur-mail.md#option--comptes-virtuels-dovecot-mot-de-passe-modifiable-depuis-le-webmail) et `PASSWORD_DRIVER=dovecot-passwdfile`.
 
 Les noms `mail.lab.test` et `webmail.lab.test` doivent pointer vers les bons serveurs. Le MX concerne la réception SMTP entre serveurs ; il ne remplace pas les noms IMAP/SMTP renseignés dans `.env`. Installer la confiance dans la CA locale sur le serveur PHP et les postes clients. Le certificat doit couvrir le nom utilisé. Le serveur mail et le webmail peuvent être sur deux machines différentes.
 
@@ -299,11 +300,12 @@ composer validate --strict --no-check-publish
 composer audit --locked
 composer test
 python3 tests/integration/run.py # Docker, comptes fictifs, nettoyage automatique
+python3 tests/ui/check_ui.py     # démo lancée, Chrome : débordement et contraste à 360/768/1280 px
 ```
 
 `composer audit --locked` consulte les avis en ligne. Pour rejouer la recette isolée sur Debian, installer au besoin `python3` et `docker.io`, démarrer le service Docker et vérifier que `docker info` fonctionne avec le compte qui lance le test. Si Docker est déjà installé, conserver son installation existante. `tests/integration/run.py` utilise aussi OpenSSL ; il exécute le webmail dans l’image PHP du projet (`docker/php/Dockerfile`, cible `dev`), installe les dépendances dans ce conteneur et nettoie ses comptes, conteneurs et images temporaires. PHP n’est donc pas nécessaire sur l’hôte pour cette recette. Le groupe donnant accès au démon Docker possède des privilèges élevés : appliquer la politique d’accès de la machine avant de l’utiliser. Refaire `composer audit --locked` régulièrement : de nouveaux avis peuvent paraître sur des versions déjà installées. La recette Docker ne contacte pas les boîtes personnelles.
 
-Le dépôt suit le code, les modèles et la documentation. `.env`, `vendor/`, `cache/`, `uploads/` et `logs/` sont exclus. Git ne sauvegarde pas les boîtes Maildir, les clés privées TLS ou les comptes du serveur.
+Le dépôt suit le code, les modèles et la documentation. `.env`, `vendor/`, `cache/`, `uploads/`, `storage/`, `logs/` et `compose.override.yaml` sont exclus. Git ne sauvegarde pas les boîtes Maildir, les clés privées TLS ou les comptes du serveur.
 
 Après un nouveau clonage, reprendre les étapes 1 à 4 de ce guide : installer les dépendances depuis `composer.lock`, créer un `.env` propre à la machine, renseigner les serveurs IMAP/SMTP, puis lancer les contrôles. Pour modifier le code, consulter l’[architecture](architecture.md), la [maintenance](maintenance.md) et les [travaux restants](../PERSPECTIVES.md).
 

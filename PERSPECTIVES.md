@@ -2,7 +2,7 @@
 
 [README](README.md) · [Installation](docs/installation.md) · [Architecture](docs/architecture.md) · [Recette](docs/maintenance.md) · [Serveur mail](docs/serveur-mail.md)
 
-La recette isolée Postfix/Dovecot réussit ses **42 contrôles**, les tests unitaires et le contrôle de style PSR-12 passent, et `composer audit` ne signale aucune faille. Ces résultats ne valident pas un autre serveur mail ni une exploitation publique.
+La recette isolée Postfix/Dovecot réussit ses **42 contrôles**, les 38 tests unitaires, le contrôle visuel (80 contrôles : débordement et contraste à 360, 768 et 1280 px) et le style PSR-12 passent, et `composer audit` ne signale aucune faille. Ces résultats ne valident pas un autre serveur mail ni une exploitation publique.
 
 ## 1. Reprise depuis le dépôt
 
@@ -51,6 +51,7 @@ La recette isolée Postfix/Dovecot réussit ses **42 contrôles**, les tests uni
 - [x] Changement de mot de passe par pilotes : `none` par défaut, `dovecot-passwdfile` pour les utilisateurs virtuels.
 - [x] Démo Docker en une commande (`compose.demo.yaml`) avec comptes de démonstration ; captures prises sur la démo.
 - [x] Recette exécutée dans l’image PHP du projet ; aucune notice c-client en fin de requête.
+- [x] Thème clair unique et interface responsive (tiroir des dossiers, vues séparées sur mobile), contrôle visuel automatique du débordement et du contraste AA.
 
 ## 4. Limites connues et pistes
 
@@ -59,10 +60,12 @@ La recette isolée Postfix/Dovecot réussit ses **42 contrôles**, les tests uni
 | Pas de vue en conversations : seulement une icône sur les réponses | Regrouper les messages par `References`/`In-Reply-To` |
 | Aperçus recalculés à chaque affichage, parties de plus de 256 Ko ignorées | Cache court par UID si les boîtes deviennent volumineuses |
 | Pièces jointes transférées non filtrées par `UPLOAD_ALLOWED_TYPES` (elles viennent de la boîte de l’utilisateur) | Appliquer le même filtre si la politique l’exige |
-| 25 avertissements PHP_CodeSniffer de lignes trop longues | Découper ces lignes progressivement |
+| 26 avertissements PHP_CodeSniffer de lignes trop longues | Découper ces lignes progressivement |
 | Bootstrap, Font Awesome et Quill chargés par CDN | Les servir localement pour un usage hors ligne |
 | Pas de carnet d’adresses ni de gestion des dossiers personnels | Fonctionnalités à concevoir |
-| Badge et CI GitHub à confirmer après le transfert du dépôt | Mettre à jour l’URL du badge et relancer la CI |
+| CI GitHub pas encore exécutée sur le dépôt `FreddyMahery/web-mail-freddy` | Vérifier le premier passage après l’envoi |
+| Pas de mode sombre (thème clair unique) | Ajouter un choix « sombre » dans les Préférences, avec ses propres contrastes vérifiés |
+| Le contrôle visuel `tests/ui/check_ui.py` demande Chrome et ne tourne pas en CI | L’ajouter à la CI avec la démo Docker |
 | Mot de passe non modifiable depuis le webmail avec des comptes système PAM (pilote `none`) | Passer le serveur en utilisateurs virtuels, ou ajouter un pilote dédié (par exemple via un service d’administration) |
 | Pas d’inscription publique (risque de spam sur un serveur mail) | Inscription sur invitation, seulement avec des utilisateurs virtuels |
 | Préférences locales à l’instance (SQLite) : elles ne suivent pas l’utilisateur sur une autre installation | Stockage IMAP METADATA si le serveur le propose |
