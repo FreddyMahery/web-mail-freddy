@@ -509,6 +509,22 @@ body {
     box-shadow: 0 8px 20px rgba(245, 101, 101, 0.3);
 }
 
+/* Boutons contour secondaires et danger : texte AA (Bootstrap donne 4,3:1).
+   Le bouton « œil » de la connexion garde son style (.login-card, plus spécifique). */
+.btn-outline-secondary {
+    --bs-btn-color: var(--color-text-secondary);
+    --bs-btn-border-color: #94a3b8;
+    --bs-btn-hover-bg: var(--color-text-secondary);
+    --bs-btn-hover-border-color: var(--color-text-secondary);
+}
+
+.btn-outline-danger {
+    --bs-btn-color: var(--color-danger-dark);
+    --bs-btn-border-color: var(--color-danger-dark);
+    --bs-btn-hover-bg: var(--color-danger-dark);
+    --bs-btn-hover-border-color: var(--color-danger-dark);
+}
+
 .btn-outline-primary {
     border: 2px solid var(--primary-color);
     color: var(--primary-color);
@@ -853,3 +869,32 @@ body {
 .demo-accounts-note {
     color: var(--color-text-secondary);
 }
+
+/* Page d'erreur */
+.error-card {
+    max-width: 520px;
+    margin: 48px auto;
+    padding: 32px 24px;
+    text-align: center;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+}
+
+.error-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 16px;
+    border-radius: 50%;
+    background: var(--color-warning-soft);
+    color: var(--color-warning-text);
+    font-size: 28px;
+}
+
+.error-title { font-size: 24px; font-weight: 700; color: var(--color-text); margin-bottom: 8px; }
+.error-text { color: var(--color-text-secondary); margin-bottom: 24px; }
+.error-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.error-actions .btn { min-height: 44px; display: inline-flex; align-items: center; }

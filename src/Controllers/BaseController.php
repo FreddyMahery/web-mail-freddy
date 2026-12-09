@@ -66,6 +66,12 @@ abstract class BaseController
     protected function render(string $template, array $data = []): void
     {
         $data['flash_messages'] = $data['flash_messages'] ?? Session::getFlash();
+        // Les pages d'erreur gardent l'en-tête et le menu quand l'utilisateur est connecté.
+        if (!isset($data['user_authenticated']) && Session::isAuthenticated()) {
+            $data['user_authenticated'] = true;
+            $data['username'] = $data['username'] ?? Session::getUsername();
+            $data['csrf_token'] = $data['csrf_token'] ?? Session::generateCSRFToken();
+        }
         echo $this->twig->render($template . '.html.twig', $data);
     }
 

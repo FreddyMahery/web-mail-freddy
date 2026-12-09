@@ -17,112 +17,38 @@
     <link href="/css/theme.css" rel="stylesheet">
     <style>{{ theme_css|raw }}</style>
     <link href="/css/common.css" rel="stylesheet">
+    <link href="/css/webmail.css" rel="stylesheet">
     
     {% block styles %}{% endblock %}
 </head>
-<body>
-    <!-- Navigation -->
-    <nav class="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-0">
-        <a class="navbar-brand col-md-3 col-lg-2 me-0 px-3" href="/mailbox">
-            <i class="fas fa-envelope me-2"></i>{{ app_name }}
-        </a>
-        
-        {% if user_authenticated %}
-        <ul class="navbar-nav px-3">
-            <li class="nav-item text-nowrap">
-                <a class="nav-link" href="#" onclick="logout()">
-                    <i class="fas fa-sign-out-alt me-1"></i>Déconnexion
-                </a>
-            </li>
-        </ul>
-        {% endif %}
-    </nav>
-
-    <div class="container-fluid">
-        <div class="row">
-            {% if user_authenticated %}
-            <!-- Sidebar -->
-            <nav id="sidebarMenu" class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
-                <div class="position-sticky pt-3">
-                    <ul class="nav flex-column">
-                        <li class="nav-item">
-                            <a class="nav-link {{ current_folder == 'INBOX' ? 'active' : '' }}" href="/mailbox">
-                                <i class="fas fa-inbox me-2"></i>Boîte de réception
-                                {% if folder_counts['INBOX'] is defined and folder_counts['INBOX'] > 0 %}
-                                    <span class="badge bg-primary ms-auto">{{ folder_counts['INBOX'] }}</span>
-                                {% endif %}
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ current_folder == 'compose' ? 'active' : '' }}" href="/compose">
-                                <i class="fas fa-edit me-2"></i>Nouveau message
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ current_folder == (special_folders.Sent|default('Sent')) ? 'active' : '' }}" href="/mailbox/folder/{{ special_folders.Sent|default('Sent')|url_encode }}" data-special-folder="{{ special_folders.Sent|default('Sent') }}">
-                                <i class="fas fa-paper-plane me-2"></i>Messages envoyés
-                                {% if folder_counts['Sent'] is defined and folder_counts['Sent'] > 0 %}
-                                    <span class="badge bg-secondary ms-auto">{{ folder_counts['Sent'] }}</span>
-                                {% endif %}
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ current_folder == (special_folders.Trash|default('Trash')) ? 'active' : '' }}" href="/mailbox/folder/{{ special_folders.Trash|default('Trash')|url_encode }}" data-special-folder="{{ special_folders.Trash|default('Trash') }}">
-                                <i class="fas fa-trash me-2"></i>Corbeille
-                                {% if folder_counts['Trash'] is defined and folder_counts['Trash'] > 0 %}
-                                    <span class="badge bg-warning ms-auto">{{ folder_counts['Trash'] }}</span>
-                                {% endif %}
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ current_folder == (special_folders.Drafts|default('Drafts')) ? 'active' : '' }}" href="/mailbox/folder/{{ special_folders.Drafts|default('Drafts')|url_encode }}" data-special-folder="{{ special_folders.Drafts|default('Drafts') }}">
-                                <i class="fas fa-file-alt me-2"></i>Brouillons
-                                {% if folder_counts['Drafts'] is defined and folder_counts['Drafts'] > 0 %}
-                                    <span class="badge bg-info ms-auto">{{ folder_counts['Drafts'] }}</span>
-                                {% endif %}
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ current_folder == 'settings' ? 'active' : '' }}" href="/settings">
-                                <i class="fas fa-cog me-2"></i>Paramètres
-                            </a>
-                        </li>
-                    </ul>
-
-                    <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
-                        <span>Dossiers</span>
-                    </h6>
-                    <ul class="nav flex-column mb-2" id="folder-list">
-                        <!-- Les dossiers seront chargés dynamiquement -->
-                    </ul>
-                </div>
-            </nav>
+<body class="{{ user_authenticated ? 'page-shell' : 'page-plain' }}">
+    {% if user_authenticated %}
+    {% include 'partials/app_header.html.twig' %}
+    <div class="app-container">
+        {% include 'partials/folders_sidebar.html.twig' %}
+        <main class="page-main" id="contenu">
+    {% else %}
+    <main class="page-main page-main-plain" id="contenu">
+    {% endif %}
+            {% if flash_messages %}
+                {% for type, messages in flash_messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ type == 'error' ? 'danger' : type }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                        </div>
+                    {% endfor %}
+                {% endfor %}
             {% endif %}
 
-            <!-- Main content -->
-            <main class="{% if user_authenticated %}col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content{% else %}col-12{% endif %}">
-                <!-- Messages flash -->
-                {% if flash_messages %}
-                    {% for type, messages in flash_messages %}
-                        {% for message in messages %}
-                            <div class="alert alert-{{ type == 'error' ? 'danger' : type }} alert-dismissible fade show" role="alert">
-                                {{ message }}
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                            </div>
-                        {% endfor %}
-                    {% endfor %}
-                {% endif %}
-
-                {% block content %}{% endblock %}
-            </main>
-        </div>
+            {% block content %}{% endblock %}
+        </main>
+    {% if user_authenticated %}
     </div>
+    {% endif %}
 
-    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
     <script>
-        // Fonction de déconnexion
         function logout() {
             if (confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
                 fetch('/logout', {
@@ -136,43 +62,8 @@
                 });
             }
         }
-
-        // Charger les dossiers
-        function loadFolders() {
-            fetch('/api/folders')
-                .then(response => response.json())
-                .then(folders => {
-                    const folderList = document.getElementById('folder-list');
-                    if (folderList) {
-                        folderList.innerHTML = '';
-                        folders.forEach(folder => {
-                            const fixed = new Set(['INBOX', ...Array.from(document.querySelectorAll('[data-special-folder]'), element => element.dataset.specialFolder)]);
-                            if (!fixed.has(folder)) {
-                                const li = document.createElement('li');
-                                li.className = 'nav-item';
-                                const link = document.createElement('a');
-                                link.className = 'nav-link';
-                                link.href = '/mailbox/folder/' + encodeURIComponent(folder);
-                                const icon = document.createElement('i');
-                                icon.className = 'fas fa-folder me-2';
-                                link.append(icon, document.createTextNode(folder));
-                                li.appendChild(link);
-                                folderList.appendChild(li);
-                            }
-                        });
-                    }
-                })
-                .catch(console.error);
-        }
-
-        // Charger les dossiers au chargement de la page
-        document.addEventListener('DOMContentLoaded', function() {
-            {% if user_authenticated %}
-                loadFolders();
-            {% endif %}
-        });
     </script>
-    
+
     {% block scripts %}{% endblock %}
 </body>
 </html>

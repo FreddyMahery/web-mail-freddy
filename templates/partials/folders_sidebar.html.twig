@@ -30,6 +30,8 @@
         </li>
         {% endfor %}
     </ul>
+    <p class="folders-heading" id="customFoldersHeading" hidden>Dossiers</p>
+    <ul class="folders-list" id="customFolders" data-fixed="{{ ['INBOX', sent, drafts, trash]|json_encode }}"></ul>
 </nav>
 <div class="drawer-backdrop" onclick="toggleDrawer(false)" aria-hidden="true"></div>
 <script>
@@ -42,6 +44,33 @@
         if (show) document.querySelector('#foldersSidebar .drawer-close')?.focus();
         else if (button && getComputedStyle(button).display !== 'none') button.focus();
     }
+    // Dossiers personnels du compte (hors boîte de réception et dossiers spéciaux).
+    document.addEventListener('DOMContentLoaded', () => {
+        const list = document.getElementById('customFolders');
+        if (!list) return;
+        const fixed = new Set(JSON.parse(list.dataset.fixed || '[]'));
+        fetch('/api/folders', {headers: {'Accept': 'application/json'}})
+            .then((response) => (response.ok ? response.json() : []))
+            .then((folders) => {
+                (Array.isArray(folders) ? folders : []).filter((name) => !fixed.has(name)).forEach((name) => {
+                    const item = document.createElement('li');
+                    const link = document.createElement('a');
+                    link.className = 'folder-item';
+                    link.href = '/mailbox/folder/' + encodeURIComponent(name);
+                    const icon = document.createElement('span');
+                    icon.className = 'folder-icon';
+                    icon.innerHTML = '<i class="fas fa-folder" aria-hidden="true"></i>';
+                    const label = document.createElement('span');
+                    label.className = 'folder-name';
+                    label.textContent = name;
+                    link.append(icon, label);
+                    item.appendChild(link);
+                    list.appendChild(item);
+                });
+                if (list.children.length) document.getElementById('customFoldersHeading').hidden = false;
+            })
+            .catch(() => {});
+    });
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && document.body.classList.contains('drawer-open')) toggleDrawer(false);
     });

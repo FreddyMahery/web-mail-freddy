@@ -135,8 +135,7 @@ class Router
 
     private function handleNotFound(): void
     {
-        http_response_code(404);
-        echo '404 - Page non trouvée';
+        (new Controllers\ErrorController())->pageNotFound();
     }
 
     private function handleMethodNotAllowed(array $allowedMethods): void
