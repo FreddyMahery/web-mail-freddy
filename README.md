@@ -11,9 +11,9 @@
 
 ![Lecture d’un message dans WebMail Freddy](docs/screenshots/03-lecture-message.png)
 
-| Connexion | Boîte de réception | Transfert avec pièces jointes |
-|---|---|---|
-| [![Connexion](docs/screenshots/01-connexion.png)](docs/screenshots/01-connexion.png) | [![Boîte de réception](docs/screenshots/02-boite-de-reception.png)](docs/screenshots/02-boite-de-reception.png) | [![Transfert](docs/screenshots/06-transfert-pieces-jointes.png)](docs/screenshots/06-transfert-pieces-jointes.png) |
+| Connexion (démo) | Boîte de réception | Transfert avec pièces jointes | Paramètres |
+|---|---|---|---|
+| [![Connexion](docs/screenshots/01-connexion.png)](docs/screenshots/01-connexion.png) | [![Boîte de réception](docs/screenshots/02-boite-de-reception.png)](docs/screenshots/02-boite-de-reception.png) | [![Transfert](docs/screenshots/06-transfert-pieces-jointes.png)](docs/screenshots/06-transfert-pieces-jointes.png) | [![Paramètres](docs/screenshots/07-parametres.png)](docs/screenshots/07-parametres.png) |
 
 ## Fonctionnalités
 
@@ -26,16 +26,17 @@
 - **Répondre, Répondre à tous, Transférer** : en-têtes `In-Reply-To`/`References`, pièces jointes d’origine relues sur le serveur lors d’un transfert.
 - **Recherche** dans le sujet, l’expéditeur, le destinataire et le corps.
 - **Lu / non lu, corbeille, suppression définitive** ciblée par UID, et actions groupées.
+- **Paramètres** : nom affiché et signature, couleur principale (6 couleurs unies au contraste AA), 25/50/100 messages par page, aperçu affiché ou masqué, changement de mot de passe quand le serveur le permet.
 
 ## Stack technique
 
 | Domaine | Outils |
 |---|---|
-| Back-end | PHP 8.2 / 8.3, extension IMAP, FastRoute, Twig 3, PHPMailer 7, Symfony Mime 6.4, phpdotenv |
+| Back-end | PHP 8.2 / 8.3, extension IMAP, FastRoute, Twig 3, PHPMailer 7, Symfony Mime 6.4, phpdotenv, SQLite (PDO) pour les préférences |
 | Interface | Twig, Bootstrap 5, Font Awesome, éditeur Quill, palette CSS centralisée (`public/css/theme.css`) |
 | Serveur mail | Postfix (SMTP 587 + STARTTLS), Dovecot (IMAPS 993), comptes Linux et Maildir |
 | Qualité | PHPUnit 10, PHP_CodeSniffer (PSR-12), recette Python + Docker, GitHub Actions |
-| Développement | Docker Compose (PHP 8.2 CLI + Composer) |
+| Développement | Docker Compose (PHP 8.2 CLI + Composer), démo Postfix/Dovecot jetable |
 
 ## Sécurité
 
@@ -43,12 +44,21 @@
 - **Session chiffrée** : le mot de passe IMAP est chiffré (AES-256-GCM) avec une clé locale en `0600` ; session régénérée à la connexion et expirée après inactivité.
 - **TLS strict** : chaîne de certificats et nom du serveur vérifiés pour IMAP et SMTP ; une CA privée peut être déclarée explicitement.
 - **Nettoyage HTML** des messages reçus par liste blanche : scripts, styles, iframes, formulaires et images retirés, liens limités à `http(s)` et `mailto`.
-- **Limitation des connexions** : cinq échecs par adresse IP sur quinze minutes.
+- **Limitation des connexions** : cinq échecs par adresse IP sur quinze minutes, aussi pour les erreurs d’ancien mot de passe.
+- **Changement de mot de passe par pilote** : désactivé par défaut (comptes système gérés par l’administrateur) ; pour Dovecot à utilisateurs virtuels, ancien mot de passe vérifié, SHA512-CRYPT, écriture atomique sous verrou.
 - **Pièces jointes contrôlées** : taille, extension et type MIME réel, stockage hors de `public/`, suppression après envoi.
 - **En-têtes sûrs** : adresses, sujet et identifiants de message validés, sans injection possible.
 - **Dépendances** : `composer audit` ne signale aucune faille sur le verrou actuel ; la CI le relance à chaque push.
 
-## Démarrage rapide (Docker)
+## Essayer en une commande (démo)
+
+```bash
+docker compose -f compose.demo.yaml up --build
+```
+
+Ouvrir <http://127.0.0.1:8001> et se connecter avec `alice@demo.test` ou `bob@demo.test`, mot de passe `demo` — **mot de passe de démonstration uniquement**. La démo embarque un Postfix/Dovecot jetable (comptes virtuels, certificat généré au démarrage) ; `docker compose -f compose.demo.yaml down -v` efface tout.
+
+## Démarrage avec votre serveur mail (Docker)
 
 ```bash
 git clone https://github.com/FreddyMahery/web-mail-freddy.git
@@ -70,10 +80,10 @@ Installation sans Docker, publication Apache HTTPS et options de `.env` : voir l
 docker compose run --rm app composer test    # tests unitaires PHPUnit
 docker compose run --rm app composer cs      # style PSR-12 (src/)
 docker compose run --rm app composer audit --locked
-python3 tests/integration/run.py             # recette Postfix/Dovecot jetable
+python3 tests/integration/run.py             # recette Postfix/Dovecot jetable (Docker seul)
 ```
 
-La recette d’intégration démarre un Postfix/Dovecot éphémère dans Docker, avec des comptes fictifs et une CA temporaire, puis exécute **33 contrôles** : TLS et CA refusée, connexion et limitation, envoi HTML et pièces jointes, copie dans Envoyés, brouillons, réponse avec en-têtes de fil, transfert avec pièces jointes, aperçu sans marquage lu, UID et dossiers, corbeille et suppression ciblée, CSRF, HTML hostile. Tout est nettoyé à la fin. Elle ne valide ni un autre serveur mail, ni Apache HTTPS en production, ni la délivrabilité sur Internet.
+La recette d’intégration démarre un Postfix/Dovecot éphémère et le webmail dans l’image PHP du projet, avec des comptes fictifs et une CA temporaire, puis exécute **42 contrôles** : TLS et CA refusée, connexion et limitation, envoi HTML et pièces jointes, copie dans Envoyés, brouillons, réponse avec en-têtes de fil, transfert avec pièces jointes, aperçu sans marquage lu, UID et dossiers, corbeille et suppression ciblée, CSRF, HTML hostile, aucune notice PHP, paramètres et changement de mot de passe. Tout est nettoyé à la fin. Elle ne valide ni un autre serveur mail, ni Apache HTTPS en production, ni la délivrabilité sur Internet.
 
 ## Architecture
 
@@ -82,11 +92,12 @@ flowchart LR
     Browser["Navigateur"] -->|"HTTPS"| App["WebMail Freddy<br/>PHP · Twig"]
     App -->|"IMAPS 993"| Dovecot["Dovecot"]
     App -->|"SMTP 587 + STARTTLS"| Postfix["Postfix"]
+    App -.->|"Préférences"| SQLite[("SQLite")]
     Postfix -->|"Livraison"| Maildir["Maildir"]
     Dovecot --> Maildir
 ```
 
-Les messages restent sur le serveur IMAP : pas de base de données, pas de copie locale des boîtes.
+Les messages restent sur le serveur IMAP : pas de copie locale des boîtes. Une petite base SQLite garde seulement les préférences (jamais de mot de passe).
 
 ## Documentation
 

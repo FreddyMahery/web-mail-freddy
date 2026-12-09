@@ -2,7 +2,7 @@
 
 [README](README.md) · [Installation](docs/installation.md) · [Architecture](docs/architecture.md) · [Recette](docs/maintenance.md) · [Serveur mail](docs/serveur-mail.md)
 
-La recette isolée Postfix/Dovecot réussit ses **33 contrôles**, les tests unitaires et le contrôle de style PSR-12 passent, et `composer audit` ne signale aucune faille. Ces résultats ne valident pas un autre serveur mail ni une exploitation publique.
+La recette isolée Postfix/Dovecot réussit ses **42 contrôles**, les tests unitaires et le contrôle de style PSR-12 passent, et `composer audit` ne signale aucune faille. Ces résultats ne valident pas un autre serveur mail ni une exploitation publique.
 
 ## 1. Reprise depuis le dépôt
 
@@ -47,6 +47,10 @@ La recette isolée Postfix/Dovecot réussit ses **33 contrôles**, les tests uni
 - [x] Aperçu du texte dans la liste sans marquer le message comme lu.
 - [x] Palette de couleurs centralisée, sans dégradés ; champ mot de passe et barre latérale harmonisés.
 - [x] Style PSR-12 sur `src/` vérifié par PHP_CodeSniffer en CI.
+- [x] Page Paramètres : nom affiché, signature, couleur principale, pagination, aperçu ; préférences en SQLite.
+- [x] Changement de mot de passe par pilotes : `none` par défaut, `dovecot-passwdfile` pour les utilisateurs virtuels.
+- [x] Démo Docker en une commande (`compose.demo.yaml`) avec comptes de démonstration ; captures prises sur la démo.
+- [x] Recette exécutée dans l’image PHP du projet ; aucune notice c-client en fin de requête.
 
 ## 4. Limites connues et pistes
 
@@ -59,12 +63,16 @@ La recette isolée Postfix/Dovecot réussit ses **33 contrôles**, les tests uni
 | Bootstrap, Font Awesome et Quill chargés par CDN | Les servir localement pour un usage hors ligne |
 | Pas de carnet d’adresses ni de gestion des dossiers personnels | Fonctionnalités à concevoir |
 | Badge et CI GitHub à confirmer après le transfert du dépôt | Mettre à jour l’URL du badge et relancer la CI |
+| Mot de passe non modifiable depuis le webmail avec des comptes système PAM (pilote `none`) | Passer le serveur en utilisateurs virtuels, ou ajouter un pilote dédié (par exemple via un service d’administration) |
+| Pas d’inscription publique (risque de spam sur un serveur mail) | Inscription sur invitation, seulement avec des utilisateurs virtuels |
+| Préférences locales à l’instance (SQLite) : elles ne suivent pas l’utilisateur sur une autre installation | Stockage IMAP METADATA si le serveur le propose |
+| La démo perd préférences et mots de passe modifiés à la reconstruction ou au redémarrage | Comportement voulu pour une démo jetable |
 
 ## 5. Validation qui dépend encore du serveur cible
 
 ```mermaid
 flowchart TD
-    A["Code corrigé et recette 33/33 sur comptes fictifs"] --> B["Clone neuf et contrôles locaux"]
+    A["Code corrigé et recette 42/42 sur comptes fictifs"] --> B["Clone neuf et contrôles locaux"]
     B --> C["Serveur cible : DNS, TLS, Dovecot, Postfix, UIDPLUS"]
     C --> D["Apache HTTPS et droits de stockage"]
     D --> E["Parcours navigateur Alice/Bob et pannes contrôlées"]

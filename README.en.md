@@ -13,9 +13,9 @@ The interface and the detailed documentation are in French.
 
 ![Reading a message in WebMail Freddy](docs/screenshots/03-lecture-message.png)
 
-| Sign-in | Inbox | Forward with attachments |
-|---|---|---|
-| [![Sign-in](docs/screenshots/01-connexion.png)](docs/screenshots/01-connexion.png) | [![Inbox](docs/screenshots/02-boite-de-reception.png)](docs/screenshots/02-boite-de-reception.png) | [![Forward](docs/screenshots/06-transfert-pieces-jointes.png)](docs/screenshots/06-transfert-pieces-jointes.png) |
+| Sign-in (demo) | Inbox | Forward with attachments | Settings |
+|---|---|---|---|
+| [![Sign-in](docs/screenshots/01-connexion.png)](docs/screenshots/01-connexion.png) | [![Inbox](docs/screenshots/02-boite-de-reception.png)](docs/screenshots/02-boite-de-reception.png) | [![Forward](docs/screenshots/06-transfert-pieces-jointes.png)](docs/screenshots/06-transfert-pieces-jointes.png) | [![Settings](docs/screenshots/07-parametres.png)](docs/screenshots/07-parametres.png) |
 
 ## Features
 
@@ -28,16 +28,17 @@ The interface and the detailed documentation are in French.
 - **Reply, Reply all, Forward**: `In-Reply-To`/`References` headers; when forwarding, the original attachments are re-read from the server.
 - **Search** in subject, sender, recipient and body.
 - **Read / unread, trash, permanent delete** targeted by UID, plus bulk actions.
+- **Settings**: display name and signature, accent colour (6 solid colours with AA contrast), 25/50/100 messages per page, preview on or off, password change when the server allows it.
 
 ## Tech stack
 
 | Area | Tools |
 |---|---|
-| Back end | PHP 8.2 / 8.3, IMAP extension, FastRoute, Twig 3, PHPMailer 7, Symfony Mime 6.4, phpdotenv |
+| Back end | PHP 8.2 / 8.3, IMAP extension, FastRoute, Twig 3, PHPMailer 7, Symfony Mime 6.4, phpdotenv, SQLite (PDO) for preferences |
 | Front end | Twig, Bootstrap 5, Font Awesome, Quill editor, central CSS palette (`public/css/theme.css`) |
 | Mail server | Postfix (SMTP 587 + STARTTLS), Dovecot (IMAPS 993), Linux accounts and Maildir |
 | Quality | PHPUnit 10, PHP_CodeSniffer (PSR-12), Python + Docker integration suite, GitHub Actions |
-| Development | Docker Compose (PHP 8.2 CLI + Composer) |
+| Development | Docker Compose (PHP 8.2 CLI + Composer), disposable Postfix/Dovecot demo |
 
 ## Security
 
@@ -45,12 +46,21 @@ The interface and the detailed documentation are in French.
 - **Encrypted session**: the IMAP password is encrypted (AES-256-GCM) with a local `0600` key; the session is regenerated at sign-in and expires when idle.
 - **Strict TLS**: certificate chain and server name are verified for IMAP and SMTP; a private CA can be declared explicitly.
 - **HTML sanitising** of incoming mail with an allowlist: scripts, styles, iframes, forms and images removed, links limited to `http(s)` and `mailto`.
-- **Sign-in throttling**: five failures per IP address within fifteen minutes.
+- **Sign-in throttling**: five failures per IP address within fifteen minutes, wrong current passwords included.
+- **Password change through drivers**: disabled by default (system accounts managed by the administrator); for Dovecot virtual users, current password checked, SHA512-CRYPT, atomic write under a lock.
 - **Checked attachments**: size, extension and detected MIME type, stored outside `public/`, deleted after sending.
 - **Safe headers**: addresses, subject and message IDs validated, no header injection.
 - **Dependencies**: `composer audit` reports no advisory on the current lock file; CI runs it on every push.
 
-## Quick start (Docker)
+## Try it with one command (demo)
+
+```bash
+docker compose -f compose.demo.yaml up --build
+```
+
+Open <http://127.0.0.1:8001> and sign in as `alice@demo.test` or `bob@demo.test`, password `demo` — **a demonstration password only**. The demo ships a throwaway Postfix/Dovecot (virtual accounts, certificate generated at start-up); `docker compose -f compose.demo.yaml down -v` wipes everything.
+
+## Quick start with your own mail server (Docker)
 
 ```bash
 git clone https://github.com/FreddyMahery/web-mail-freddy.git
@@ -72,10 +82,10 @@ Installation without Docker, Apache HTTPS deployment and `.env` options: see the
 docker compose run --rm app composer test    # PHPUnit unit tests
 docker compose run --rm app composer cs      # PSR-12 style (src/)
 docker compose run --rm app composer audit --locked
-python3 tests/integration/run.py             # disposable Postfix/Dovecot suite
+python3 tests/integration/run.py             # disposable Postfix/Dovecot suite (Docker only)
 ```
 
-The integration suite starts a throwaway Postfix/Dovecot in Docker, with fictitious accounts and a temporary CA, and runs **33 checks**: TLS and rejected CA, sign-in and throttling, HTML mail and attachments, copy to Sent, drafts, reply threading headers, forward with attachments, preview without marking as read, UIDs and folders, trash and targeted delete, CSRF, hostile HTML. Everything is cleaned up afterwards. It does not validate another mail server, Apache HTTPS in production or Internet deliverability.
+The integration suite starts a throwaway Postfix/Dovecot and the webmail in the project's PHP image, with fictitious accounts and a temporary CA, and runs **42 checks**: TLS and rejected CA, sign-in and throttling, HTML mail and attachments, copy to Sent, drafts, reply threading headers, forward with attachments, preview without marking as read, UIDs and folders, trash and targeted delete, CSRF, hostile HTML, no PHP notice, settings and password change. Everything is cleaned up afterwards. It does not validate another mail server, Apache HTTPS in production or Internet deliverability.
 
 ## Architecture
 
@@ -84,11 +94,12 @@ flowchart LR
     Browser["Browser"] -->|"HTTPS"| App["WebMail Freddy<br/>PHP · Twig"]
     App -->|"IMAPS 993"| Dovecot["Dovecot"]
     App -->|"SMTP 587 + STARTTLS"| Postfix["Postfix"]
+    App -.->|"Preferences"| SQLite[("SQLite")]
     Postfix -->|"Delivery"| Maildir["Maildir"]
     Dovecot --> Maildir
 ```
 
-Messages stay on the IMAP server: no database, no local copy of the mailboxes.
+Messages stay on the IMAP server: no local copy of the mailboxes. A small SQLite database only keeps preferences (never a password).
 
 ## Documentation (French)
 

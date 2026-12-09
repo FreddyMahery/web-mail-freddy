@@ -19,7 +19,7 @@ flowchart LR
     App -.->|"Résolution du nom mail"| DNS["DNS / BIND9"]
 ```
 
-Les mails restent sur le serveur IMAP. Le webmail les relit lors des requêtes ; il ne copie pas toute la boîte dans une base locale. Le dossier `uploads/temp/` contient des fichiers temporaires d’envoi, pas les boîtes Maildir. Le projet n’a pas de base SQL active ni de carnet d’adresses persistant.
+Les mails restent sur le serveur IMAP. Le webmail les relit lors des requêtes ; il ne copie pas toute la boîte dans une base locale. Le dossier `uploads/temp/` contient des fichiers temporaires d’envoi, pas les boîtes Maildir. Seule une petite base SQLite locale (`storage/preferences.sqlite`, hors Git) garde les préférences de chaque adresse : nom affiché, signature, thème, pagination, aperçu ; jamais de mot de passe. Il n’y a pas de carnet d’adresses persistant.
 
 ## Versions et prérequis
 
@@ -43,7 +43,7 @@ Ces versions sont celles du laboratoire de développement et de `composer.lock`.
 | PHPUnit / PHP_CodeSniffer | 10.5.66 / 3.13.6 | Outils de développement |
 | Bootstrap / Font Awesome / Quill | 5.3.0 / 6.4.0 / 1.3.6 | Ressources chargées par CDN ; l’éditeur dispose d’un mode de saisie de secours |
 
-`composer.json` déclare PHP >= 8.1, mais le parcours vérifié ici utilise PHP 8.2. Les extensions obligatoires sont `imap`, `mbstring`, `openssl`, `fileinfo`. Les versions ultérieures de PHP nécessitent une validation propre. À partir de PHP 8.4, IMAP est distribué via PECL plutôt qu’inclus dans PHP : voir le [manuel PHP](https://www.php.net/manual/en/imap.installation.php). Vérifier aussi l’extension dans le PHP d’Apache, pas seulement dans le PHP en ligne de commande.
+`composer.json` déclare PHP >= 8.1, mais le parcours vérifié ici utilise PHP 8.2. Les extensions obligatoires sont `imap`, `mbstring`, `openssl`, `fileinfo` et `pdo_sqlite` (préférences). Les versions ultérieures de PHP nécessitent une validation propre. À partir de PHP 8.4, IMAP est distribué via PECL plutôt qu’inclus dans PHP : voir le [manuel PHP](https://www.php.net/manual/en/imap.installation.php). Vérifier aussi l’extension dans le PHP d’Apache, pas seulement dans le PHP en ligne de commande.
 
 Pour Windows ou macOS, utiliser une VM Linux pour suivre exactement ce guide ; le navigateur peut rester sur le système hôte. Le domaine de test doit être résolu depuis la VM qui exécute PHP et depuis le poste client.
 
@@ -58,19 +58,22 @@ flowchart TD
     Root --> Templates["templates/ : vues Twig"]
     Root --> Bin["bin/ : contrôle et routeur de développement"]
     Root --> Deploy["deploy/ : exemples Apache et PHP"]
+    Root --> Docker["docker/, compose*.yaml : développement et démo"]
     Root --> Docs["docs/ : architecture, serveur mail, maintenance"]
     Root --> Tests["tests/ : sécurité HTML et laboratoire isolé"]
     Root --> CI[".github/workflows/ : contrôles CI"]
     Root --> Roadmap["PERSPECTIVES.md et LICENSE"]
     Root --> Composer["composer.json et composer.lock"]
     Root --> Env[".env.example : modèle partagé"]
-    Root -.-> Private[".env, vendor/, cache/, uploads/, logs/ : hors Git"]
+    Root -.-> Private[".env, vendor/, cache/, uploads/, storage/, logs/ : hors Git"]
 ```
 
 | Emplacement | Fonction |
 |---|---|
 | `public/index.php` | Point d’entrée conservé : charge Composer, `.env`, la session et les routes |
-| `src/Controllers/` | Authentification, boîte, message, composition et API |
+| `src/Controllers/` | Authentification, boîte, message, composition, paramètres et API |
+| `src/Preferences.php` | Préférences par adresse dans SQLite (PDO, requêtes préparées) et palette de thèmes |
+| `src/Password/` | Pilotes de changement de mot de passe (`none`, `dovecot-passwdfile`) et règles de robustesse |
 | `src/IMAPClient.php`, `src/SMTPClient.php` | Connexions mail et opérations sur le serveur |
 | `src/Router.php`, `src/Session.php` | Aiguillage HTTP, contrôle CSRF et session chiffrée |
 | `src/HtmlSanitizer.php`, `src/LoginThrottle.php` | Nettoyage HTML reçu et limitation des connexions |
@@ -78,14 +81,17 @@ flowchart TD
 | `templates/mailbox/inbox.html.twig` | Interface principale de lecture |
 | `templates/mailbox/fallback.html.twig` | Vue de secours encore utilisée en cas d’erreur |
 | `templates/compose/form.html.twig` | Formulaire actif de composition |
+| `templates/settings/index.html.twig` | Page Paramètres : profil, préférences, sécurité |
 | `templates/base.html.twig`, `login.html.twig`, `error.html.twig`, `message/show.html.twig` | Autres vues réellement utilisées |
-| `public/css/common.css`, `webmail.css` | Styles communs et interface mail |
+| `public/css/theme.css`, `common.css`, `webmail.css` | Palette centrale, styles communs et interface mail |
+| `docker/php/`, `compose.yaml` | Image PHP 8.2 de développement (cible `dev`) et de démo (cible `demo`) |
+| `docker/mail-demo/`, `compose.demo.yaml` | Serveur mail jetable de la démo et assemblage en une commande |
 | `bin/check.php` | Vérifie extensions, syntaxe PHP et chargement Twig |
 | `bin/check-mail.php` | Vérifie DNS IPv4, TLS strict et dialogue IMAP/SMTP à partir de `.env`, sans mot de passe |
 | `bin/dev-router.php` | Routeur du serveur PHP local ; sert aussi les CSS |
 | `deploy/apache-webmail.conf`, `php-webmail.ini` | Modèles à adapter, sans secrets |
 | `vendor/` | Dépendances installées par Composer, hors Git |
-| `uploads/temp/`, `cache/twig/` | Données temporaires et cache, hors racine HTTP et hors Git |
+| `uploads/temp/`, `cache/twig/`, `storage/` | Données temporaires, cache, clé de session et préférences, hors racine HTTP et hors Git |
 
 Le fichier `public/index.php` est indispensable : Apache ou le serveur PHP local doit publier uniquement le dossier `public/`.
 
@@ -95,7 +101,7 @@ Sur Debian 12, pour un essai local :
 
 ```bash
 sudo apt update
-sudo apt install php-cli php-imap php-mbstring php-xml php-curl php-zip composer git unzip openssl
+sudo apt install php-cli php-imap php-mbstring php-sqlite3 php-xml php-curl php-zip composer git unzip openssl
 git clone https://github.com/FreddyMahery/web-mail-freddy.git web-mail-freddy
 cd web-mail-freddy
 php -v
@@ -182,8 +188,11 @@ UPLOAD_ALLOWED_TYPES=jpg,jpeg,png,gif,pdf,doc,docx,txt,zip
 | `SESSION_LIFETIME` | Expiration après inactivité, en secondes ; l’ID de session est renouvelé |
 | `UPLOAD_MAX_SIZE` | Limite applicative par pièce jointe en octets |
 | `UPLOAD_ALLOWED_TYPES` | Extensions permises, vérifiées aussi contre le type MIME détecté |
+| `PASSWORD_DRIVER` | Changement de mot de passe dans Paramètres : `none` (défaut, comptes système PAM gérés par l’administrateur) ou `dovecot-passwdfile` (utilisateurs virtuels Dovecot) |
+| `PASSWORD_PASSWDFILE_PATH` | Pour `dovecot-passwdfile` : chemin du fichier `passwd-file` ; PHP doit pouvoir écrire dans son dossier (remplacement atomique) |
+| `APP_DEMO` | `true` affiche les comptes de démonstration sur la page de connexion ; réservé à `compose.demo.yaml` |
 
-Le routeur vérifie les jetons CSRF sur les mutations authentifiées. Les identifiants mail saisis à la connexion sont chiffrés dans la session PHP avec une clé locale `storage/session.key` de droits `0600`. Ce fichier est propre à l'installation et ne doit jamais être publié. IMAP et SMTP valident la chaîne TLS et le nom du serveur ; `MAIL_TLS_CA_FILE` permet d'indiquer une CA privée **approuvée** si nécessaire. Laisser `MAIL_FOLDER_SENT`, `MAIL_FOLDER_DRAFTS` et `MAIL_FOLDER_TRASH` vides pour découvrir les attributs IMAP SPECIAL-USE ; les renseigner si le serveur ne les annonce pas.
+Le routeur vérifie les jetons CSRF sur les mutations authentifiées. Les identifiants mail saisis à la connexion sont chiffrés dans la session PHP avec une clé locale `storage/session.key` de droits `0600`. Ce fichier est propre à l'installation et ne doit jamais être publié. Les préférences sont dans `storage/preferences.sqlite` (droits `0600`). IMAP et SMTP valident la chaîne TLS et le nom du serveur ; `MAIL_TLS_CA_FILE` permet d'indiquer une CA privée **approuvée** si nécessaire. Laisser `MAIL_FOLDER_SENT`, `MAIL_FOLDER_DRAFTS` et `MAIL_FOLDER_TRASH` vides pour découvrir les attributs IMAP SPECIAL-USE ; les renseigner si le serveur ne les annonce pas.
 
 ## 4. Lancer en local
 
@@ -196,6 +205,16 @@ php -S 127.0.0.1:8080 -t public bin/dev-router.php
 Ouvrir `http://127.0.0.1:8080`. Arrêter avec `Ctrl+C`. L’écoute sur `127.0.0.1` limite cet outil de développement à la machine locale. Les CDN de l’interface demandent un accès Internet ; sans cet accès, les icônes, certains styles ou l’éditeur peuvent manquer.
 
 Le login doit s’afficher même si aucun serveur mail n’est joignable. Une connexion réussie demande ensuite un vrai compte Dovecot. Les contrôles de syntaxe ne se connectent pas à ce compte.
+
+### Démo complète en une commande
+
+Sans serveur mail existant, `compose.demo.yaml` lance un Postfix/Dovecot jetable (utilisateurs virtuels, certificat généré au démarrage) et le webmail sur le port 8001 :
+
+```bash
+docker compose -f compose.demo.yaml up --build
+```
+
+Ouvrir `http://127.0.0.1:8001` et se connecter avec `alice@demo.test` ou `bob@demo.test`, mot de passe `demo` (**mot de passe de démonstration uniquement**, affiché sur la page de connexion grâce à `APP_DEMO=true`). Le changement de mot de passe y utilise le pilote `dovecot-passwdfile`. Redémarrer le service `mail` remet les mots de passe à `demo` ; `docker compose -f compose.demo.yaml down -v` efface tout (messages, comptes, certificats, préférences). La démo est un projet Docker distinct (`webmail-demo`) : elle ne lit ni `.env` ni `compose.override.yaml` et ne touche pas au conteneur de développement. Port modifiable : `DEMO_PORT=8002`.
 
 ### Variante Docker
 
@@ -282,7 +301,7 @@ composer test
 python3 tests/integration/run.py # Docker, comptes fictifs, nettoyage automatique
 ```
 
-`composer audit --locked` consulte les avis en ligne. Pour rejouer la recette isolée sur Debian, installer au besoin `python3` et `docker.io`, démarrer le service Docker et vérifier que `docker info` fonctionne avec le compte qui lance le test. Si Docker est déjà installé, conserver son installation existante. `tests/integration/run.py` utilise aussi OpenSSL et Composer ; il nettoie ses comptes et conteneurs temporaires. Le groupe donnant accès au démon Docker possède des privilèges élevés : appliquer la politique d’accès de la machine avant de l’utiliser. Refaire `composer audit --locked` régulièrement : de nouveaux avis peuvent paraître sur des versions déjà installées. La recette Docker ne contacte pas les boîtes personnelles.
+`composer audit --locked` consulte les avis en ligne. Pour rejouer la recette isolée sur Debian, installer au besoin `python3` et `docker.io`, démarrer le service Docker et vérifier que `docker info` fonctionne avec le compte qui lance le test. Si Docker est déjà installé, conserver son installation existante. `tests/integration/run.py` utilise aussi OpenSSL ; il exécute le webmail dans l’image PHP du projet (`docker/php/Dockerfile`, cible `dev`), installe les dépendances dans ce conteneur et nettoie ses comptes, conteneurs et images temporaires. PHP n’est donc pas nécessaire sur l’hôte pour cette recette. Le groupe donnant accès au démon Docker possède des privilèges élevés : appliquer la politique d’accès de la machine avant de l’utiliser. Refaire `composer audit --locked` régulièrement : de nouveaux avis peuvent paraître sur des versions déjà installées. La recette Docker ne contacte pas les boîtes personnelles.
 
 Le dépôt suit le code, les modèles et la documentation. `.env`, `vendor/`, `cache/`, `uploads/` et `logs/` sont exclus. Git ne sauvegarde pas les boîtes Maildir, les clés privées TLS ou les comptes du serveur.
 
