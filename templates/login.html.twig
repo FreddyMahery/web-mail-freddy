@@ -63,7 +63,7 @@
                     <label for="password" class="form-label login-form-label">
                         <i class="fas fa-lock me-2"></i>Mot de passe
                     </label>
-                    <div class="input-group">
+                    <div class="password-field">
                         <input type="password" 
                                class="form-control form-control-lg" 
                                id="password" 
@@ -71,11 +71,13 @@
                                required 
                                autocomplete="current-password"
                                placeholder="••••••••">
-                        <button class="btn btn-outline-secondary" 
+                        <button class="password-toggle" 
                                 type="button" 
                                 id="togglePassword" 
-                                title="Afficher/masquer le mot de passe">
-                            <i class="fas fa-eye" id="toggleIcon"></i>
+                                title="Afficher le mot de passe"
+                                aria-label="Afficher le mot de passe"
+                                aria-controls="password">
+                            <i class="fas fa-eye" id="toggleIcon" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
@@ -119,16 +121,18 @@
                         passwordField.type = 'text';
                         toggleIcon.className = 'fas fa-eye-slash';
                         toggleBtn.title = 'Masquer le mot de passe';
+                        toggleBtn.setAttribute('aria-label', 'Masquer le mot de passe');
                     } else {
                         passwordField.type = 'password';
                         toggleIcon.className = 'fas fa-eye';
                         toggleBtn.title = 'Afficher le mot de passe';
+                        toggleBtn.setAttribute('aria-label', 'Afficher le mot de passe');
                     }
                 });
             }
             
             // Animation au focus des champs
-            document.querySelectorAll('.form-control').forEach(field => {
+            document.querySelectorAll('.form-control:not(.password-field .form-control)').forEach(field => {
                 field.addEventListener('focus', function() {
                     this.style.transform = 'scale(1.02)';
                     this.style.transition = 'all 0.3s ease';
