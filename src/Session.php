@@ -79,6 +79,27 @@ class Session
     }
 
     /**
+     * Adresse d'expédition correspondant à un identifiant de connexion.
+     * « nom@domaine » est gardé tel quel ; un identifiant court (« nom »,
+     * accepté par Dovecot avec auth_username_format = %n) est complété par
+     * MAIL_DEFAULT_DOMAIN. Retourne null si aucune adresse valide n'en sort.
+     */
+    public static function emailAddressFor(string $username): ?string
+    {
+        $username = trim($username);
+        $domain = trim((string)($_ENV['MAIL_DEFAULT_DOMAIN'] ?? ''), " \t\n\r\0\x0B@");
+        $address = str_contains($username, '@') ? $username : ($domain !== '' ? $username . '@' . $domain : '');
+        return filter_var($address, FILTER_VALIDATE_EMAIL) ? $address : null;
+    }
+
+    /** Adresse d'expédition de l'utilisateur connecté. */
+    public static function getEmailAddress(): ?string
+    {
+        $username = $_SESSION['imap_username'] ?? null;
+        return is_string($username) ? self::emailAddressFor($username) : null;
+    }
+
+    /**
      * Stocker les informations de connexion IMAP
      */
     public static function setImapCredentials(string $username, string $password): void

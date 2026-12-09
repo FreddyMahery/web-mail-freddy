@@ -180,6 +180,7 @@ UPLOAD_ALLOWED_TYPES=jpg,jpeg,png,gif,pdf,doc,docx,txt,zip
 | `MAIL_SMTP_HOST`, `MAIL_SMTP_PORT` | Nom et port de soumission Postfix |
 | `MAIL_SMTP_SECURITY` | `starttls` ou `tls` pour 587 ; `ssl` pour 465 si le serveur l’active |
 | `MAIL_SMTP_AUTH` | `true` pour utiliser les identifiants de la session |
+| `MAIL_DEFAULT_DOMAIN` | Domaine ajouté aux identifiants courts pour former l’adresse d’expédition ; vide = adresse complète exigée à la connexion |
 | `MAIL_TLS_CA_FILE` | Chemin absolu facultatif d’une CA privée lisible par PHP ; la chaîne et le nom restent vérifiés |
 | `MAIL_FOLDER_SENT`, `MAIL_FOLDER_DRAFTS`, `MAIL_FOLDER_TRASH` | Laisser vides pour IMAP SPECIAL-USE ; remplir si le serveur utilise d’autres noms sans les annoncer |
 | `APP_ENV` | `production` active le cache Twig et un en-tête HSTS ; ne l’utiliser qu’avec HTTPS configuré |

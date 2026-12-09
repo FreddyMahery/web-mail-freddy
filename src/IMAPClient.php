@@ -445,7 +445,7 @@ class IMAPClient
             $id = bin2hex(random_bytes(16));
         }
         $email = (new \Symfony\Component\Mime\Email())
-            ->from($this->username)
+            ->from(Session::emailAddressFor($this->username) ?? $this->username)
             ->subject((string)($draftData['subject'] ?? ''))
             ->html((string)($draftData['body'] ?? ''))
             ->text(trim(strip_tags((string)($draftData['body'] ?? ''))));

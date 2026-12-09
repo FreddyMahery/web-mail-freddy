@@ -50,6 +50,13 @@ class AuthController extends BaseController
             return;
         }
 
+        if (Session::emailAddressFor($username) === null) {
+            // Sans adresse complète, ni l'envoi ni les brouillons ne peuvent fonctionner.
+            Session::setFlash('error', 'Saisissez votre adresse complète (nom@domaine).');
+            $this->redirect('/');
+            return;
+        }
+
         $ip = (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown');
         if (LoginThrottle::blocked($ip)) {
             Session::setFlash('error', 'Trop de tentatives. Réessayez plus tard.');

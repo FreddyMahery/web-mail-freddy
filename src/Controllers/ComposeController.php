@@ -30,6 +30,7 @@ class ComposeController extends BaseController
                     $_ENV['MAIL_IMAP_SECURITY']
                 );
                 $imapClient->connect($credentials['username'], $credentials['password']);
+                $ownAddress = Session::getEmailAddress() ?? $credentials['username'];
                 $folderCounts = $imapClient->getFolderCounts();
                 $specialFolders = $imapClient->getSpecialFolders();
                 
@@ -65,12 +66,12 @@ class ComposeController extends BaseController
                     $messageData['subject'] = 'Re: ' . $original['subject'];
                     $candidates = isset($_GET['replyAll'])
                         ? array_merge([$original['from']], $original['to'], $original['cc'])
-                        : (strcasecmp($original['from'], $credentials['username']) === 0
+                        : (strcasecmp($original['from'], $ownAddress) === 0
                             ? $original['to'] : [$original['from']]);
                     $recipients = [];
                     foreach ($candidates as $address) {
                         $key = strtolower(trim($address));
-                        if ($key !== '' && $key !== strtolower($credentials['username'])
+                        if ($key !== '' && $key !== strtolower($ownAddress)
                             && filter_var($address, FILTER_VALIDATE_EMAIL) && !isset($recipients[$key])) {
                             $recipients[$key] = $address;
                         }
@@ -146,7 +147,7 @@ class ComposeController extends BaseController
             }
             $attachments = $this->handleAttachments();
             $mailData = [
-                'from' => ['email' => $credentials['username'], 'name' => Session::getUsername()],
+                'from' => ['email' => Session::getEmailAddress() ?? $credentials['username'], 'name' => Session::getUsername()],
                 'to' => $to, 'cc' => $cc, 'bcc' => $bcc,
                 'subject' => $subject, 'body' => (string)($_POST['body'] ?? ''),
                 'html' => true, 'attachments' => $attachments,
