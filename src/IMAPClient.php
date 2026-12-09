@@ -44,10 +44,12 @@ class IMAPClient
         $connectionString = $this->buildConnectionString();
         
         // Tentative de connexion
-        $this->connection = @imap_open($connectionString, $username, $password);
+        // Une seule tentative : c-client réessaie sinon trois fois un mot de passe faux.
+        $this->connection = @imap_open($connectionString, $username, $password, 0, 1);
 
         if (!$this->connection) {
             $lastErr = imap_last_error();
+            $this->flushImapErrors();
 
             throw new Exception('Impossible de se connecter au serveur IMAP: ' . ($lastErr ?? 'erreur inconnue'));
         }
@@ -869,33 +871,23 @@ class IMAPClient
 
         // Échapper les valeurs avant construction des chaînes IMAP.
         $query = str_replace(["\\", '"', "\r", "\n"], ["\\\\", '\"', '', ''], $query);
-        $criteria = '';
-        
-        switch (strtolower($type)) {
-            case 'subject':
-                $criteria = 'SUBJECT "' . $query . '"';
-                break;
-            case 'from':
-                $criteria = 'FROM "' . $query . '"';
-                break;
-            case 'to':
-                $criteria = 'TO "' . $query . '"';
-                break;
-            case 'body':
-                $criteria = 'BODY "' . $query . '"';
-                break;
-            case 'all':
-            default:
-                // Recherche dans tous les champs
-                $criteria = 'OR OR OR SUBJECT "' . $query . '" FROM "' . $query . '" TO "' . $query . '" BODY "' . $query . '"';
-                break;
+        // c-client (imap_search) ne connaît pas l'opérateur OR d'IMAP4 :
+        // la recherche « tout » est l'union de recherches champ par champ.
+        $fields = [
+            'subject' => ['SUBJECT'], 'from' => ['FROM'], 'to' => ['TO'], 'body' => ['BODY'],
+        ][strtolower($type)] ?? ['SUBJECT', 'FROM', 'TO', 'BODY'];
+        $results = [];
+        foreach ($fields as $field) {
+            foreach ((@imap_search($this->connection, $field . ' "' . $query . '"', SE_UID, 'UTF-8') ?: []) as $uid) {
+                $results[(int)$uid] = (int)$uid;
+            }
         }
-
-        $results = @imap_search($this->connection, $criteria, SE_UID);
-        
+        $this->flushImapErrors();
         if (!$results) {
             return [];
         }
+        krsort($results, SORT_NUMERIC);
+        $results = array_values($results);
 
         // Limiter les résultats pour éviter la surcharge
         $results = array_slice($results, 0, 100);
