@@ -201,6 +201,28 @@ def main():
             print("Connexion impossible : vérifier DEMO_USER / DEMO_PASSWORD (la démo se réinitialise avec"
                   " docker compose -f compose.demo.yaml restart mail).")
             return 1
+        # Clavier : une ligne de message se focalise et s'ouvre avec Entrée, comme au clic.
+        browser.size(1280)
+        browser.goto(args.base + "/mailbox", settle=1.2)
+        focused = browser.js("(() => { const e = document.querySelector('.email-item'); if (!e) return false;"
+                             " e.focus(); return document.activeElement === e; })()")
+        for kind in ("rawKeyDown", "char", "keyUp"):
+            browser.cdp("Input.dispatchKeyEvent", type=kind, key="Enter", code="Enter",
+                        windowsVirtualKeyCode=13, **({"text": "\r"} if kind == "char" else {}))
+        time.sleep(2)
+        opened = bool(browser.js("document.querySelector('.message-subject')?.textContent"))
+        record("ligne de message focalisable et ouverte avec Entrée", focused is True and opened)
+        # Rédaction : focus initial sur « À », et Tab ne reste pas piégé dans l'éditeur Quill.
+        browser.goto(args.base + "/compose", settle=1.2)
+        start = browser.js("document.activeElement && document.activeElement.id")
+        browser.js("document.querySelector('.ql-editor') && document.querySelector('.ql-editor').focus()")
+        for kind in ("rawKeyDown", "keyUp"):
+            browser.cdp("Input.dispatchKeyEvent", type=kind, key="Tab", code="Tab", windowsVirtualKeyCode=9)
+        time.sleep(0.2)
+        left = browser.js("!document.activeElement.classList.contains('ql-editor')")
+        typed = browser.js("document.querySelector('.ql-editor').textContent")
+        record("rédaction : focus initial sur À, Tab quitte l'éditeur",
+               start == "toField" and left is True and "\t" not in (typed or ""), f"(début={start}, sorti={left})")
         pages = {"boite": "/mailbox", "composition": "/compose", "contacts": "/contacts"}
         for appearance in APPEARANCES:
             set_preferences("indigo", appearance)
