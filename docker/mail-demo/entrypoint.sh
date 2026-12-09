@@ -7,10 +7,12 @@ APP_UID="${APP_UID:-1000}"
 # Autorité et certificat jetables pour mail.demo.test.
 install -d -m 0755 /demo-certs
 openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj "/CN=WebMail Demo CA" \
+    -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign" \
     -keyout /demo-certs/ca.key -out /demo-certs/ca.crt 2>/dev/null
 openssl req -newkey rsa:2048 -nodes -subj "/CN=mail.demo.test" \
     -keyout /demo-certs/server.key -out /demo-certs/server.csr 2>/dev/null
-printf 'subjectAltName=DNS:mail.demo.test\nextendedKeyUsage=serverAuth\n' > /demo-certs/san.ext
+# Extensions complètes : acceptées aussi par les clients TLS stricts (Python 3.13+, OpenSSL -x509_strict).
+printf 'basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:mail.demo.test\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid,issuer\n' > /demo-certs/san.ext
 openssl x509 -req -in /demo-certs/server.csr -CA /demo-certs/ca.crt -CAkey /demo-certs/ca.key \
     -CAcreateserial -days 30 -extfile /demo-certs/san.ext -out /demo-certs/server.crt 2>/dev/null
 rm -f /demo-certs/ca.key /demo-certs/server.csr /demo-certs/san.ext /demo-certs/ca.srl
