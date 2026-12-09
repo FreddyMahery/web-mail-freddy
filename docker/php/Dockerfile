@@ -1,0 +1,36 @@
+# Environnement de développement du webmail : PHP 8.2 CLI (Debian bookworm)
+# avec les extensions exigées par composer.json et Composer 2.
+FROM php:8.2-cli-bookworm
+
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+        git \
+        unzip \
+        libc-client-dev \
+        libkrb5-dev \
+        libonig-dev \
+        libxml2-dev \
+        libzip-dev \
+        libssl-dev; \
+    docker-php-ext-configure imap --with-kerberos --with-imap-ssl; \
+    docker-php-ext-install -j"$(nproc)" imap mbstring zip; \
+    rm -rf /var/lib/apt/lists/*
+
+# fileinfo, openssl et dom sont déjà compilés dans l'image officielle :
+# on vérifie leur présence pour échouer tôt si cela change.
+RUN set -eux; \
+    for ext in imap mbstring fileinfo openssl dom zip; do \
+        php -m | grep -qix "$ext" || { echo "Extension manquante : $ext" >&2; exit 1; }; \
+    done
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+# Cache Composer accessible quel que soit l'UID utilisé à l'exécution.
+ENV COMPOSER_HOME=/tmp/composer \
+    COMPOSER_CACHE_DIR=/tmp/composer/cache
+RUN mkdir -p /tmp/composer/cache && chmod -R 0777 /tmp/composer
+
+WORKDIR /app
+EXPOSE 8080
+CMD ["php", "-S", "0.0.0.0:8080", "-t", "public", "bin/dev-router.php"]

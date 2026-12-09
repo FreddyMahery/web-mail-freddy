@@ -1,0 +1,17 @@
+# Environnement de développement : `docker compose up --build`
+# puis http://127.0.0.1:8000 (port hôte modifiable : APP_PORT=8081 docker compose up).
+# Le port 8000 est choisi par défaut car 8080 est souvent pris (Tomcat, etc.).
+# Lancer avec `UID=$(id -u) GID=$(id -g) docker compose ...` si votre UID n'est pas 1000.
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    image: webmail-freddy-dev:php8.2
+    user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /app
+    volumes:
+      - ./:/app
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8080"
+    command: ["php", "-S", "0.0.0.0:8080", "-t", "public", "bin/dev-router.php"]
