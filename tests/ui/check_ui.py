@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Contrôle visuel automatique du webmail dans Chrome sans interface.
 
-Pour chaque page (connexion, boîte de réception, lecture, composition, les
-trois onglets des Paramètres, message en pleine page et page d’erreur),
+Pour chaque page (connexion, boîte de réception, lecture, composition,
+contacts, les trois onglets des Paramètres, message en pleine page et page
+d’erreur),
 chaque largeur (360, 768, 1280 px) et chaque apparence (claire, sombre) :
   - aucun débordement horizontal (scrollWidth <= innerWidth) ;
   - tout texte visible a un contraste WCAG AA (4,5:1, ou 3:1 pour les grands
     textes).
 Puis, pour chacun des 6 thèmes dans les deux apparences, le contraste de la
 boîte de réception, de la lecture et des Paramètres à 360 et 1280 px, et
-l’apparence « automatique » avec un système réglé en sombre.
+l’apparence « automatique » avec un système réglé en sombre, et la saisie
+automatique des destinataires au clavier (motif combobox WAI-ARIA).
 Les captures sont enregistrées si --screenshots DIR est donné.
 
 Contraste : https://www.w3.org/TR/WCAG22/#contrast-minimum
@@ -193,7 +195,7 @@ def main():
             print("Connexion impossible : vérifier DEMO_USER / DEMO_PASSWORD (la démo se réinitialise avec"
                   " docker compose -f compose.demo.yaml restart mail).")
             return 1
-        pages = {"boite": "/mailbox", "composition": "/compose"}
+        pages = {"boite": "/mailbox", "composition": "/compose", "contacts": "/contacts"}
         for appearance in APPEARANCES:
             set_preferences("indigo", appearance)
             suffix = "" if appearance == "light" else "-sombre"
@@ -238,6 +240,25 @@ def main():
                         browser.goto(args.base + f"/settings?section={section}")
                         contrast(f"{theme} {appearance} {section} {width}px")
                 browser.size(1280)
+
+        # Saisie automatique : « bo » propose un contact de la démo, ↓ puis Entrée l'insère.
+        browser.goto(args.base + "/compose", settle=1.2)
+        browser.js("(() => { const f = document.getElementById('toField'); f.focus(); f.value = 'bo';"
+                   " f.dispatchEvent(new Event('input', {bubbles: true})); })()")
+        time.sleep(0.8)
+        state = json.loads(browser.js(
+            "JSON.stringify({expanded: document.getElementById('toField').getAttribute('aria-expanded'),"
+            " options: document.querySelectorAll('#contactSuggestions0 [role=option]').length})"))
+        record("saisie automatique : suggestions du carnet", state["expanded"] == "true" and state["options"] > 0, str(state))
+        failures = json.loads(browser.js(CONTRAST_JS))
+        record("saisie automatique : contraste AA de la liste", not failures, "; ".join(failures))
+        for key in ("ArrowDown", "Enter"):
+            browser.cdp("Input.dispatchKeyEvent", type="keyDown", key=key, code=key,
+                        windowsVirtualKeyCode=40 if key == "ArrowDown" else 13)
+            browser.cdp("Input.dispatchKeyEvent", type="keyUp", key=key, code=key,
+                        windowsVirtualKeyCode=40 if key == "ArrowDown" else 13)
+        value = browser.js("document.getElementById('toField').value")
+        record("saisie automatique : choix au clavier", "@" in (value or "") and not value.startswith("bo,"), f"({value})")
 
         # « Automatique » : le système simulé en sombre doit donner des surfaces sombres.
         set_preferences("indigo", "auto")

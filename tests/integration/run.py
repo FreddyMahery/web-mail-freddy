@@ -452,6 +452,39 @@ def main() -> int:
                   f"ancien refusé={old_rejected}, nouveau accepté={new_accepted}")
             check("Session conservée après changement", status == 200 and b"Carol Lab" in still)
             passwords["carol"] = new_password
+            # Carnet d'adresses : formulaire, import depuis Envoyés, API de saisie automatique, isolement.
+            _, _, contacts_page = request(carol, base, "/contacts")
+            contacts_token = token(contacts_page)
+            status_no_csrf, _, _ = request(carol, base, "/contacts", {"name": "Pirate", "email": "pirate@lab.test"})
+            _, _, added_page = request(carol, base, "/contacts", {"csrf_token": contacts_token, "name": "O'Brien & Co",
+                                                                  "email": "obrien@lab.test", "notes": "Note <b>brute</b>"})
+            _, _, duplicate_page = request(carol, base, "/contacts", {"csrf_token": contacts_token, "email": "OBRIEN@lab.test"})
+            check("Contacts : ajout avec CSRF, refus sans jeton, texte échappé",
+                  status_no_csrf == 403 and "Contact ajouté".encode() in added_page
+                  and b"O&#039;Brien &amp; Co" in added_page and b"Note &lt;b&gt;brute&lt;/b&gt;" in added_page)
+            check("Contacts : adresse en double refusée", "Ce contact existe déjà".encode() in duplicate_page)
+            _, _, imported_page = request(carol, base, "/contacts/import", {"csrf_token": contacts_token})
+            check("Contacts : import des destinataires des messages envoyés",
+                  "importé".encode() in imported_page and b"bob@lab.test" in imported_page)
+            ajax = {"X-CSRF-Token": contacts_token, "Accept": "application/json"}
+            status, _, suggestions = request(carol, base, "/api/contacts?q=ob", headers={"Accept": "application/json"})
+            api_status, _, _ = request(carol, base, "/api/contacts", {"name": "Dan", "email": "dan@lab.test"}, ajax)
+            api_again, _, _ = request(carol, base, "/api/contacts", {"name": "Dan", "email": "dan@lab.test"}, ajax)
+            api_invalid, _, _ = request(carol, base, "/api/contacts", {"name": "<script>", "email": "x@lab.test"}, ajax)
+            api_no_csrf, _, _ = request(carol, base, "/api/contacts", {"email": "eve@lab.test"}, {"Accept": "application/json"})
+            check("Contacts : suggestions JSON et ajout depuis la lecture (201, 409, 422, 403 sans jeton)",
+                  status == 200 and [c["email"] for c in json.loads(suggestions)["contacts"]] == ["obrien@lab.test"]
+                  and (api_status, api_again, api_invalid, api_no_csrf) == (201, 409, 422, 403),
+                  f"{status} {api_status} {api_again} {api_invalid} {api_no_csrf}")
+            _, _, other = request(alice, base, "/api/contacts?q=ob", headers={"Accept": "application/json"})
+            contact_id = re.search(rb'action="/contacts/(\d+)/delete"', added_page).group(1).decode()
+            alice_contacts_token = token(request(alice, base, "/contacts")[2])
+            request(alice, base, f"/contacts/{contact_id}/delete", {"csrf_token": alice_contacts_token})
+            _, _, after_attack = request(carol, base, "/contacts")
+            _, _, deleted_page = request(carol, base, f"/contacts/{contact_id}/delete", {"csrf_token": contacts_token})
+            check("Contacts : carnets isolés entre comptes, suppression par le propriétaire",
+                  json.loads(other)["contacts"] == [] and b"obrien@lab.test" in after_attack
+                  and "Contact supprimé".encode() in deleted_page and b"obrien@lab.test" not in deleted_page)
             # The network/TLS diagnostic must accept the explicitly trusted lab CA.
             diagnostic = subprocess.run(["docker", "exec", APP_CONTAINER, "php", "bin/check-mail.php"], capture_output=True, text=True)
             check("Diagnostic TLS IMAP/SMTP validé", diagnostic.returncode == 0, diagnostic.stderr[-200:])
