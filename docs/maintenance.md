@@ -87,6 +87,13 @@ flowchart TD
 | Envoi échoue malgré login réussi | Identité complète valide comme adresse, AUTH SMTP activée, port et chiffrement cohérents |
 | Éditeur/icônes absents | Accès aux CDN, console du navigateur et CSP |
 | Message incorrect après suppression | Vérifier le dossier et l’UID IMAP transmis ; reproduire le cas avec des comptes jetables |
+| Connexion refusée « Identifiants incorrects » | `sudo doveadm auth test alice@lab.test` sur le serveur ; avec PAM, vérifier `auth_username_format = %Ln` et le shell du compte ; avec des comptes virtuels, la ligne du fichier `passwd-file` et `auth_default_realm` ; après 5 échecs, attendre 15 minutes (limitation par IP) |
+| Certificat refusé (`certificate verify failed`, nom incorrect) | `composer check-mail` ; le nom de `MAIL_IMAP_HOST`/`MAIL_SMTP_HOST` doit figurer dans le certificat ; CA privée installée sur la machine PHP ou indiquée par `MAIL_TLS_CA_FILE` (chemin lisible dans le conteneur) ; ne jamais désactiver la vérification |
+| Notice « Mailbox doesn't exist: Sent » ou dossier spécial absent | Se reconnecter : le webmail crée Envoyés, Brouillons et Corbeille absents ; sinon déclarer les dossiers avec `special_use` et `auto = subscribe` côté Dovecot (`sudo doveadm reload`) ou renseigner `MAIL_FOLDER_SENT`, `MAIL_FOLDER_DRAFTS`, `MAIL_FOLDER_TRASH` |
+| Suppression définitive refusée | Le serveur doit annoncer UIDPLUS (`a CAPABILITY` après connexion IMAP) ; Dovecot l’annonce par défaut |
+| Changement de mot de passe grisé | Normal avec `PASSWORD_DRIVER=none` (comptes PAM) ; voir les comptes virtuels dans le guide serveur |
+| Changement de mot de passe en erreur avec `dovecot-passwdfile` | Le compte PHP doit pouvoir écrire le fichier **et** son dossier ; chemin exact dans `PASSWORD_PASSWDFILE_PATH` |
+| Démo : mot de passe « demo » refusé | Un mot de passe a été changé : `docker compose -f compose.demo.yaml restart mail` remet « demo » |
 
 Sur l’installation utilisant le modèle fourni :
 
@@ -98,6 +105,10 @@ sudo journalctl -u postfix -u dovecot --since '10 minutes ago'
 Sur une autre installation, lire le chemin du journal dans le VirtualHost actif. En mode PHP intégré, les erreurs apparaissent dans le terminal. Les journaux peuvent contenir des données de courrier ; ne pas les publier dans GitHub.
 
 ## Routine d’administration
+
+Avant une mise en ligne : `mynetworks` limité à `127.0.0.0/8`, refus du relais vérifié depuis un autre poste, `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE=true` derrière HTTPS, `APP_DEMO=false`, `composer audit --locked` sans avis, droits `0600` sur `.env` et `storage/`.
+
+**Sauvegarde** : le webmail ne contient pas les courriels. Sauvegarder côté serveur les Maildir (`/home/*/Maildir` ou `/var/mail/vhosts`), le fichier `passwd-file` éventuel, `/etc/postfix`, `/etc/dovecot`, les zones BIND et les clés TLS ; côté webmail, `.env` et `storage/` (clé de session et préférences). Ces sauvegardes contiennent des secrets : les chiffrer et ne jamais les mettre dans Git.
 
 Contrôler l’espace disque, les dates de certificats, la taille de `uploads/temp`, le cache et les journaux. Vérifier que les fichiers temporaires sont supprimés après traitement ; ne pas supprimer un fichier utilisé par un envoi en cours. Les dossiers de messages sont administrés côté Dovecot/Postfix.
 
