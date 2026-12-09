@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Contrôle visuel automatique du webmail dans Chrome sans interface.
 
-Pour chaque page (connexion, boîte de réception, lecture, composition et les
-trois onglets des Paramètres) et chaque largeur (360, 768, 1280 px) :
+Pour chaque page (connexion, boîte de réception, lecture, composition, les
+trois onglets des Paramètres, message en pleine page et page d’erreur)
+et chaque largeur (360, 768, 1280 px) :
   - aucun débordement horizontal (scrollWidth <= innerWidth) ;
   - tout texte visible a un contraste WCAG AA (4,5:1, ou 3:1 pour les grands
     textes), et sur les Paramètres avec chacun des 6 thèmes.
@@ -161,6 +162,13 @@ def main():
             browser.goto(args.base + "/")
             overflow("connexion", width)
         submit_login()
+        browser.goto(args.base + "/mailbox")
+        logged = browser.js("location.pathname") == "/mailbox"
+        record("connexion du compte de démonstration", logged)
+        if not logged:
+            print("Connexion impossible : vérifier DEMO_USER / DEMO_PASSWORD (la démo se réinitialise avec"
+                  " docker compose -f compose.demo.yaml restart mail).")
+            return 1
         pages = {"boite": "/mailbox", "composition": "/compose"}
         for width in WIDTHS:
             browser.size(width)
@@ -181,6 +189,16 @@ def main():
             for section in SETTINGS:
                 browser.goto(args.base + f"/settings?section={section}")
                 overflow(f"parametres-{section}", width)
+            uid = browser.js("(document.querySelector('.email-item[data-uid]') || {dataset: {}}).dataset.uid || ''")
+            browser.goto(args.base + "/mailbox", settle=0.5)
+            uid = uid or browser.js("(document.querySelector('.email-item[data-uid]') || {dataset: {}}).dataset.uid || ''")
+            if uid:
+                browser.goto(args.base + f"/message/{uid}?folder=INBOX")
+                overflow("message-pleine-page", width)
+            else:
+                record(f"message-pleine-page {width}px", False, "(aucun message dans la boîte)")
+            browser.goto(args.base + "/page-inexistante")
+            overflow("page-erreur", width)
 
         browser.size(1280)
         for theme in THEMES:
